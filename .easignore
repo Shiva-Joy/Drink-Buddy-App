@@ -31,6 +31,9 @@ Thumbs.db
 *.swo
 *~
 
+# Build artifacts
+dist/
+
 # Temporary files
 *.tmp
 .cache/
