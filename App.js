@@ -1,0 +1,160 @@
+import React, { useEffect, useState } from 'react';
+import { Platform, StyleSheet, View, ActivityIndicator, LogBox as RNLogBox } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { TamaguiProvider, Spinner, YStack } from 'tamagui';
+import { useFonts, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold, Poppins_900Black } from '@expo-google-fonts/poppins';
+
+// Suppress zeego warning (not needed without native menus)
+if (typeof RNLogBox !== 'undefined' && RNLogBox?.ignoreLogs) {
+  RNLogBox.ignoreLogs(['Must call import', 'setup-zeego']);
+}
+
+import tamaguiConfig from './tamagui.config';
+import { AuthProvider, useAuth } from './src/context/AuthContext';
+import { ToastProvider } from './src/components/Toast';
+import ErrorBoundary from './src/components/ErrorBoundary';
+import SplashScreen from './src/screens/SplashScreen';
+import LoginScreen from './src/screens/LoginScreen';
+import RegisterScreen from './src/screens/RegisterScreen';
+import ForgotPasswordScreen from './src/screens/ForgotPasswordScreen';
+import VerifyEmailScreen from './src/screens/VerifyEmailScreen';
+import HomeTabs from './src/screens/HomeTabs';
+
+// Prevent horizontal scroll on web
+if (Platform.OS === 'web' && typeof document !== 'undefined') {
+  const style = document.createElement('style');
+  style.textContent = 'html,body,#root{overflow-x:hidden!important;max-width:100vw!important;width:100%!important;}';
+  document.head.appendChild(style);
+}
+
+function AppNavigator() {
+  const { isAuthenticated, loading, logout } = useAuth();
+  const [screen, setScreen] = useState('splash');
+  const [pendingEmail, setPendingEmail] = useState('');
+
+  useEffect(() => {
+    if (screen === 'splash') {
+      const timer = setTimeout(() => {
+        setScreen(isAuthenticated ? 'home' : 'login');
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [screen, isAuthenticated]);
+
+  if (loading) {
+    return (
+      <YStack flex={1} backgroundColor="#FFFFFF" alignItems="center" justifyContent="center">
+        <Spinner size="large" color="#FF6B35" />
+      </YStack>
+    );
+  }
+
+  // Show splash first, then decide
+  if (screen === 'splash') {
+    return <SplashScreen onDone={() => setScreen(isAuthenticated ? 'home' : 'login')} />;
+  }
+
+  // Already logged in — go straight to home
+  if (isAuthenticated && (screen === 'home' || screen === 'login' || screen === 'register')) {
+    return <HomeTabs onLogout={() => { logout(); setScreen('login'); }} />;
+  }
+
+  switch (screen) {
+    case 'home':
+      return <HomeTabs onLogout={() => { logout(); setScreen('login'); }} />;
+    case 'login':
+      return (
+        <LoginScreen
+          onGoRegister={() => setScreen('register')}
+          onGoForgotPassword={() => setScreen('forgot')}
+          onLogin={() => setScreen('home')}
+          onNeedVerification={(email) => { setPendingEmail(email); setScreen('verify'); }}
+        />
+      );
+    case 'register':
+      return (
+        <RegisterScreen
+          onGoLogin={() => setScreen('login')}
+          onRegister={() => setScreen('home')}
+          onNeedVerification={(email) => { setPendingEmail(email); setScreen('verify'); }}
+        />
+      );
+    case 'forgot':
+      return <ForgotPasswordScreen onGoLogin={() => setScreen('login')} onSuccess={() => setScreen('login')} />;
+    case 'verify':
+      return <VerifyEmailScreen email={pendingEmail} onVerified={() => setScreen('login')} onGoLogin={() => setScreen('login')} />;
+    default:
+      return (
+        <LoginScreen
+          onGoRegister={() => setScreen('register')}
+          onGoForgotPassword={() => setScreen('forgot')}
+          onLogin={() => setScreen('home')}
+          onNeedVerification={(email) => { setPendingEmail(email); setScreen('verify'); }}
+        />
+      );
+  }
+}
+
+export default function App() {
+  const [fontsLoaded, fontError] = useFonts({
+    Poppins_400Regular,
+    Poppins_500Medium,
+    Poppins_600SemiBold,
+    Poppins_700Bold,
+    Poppins_800ExtraBold,
+    Poppins_900Black,
+  });
+
+  // Timeout fallback
+  const [fontTimeout, setFontTimeout] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (!fontsLoaded) {
+        console.log('[App] Font loading timeout - proceeding without custom fonts');
+        setFontTimeout(true);
+      }
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [fontsLoaded]);
+
+  useEffect(() => {
+    if (fontError) console.log('[App] Font error:', fontError.message);
+  }, [fontError]);
+
+  const ready = fontsLoaded || fontTimeout || fontError;
+
+  if (!ready) {
+    return (
+      <View style={[styles.root, { alignItems: 'center', justifyContent: 'center' }]}>
+        <ActivityIndicator size="large" color="#FF6B35" />
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.root}>
+      <StatusBar style="dark" />
+      <ErrorBoundary>
+        <TamaguiProvider config={tamaguiConfig} defaultTheme="light">
+          <AuthProvider>
+            <ToastProvider>
+              <AppNavigator />
+            </ToastProvider>
+          </AuthProvider>
+        </TamaguiProvider>
+      </ErrorBoundary>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    maxWidth: '100%',
+    width: '100%',
+    backgroundColor: '#FFFFFF',
+  },
+});
+
+
+

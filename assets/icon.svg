@@ -1,0 +1,37 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1024' height='1024' viewBox='0 0 1024 1024'>
+  <defs>
+    <linearGradient id='bg' x1='0%' y1='0%' x2='100%' y2='100%'>
+      <stop offset='0%' stop-color='#1a0a2e'/>
+      <stop offset='50%' stop-color='#0d0517'/>
+      <stop offset='100%' stop-color='#1a0a2e'/>
+    </linearGradient>
+    <linearGradient id='glass' x1='0%' y1='0%' x2='0%' y2='100%'>
+      <stop offset='0%' stop-color='#FF8C42'/>
+      <stop offset='100%' stop-color='#FFB347'/>
+    </linearGradient>
+    <linearGradient id='wine' x1='0%' y1='0%' x2='0%' y2='100%'>
+      <stop offset='0%' stop-color='#FF6B35'/>
+      <stop offset='100%' stop-color='#CC4400'/>
+    </linearGradient>
+    <linearGradient id='glow' x1='0%' y1='0%' x2='100%' y2='100%'>
+      <stop offset='0%' stop-color='#FF8C42' stop-opacity='0.3'/>
+      <stop offset='100%' stop-color='#FF6B35' stop-opacity='0'/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width='1024' height='1024' rx='220' fill='url(#bg)'/>
+  <!-- Glow effect -->
+  <circle cx='512' cy='380' r='280' fill='url(#glow)'/>
+  <!-- Wine Glass Bowl -->
+  <path d='M350 260 C350 260 340 480 420 540 L420 540 C440 555 470 560 512 560 C554 560 584 555 604 540 L604 540 C684 480 674 260 674 260 Z' fill='none' stroke='url(#glass)' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/>
+  <!-- Wine liquid -->
+  <path d='M370 400 C370 400 365 480 420 530 C440 548 470 552 512 552 C554 552 584 548 604 530 C659 480 654 400 654 400 Z' fill='url(#wine)' opacity='0.85'/>
+  <!-- Stem -->
+  <line x1='512' y1='560' x2='512' y2='700' stroke='url(#glass)' stroke-width='22' stroke-linecap='round'/>
+  <!-- Base -->
+  <path d='M400 700 C400 700 440 740 512 740 C584 740 624 700 624 700' fill='none' stroke='url(#glass)' stroke-width='22' stroke-linecap='round'/>
+  <!-- Sparkle dots -->
+  <circle cx='420' cy='340' r='6' fill='#FFD700' opacity='0.8'/>
+  <circle cx='580' cy='380' r='4' fill='#FFD700' opacity='0.6'/>
+  <circle cx='460' cy='440' r='5' fill='#FFD700' opacity='0.5'/>
+</svg>
