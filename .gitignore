@@ -47,3 +47,4 @@ yarn-error.*
 *.aab
 *.ipa
 *.log
+node_modules$pkg/
