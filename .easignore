@@ -3,6 +3,7 @@
 
 # Don't upload these (they'll be regenerated)
 node_modules/
+node_modules$pkg/
 .expo/
 .expo-shared/
 android/
