@@ -18,6 +18,12 @@
         "gradleCommand": ":app:assembleRelease"
       }
     },
+    "preview-ios": {
+      "distribution": "internal",
+      "ios": {
+        "simulator": true
+      }
+    },
     "production": {
       "android": {
         "buildType": "apk"

@@ -12,7 +12,8 @@
       "backgroundColor": "#1A1D29"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.anonymous.DB"
     },
     "android": {
       "adaptiveIcon": {
