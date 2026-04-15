@@ -5,6 +5,7 @@ import {
   ArrowLeft, Wine, GlassWater, Star, Timer, Calendar,
   ChevronDown, ChevronRight, X, ChevronLeft, Heart,
   Clock, TrendingUp, Flame, BarChart3, Filter,
+  MapPin, Palette, FileText,
 } from '@tamagui/lucide-icons';
 
 import api from '../services/api';
@@ -54,7 +55,6 @@ function SessionCard({ session: s, index, color, onPress, isFaved, onToggleFav, 
   const dur = s.duration || 0;
   const drinkType = s.alcoholType || 'Drink';
   const c = DRINK_COLORS[drinkType] || color;
-  const barName = s.barName || s.location || null;
 
   return (
     <Animated.View style={{ transform: [{ translateX: slideIn }], opacity: opIn }}>
@@ -70,7 +70,10 @@ function SessionCard({ session: s, index, color, onPress, isFaved, onToggleFav, 
                 <View style={[S.cardDrinkIcon, { backgroundColor: c + '18' }]}>
                   <GlassWater size={rs(14)} color={c} />
                 </View>
-                <Text color="#FFFFFF" fontSize={rf(16)} fontWeight="700" style={{ fontFamily: F.bold }}>{drinkType}</Text>
+                <View>
+                  <Text color="#FFFFFF" fontSize={rf(16)} fontWeight="700" style={{ fontFamily: F.bold }}>{s.sessionName || drinkType}</Text>
+                  {s.sessionName ? <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)} style={{ fontFamily: F.regular }}>{drinkType}</Text> : null}
+                </View>
               </View>
               <View style={S.cardTimeBadge}>
                 <Clock size={rs(11)} color="rgba(255,255,255,0.6)" />
@@ -93,11 +96,27 @@ function SessionCard({ session: s, index, color, onPress, isFaved, onToggleFav, 
               <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="500" style={{ fontFamily: F.regular }}>{dateLabel}</Text>
             </View>
 
-            {/* Bar name if available */}
-            {barName && (
-              <View style={S.cardBarRow}>
-                <View style={S.cardBarDot} />
-                <Text color="rgba(255,255,255,0.6)" fontSize={rf(12)} fontWeight="500" style={{ fontFamily: F.regular }} numberOfLines={1}>{barName}</Text>
+            {/* Extra details: theme, location, notes */}
+            {(s.theme || s.location || s.notes) && (
+              <View style={S.cardExtras}>
+                {s.theme ? (
+                  <View style={S.cardExtraRow}>
+                    <Palette size={rs(11)} color="#A78BFA" />
+                    <Text color="rgba(255,255,255,0.55)" fontSize={rf(11)} style={{ fontFamily: F.regular, flex: 1 }} numberOfLines={1}>{s.theme}</Text>
+                  </View>
+                ) : null}
+                {s.location ? (
+                  <View style={S.cardExtraRow}>
+                    <MapPin size={rs(11)} color="#10B981" />
+                    <Text color="rgba(255,255,255,0.55)" fontSize={rf(11)} style={{ fontFamily: F.regular, flex: 1 }} numberOfLines={1}>{s.location}</Text>
+                  </View>
+                ) : null}
+                {s.notes ? (
+                  <View style={S.cardExtraRow}>
+                    <FileText size={rs(11)} color="#3B82F6" />
+                    <Text color="rgba(255,255,255,0.45)" fontSize={rf(11)} style={{ fontFamily: F.regular, flex: 1 }} numberOfLines={1}>{s.notes}</Text>
+                  </View>
+                ) : null}
               </View>
             )}
 
@@ -260,7 +279,7 @@ export default function SessionHistoryScreen({ onBack }) {
   const colors = ['#FF9F43', '#FF9F43', '#FF9F43', '#3B82F6', '#A78BFA', '#FF9F43'];
 
   if (selectedSession) {
-    return <SessionDetailsScreen session={selectedSession} onBack={() => setSelectedSession(null)} />;
+    return <SessionDetailsScreen session={selectedSession} onBack={() => { setSelectedSession(null); loadSessions(1); }} />;
   }
 
   const TABS = [
@@ -702,6 +721,18 @@ const S = StyleSheet.create({
     height: rs(4),
     borderRadius: rs(2),
     backgroundColor: '#FF9F43',
+  },
+  cardExtras: {
+    marginTop: rp(6),
+    gap: rp(4),
+    paddingTop: rp(6),
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.04)',
+  },
+  cardExtraRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(6),
   },
   cardBottomRow: {
     flexDirection: 'row',

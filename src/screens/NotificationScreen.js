@@ -184,22 +184,19 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
 
   const loadNotifications = useCallback(async () => {
     try {
-      console.log('[Notifications] Loading notifications...');
       const result = await api.getNotifications(1, 50);
-      console.log('[Notifications] API response:', JSON.stringify(result, null, 2));
-      
       const list = result?.notifications || (Array.isArray(result) ? result : []);
-      console.log('[Notifications] Parsed list:', list.length, 'notifications');
-      
       setNotifications(list);
-      setUsingDemo(list.length === 0);
-      const unread = list.filter(n => !n.read).length;
-      console.log('[Notifications] Unread count:', unread);
+      setUsingDemo(false); // real data, even if empty
+      // Prefer server-computed unreadCount when available (more accurate than filter)
+      const unread = typeof result?.unreadCount === 'number'
+        ? result.unreadCount
+        : list.filter(n => !n.read).length;
       onCountChange?.(unread);
     } catch (error) {
-      console.error('[Notifications] Error loading:', error);
+      if (__DEV__) console.warn('[Notifications] Load error:', error?.message);
       setNotifications([]);
-      setUsingDemo(true);
+      setUsingDemo(false); // don't fall back to demo — show empty state
       onCountChange?.(0);
     } finally {
       setLoading(false);

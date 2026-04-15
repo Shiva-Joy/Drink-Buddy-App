@@ -7,6 +7,7 @@ import { Text, Spinner } from 'tamagui';
 import {
   ArrowLeft, Send, Phone, Video, Check, CheckCheck,
   Camera, Paperclip, X, Film, Mic, Image as ImageIcon, StopCircle,
+  Play, Pause,
 } from '@tamagui/lucide-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { Audio } from 'expo-av';
@@ -269,6 +270,107 @@ function AttachmentMenu({ visible, onClose, onSelectPhoto, onSelectVideo, onSele
 }
 
 /* ═══ Avatar Component ═══ */
+/* ═══ Voice Message Player ═══ */
+function VoicePlayer({ uri, duration, fromMe }) {
+  const [sound, setSound] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [position, setPosition] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const totalMs = (duration || 0) * 1000;
+
+  // Clean up on unmount
+  useEffect(() => () => { sound?.unloadAsync?.().catch(() => {}); }, [sound]);
+
+  const togglePlay = async () => {
+    try {
+      if (!sound) {
+        setLoading(true);
+        // Configure audio mode so playback works through speaker
+        await Audio.setAudioModeAsync({
+          allowsRecordingIOS: false,
+          playsInSilentModeIOS: true,
+          staysActiveInBackground: false,
+          shouldDuckAndroid: true,
+        });
+        const { sound: s } = await Audio.Sound.createAsync(
+          { uri },
+          { shouldPlay: true, progressUpdateIntervalMillis: 100 },
+          (status) => {
+            if (status.isLoaded) {
+              setPosition(status.positionMillis || 0);
+              setIsPlaying(status.isPlaying);
+              if (status.didJustFinish) {
+                setIsPlaying(false);
+                setPosition(0);
+                s.setPositionAsync(0).catch(() => {});
+              }
+            }
+          }
+        );
+        setSound(s);
+        setLoading(false);
+        return;
+      }
+      if (isPlaying) {
+        await sound.pauseAsync();
+      } else {
+        // If finished, restart from zero
+        if (position >= totalMs - 100 && totalMs > 0) {
+          await sound.setPositionAsync(0);
+        }
+        await sound.playAsync();
+      }
+    } catch (err) {
+      setLoading(false);
+      console.warn('[VoicePlayer] error:', err?.message);
+    }
+  };
+
+  const progress = totalMs > 0 ? Math.min(position / totalMs, 1) : 0;
+  const remaining = Math.max(0, Math.ceil((totalMs - position) / 1000));
+  const displaySecs = isPlaying || position > 0 ? remaining : (duration || 0);
+
+  const iconColor = fromMe ? '#FFFFFF' : '#FF9F43';
+  const btnBg = fromMe ? 'rgba(255,255,255,0.2)' : 'rgba(255,159,67,0.2)';
+  const trackBg = fromMe ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.08)';
+  const fillBg = fromMe ? '#FFFFFF' : '#FF9F43';
+
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(10), minWidth: wp(45), maxWidth: wp(55) }}>
+      <TouchableOpacity onPress={togglePlay} activeOpacity={0.7}
+        style={{ width: rs(38), height: rs(38), borderRadius: rs(19), backgroundColor: btnBg, alignItems: 'center', justifyContent: 'center' }}>
+        {loading ? (
+          <Spinner size="small" color={iconColor} />
+        ) : isPlaying ? (
+          <Pause size={rs(18)} color={iconColor} fill={iconColor} />
+        ) : (
+          <Play size={rs(18)} color={iconColor} fill={iconColor} style={{ marginLeft: 2 }} />
+        )}
+      </TouchableOpacity>
+      <View style={{ flex: 1 }}>
+        {/* Waveform-style progress bar */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, height: rs(24) }}>
+          {Array.from({ length: 24 }).map((_, i) => {
+            const barHeight = 4 + ((i * 37) % 16); // pseudo-random heights
+            const filled = i / 24 <= progress;
+            return (
+              <View key={i} style={{
+                width: 2, height: barHeight,
+                borderRadius: 1,
+                backgroundColor: filled ? fillBg : trackBg,
+              }} />
+            );
+          })}
+        </View>
+        <Text color={fromMe ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.5)'}
+          fontSize={rf(10)} style={{ fontFamily: F.medium, marginTop: rp(2) }}>
+          {displaySecs}s
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 function ChatAvatar({ name, size = rs(40), profileImage }) {
   const initial = name ? name.charAt(0).toUpperCase() : '?';
   return (
@@ -381,6 +483,9 @@ export default function ChatScreen({ friend, onBack, onCall }) {
   }, [friendId]);
 
   const loadMessages = async () => {
+    // Safety timeout: force loading off after 10s even if the request hangs,
+    // so the UI never gets stuck on the spinner.
+    const safetyTimer = setTimeout(() => setLoading(false), 10000);
     try {
       setLoading(true);
       const result = await api.request(`/chat/messages/${friendId}`, { auth: true });
@@ -388,9 +493,10 @@ export default function ChatScreen({ friend, onBack, onCall }) {
       const mapped = messages.map(m => mapBackendMsg(m, currentUserId));
       setMsgs(mapped);
     } catch (err) {
-      console.log('[Chat] Load error:', err);
+      if (__DEV__) console.warn('[Chat] Load error:', err?.message);
       setMsgs([]);
     } finally {
+      clearTimeout(safetyTimer);
       setLoading(false);
     }
   };
@@ -607,35 +713,45 @@ export default function ChatScreen({ friend, onBack, onCall }) {
   const stopRecording = async () => {
     if (!recording) return;
 
+    // ── Capture duration BEFORE clearing state (avoid stale closure on 0) ──
+    const capturedDuration = recordingDuration;
+
     try {
       clearInterval(recording._interval);
       setIsRecording(false);
-      
+
       await recording.stopAndUnloadAsync();
       const uri = recording.getURI();
-      
+
       setRecording(null);
       setRecordingDuration(0);
 
-      if (uri) {
-        setSending(true);
-        
-        // Upload voice message (you'll need to implement this endpoint)
-        const uploaded = await api.uploadChatVoice?.(uri);
-        const voiceUri = uploaded?.voiceUri || uploaded?.url;
+      if (!uri) return;
 
-        if (!voiceUri) throw new Error('Upload failed');
-
-        // Send message
-        await api.sendChatMessage(friendId, '', 'voice', { voiceUri, voiceDuration: recordingDuration });
-        
-        // Reload messages
-        await loadMessages();
-        showToast('Voice message sent!', 'success');
+      // Skip super-short accidental taps (< 1 second)
+      if (capturedDuration < 1) {
+        showToast('Hold longer to record', 'info');
+        return;
       }
+
+      setSending(true);
+
+      // Upload raw file
+      const uploaded = await api.uploadChatVoice?.(uri, capturedDuration);
+      const voiceUri = uploaded?.voiceUri || uploaded?.url;
+      if (!voiceUri) throw new Error('Upload failed');
+
+      // Send message with correct duration
+      await api.sendChatMessage(friendId, '', 'voice', {
+        voiceUri,
+        voiceDuration: capturedDuration,
+      });
+
+      await loadMessages();
+      showToast('Voice message sent!', 'success');
     } catch (err) {
-      console.log('[Voice] Stop error:', err);
-      showToast('Failed to send voice message', 'error');
+      console.warn('[Voice] Stop error:', err?.message);
+      showToast(err?.message || 'Failed to send voice message', 'error');
     } finally {
       setSending(false);
     }
@@ -750,34 +866,23 @@ export default function ChatScreen({ friend, onBack, onCall }) {
       );
     }
 
-    // Voice message
+    // Voice message — with real playback
     if (msg.type === 'voice') {
       return (
         <View style={[S.msgRow, fromMe && S.msgRowMe]}>
           {!fromMe && <ChatAvatar name={name} size={rs(32)} profileImage={friend?.profileImage} />}
-          
-          <View style={[S.bubble, fromMe ? S.bubbleMe : S.bubbleOther, { flexDirection: 'row', alignItems: 'center', gap: rp(10), minWidth: wp(40) }]}>
-            <View style={{ width: rs(36), height: rs(36), borderRadius: rs(18), backgroundColor: fromMe ? 'rgba(255,255,255,0.2)' : 'rgba(255,159,67,0.2)', alignItems: 'center', justifyContent: 'center' }}>
-              <Mic size={rs(18)} color={fromMe ? '#FFFFFF' : '#FF9F43'} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text color={fromMe ? '#FFFFFF' : '#FFFFFF'} fontSize={rf(13)} style={{ fontFamily: F.medium }}>
-                Voice Message
+
+          <View style={[S.bubble, fromMe ? S.bubbleMe : S.bubbleOther]}>
+            <VoicePlayer uri={msg.uri} duration={msg.dur} fromMe={fromMe} />
+            <View style={[S.bubbleFooter, { marginTop: rp(4) }]}>
+              <Text color={fromMe ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.5)'} fontSize={rf(10)} style={{ fontFamily: F.medium }}>
+                {msg.time}
               </Text>
-              <View style={S.bubbleFooter}>
-                <Text color={fromMe ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.5)'} fontSize={rf(10)} style={{ fontFamily: F.medium }}>
-                  {msg.dur ? `${msg.dur}s` : '0s'} • {msg.time}
-                </Text>
-                {fromMe && (
-                  <View style={{ marginLeft: rp(4) }}>
-                    {msg.read ? (
-                      <CheckCheck size={rs(12)} color="rgba(255,255,255,0.6)" />
-                    ) : (
-                      <Check size={rs(12)} color="rgba(255,255,255,0.6)" />
-                    )}
-                  </View>
-                )}
-              </View>
+              {fromMe && (
+                <View style={{ marginLeft: rp(4) }}>
+                  {msg.read ? <CheckCheck size={rs(12)} color="rgba(255,255,255,0.6)" /> : <Check size={rs(12)} color="rgba(255,255,255,0.6)" />}
+                </View>
+              )}
             </View>
           </View>
         </View>

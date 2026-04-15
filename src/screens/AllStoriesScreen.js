@@ -1,8 +1,12 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Image, Animated, RefreshControl } from 'react-native';
+import {
+  View, StyleSheet, ScrollView, TouchableOpacity, Image,
+  Animated, RefreshControl, Dimensions,
+} from 'react-native';
 import { Text, Spinner } from 'tamagui';
-import { ArrowLeft, Camera, Plus, Play, Eye, Clock } from '@tamagui/lucide-icons';
+import { ArrowLeft, Camera, Plus, Play, Eye } from '@tamagui/lucide-icons';
 import * as ImagePicker from 'expo-image-picker';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -11,8 +15,144 @@ import { F } from '../utils/fonts';
 import { rs, rf, rp, wp, hp, safeTop, safeBottom } from '../utils/responsive';
 import StoryViewerScreen from './StoryViewerScreen';
 
-const RING_COLORS = ['#FF9F43', '#3B82F6', '#10B981', '#FFB347', '#EF4444', '#A78BFA'];
+const { width: SW } = Dimensions.get('window');
 
+// Rainbow gradient for unseen stories (Instagram-style)
+const UNSEEN_GRADIENT = ['#FF9F43', '#FF6B35', '#EC4899', '#8B5CF6'];
+const SEEN_GRADIENT = ['rgba(255,255,255,0.15)', 'rgba(255,255,255,0.08)'];
+
+// Pastel background colors for avatar fallback (when no profile image)
+const AVATAR_COLORS = [
+  '#FF9F43', '#3B82F6', '#10B981', '#8B5CF6', '#EC4899',
+  '#F59E0B', '#06B6D4', '#EF4444', '#6366F1', '#14B8A6',
+];
+function colorForName(name = '') {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) | 0;
+  return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
+}
+
+function getTimeAgo(date) {
+  const now = new Date();
+  const diffMs = now - date;
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHrs = Math.floor(diffMins / 60);
+  const diffDays = Math.floor(diffHrs / 24);
+  if (diffMins < 1) return 'now';
+  if (diffMins < 60) return `${diffMins}m`;
+  if (diffHrs < 24) return `${diffHrs}h`;
+  if (diffDays === 1) return '1d';
+  return `${diffDays}d`;
+}
+
+/* ═══ Circular Story Item ═══ */
+function StoryCircle({ group, isMine, userId, onPress, onAddPress, delay = 0 }) {
+  const name = isMine
+    ? 'Your story'
+    : `${group.user?.firstName || ''} ${group.user?.lastName || ''}`.trim() || 'Friend';
+  const avatarUri = isMine ? group?.user?.profileImage : group?.user?.profileImage;
+  const color = colorForName(name);
+
+  // Check if all stories in this group have been viewed
+  const allSeen = !isMine && group.stories?.every(story =>
+    story.viewers?.some(viewerId => String(viewerId) === String(userId))
+  );
+
+  const count = group?.stories?.length || 0;
+  const firstStory = group?.stories?.[0];
+  const isVideo = firstStory?.mediaType === 'video';
+  const preview = firstStory?.mediaUrl;
+  const timeAgo = firstStory?.createdAt ? getTimeAgo(new Date(firstStory.createdAt)) : '';
+
+  // Entrance animation
+  const fadeIn = useRef(new Animated.Value(0)).current;
+  const scaleIn = useRef(new Animated.Value(0.85)).current;
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeIn, { toValue: 1, duration: 400, delay, useNativeDriver: true }),
+      Animated.spring(scaleIn, { toValue: 1, tension: 60, friction: 8, delay, useNativeDriver: true }),
+    ]).start();
+  }, []);
+
+  const initial = name.charAt(0).toUpperCase();
+
+  return (
+    <Animated.View style={{ opacity: fadeIn, transform: [{ scale: scaleIn }], width: CIRCLE_SIZE + rp(8), alignItems: 'center' }}>
+      <TouchableOpacity
+        activeOpacity={0.8}
+        onPress={() => {
+          if (isMine && !count && onAddPress) onAddPress();
+          else onPress?.();
+        }}
+      >
+        {/* Ring — gradient for unseen, grey for seen */}
+        <LinearGradient
+          colors={allSeen ? SEEN_GRADIENT : UNSEEN_GRADIENT}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={S.ring}
+        >
+          <View style={S.ringInner}>
+            {/* Avatar preview — use first story thumbnail if available, else profile image, else initial */}
+            {preview ? (
+              <View style={S.avatarCircle}>
+                <Image source={{ uri: preview }} style={S.avatarImg} resizeMode="cover" />
+                {/* subtle dark overlay so avatar image reads well */}
+                <View style={S.imageDim} />
+                {/* Show profile pic badge on top-left if available */}
+                {avatarUri && (
+                  <View style={S.profileBadge}>
+                    <Image source={{ uri: avatarUri }} style={S.profileBadgeImg} />
+                  </View>
+                )}
+                {/* Video play icon */}
+                {isVideo && (
+                  <View style={S.videoPill}>
+                    <Play size={rs(10)} color="#FFF" fill="#FFF" />
+                  </View>
+                )}
+              </View>
+            ) : avatarUri ? (
+              <Image source={{ uri: avatarUri }} style={S.avatarImg} />
+            ) : (
+              <View style={[S.avatarCircle, { backgroundColor: `${color}20` }]}>
+                <Text style={[S.avatarInitial, { color }]}>{initial}</Text>
+              </View>
+            )}
+
+            {/* "+" button for "Your story" when no story exists */}
+            {isMine && !count && (
+              <View style={S.addBadge}>
+                <Plus size={rs(14)} color="#FFF" strokeWidth={3} />
+              </View>
+            )}
+
+            {/* Multi-story count */}
+            {count > 1 && (
+              <View style={S.countBadge}>
+                <Text style={S.countText}>{count}</Text>
+              </View>
+            )}
+          </View>
+        </LinearGradient>
+      </TouchableOpacity>
+
+      {/* Name + time */}
+      <Text numberOfLines={1} style={S.name}>{name}</Text>
+      {timeAgo ? (
+        <Text style={S.time}>{timeAgo}</Text>
+      ) : isMine && !count ? (
+        <Text style={[S.time, { color: '#FF9F43' }]}>Add story</Text>
+      ) : null}
+    </Animated.View>
+  );
+}
+
+// Circle size — 3 columns with padding
+const COL_COUNT = 3;
+const CIRCLE_SIZE = (SW - rp(20) * 2 - rp(12) * (COL_COUNT - 1)) / COL_COUNT;
+
+/* ═══ MAIN SCREEN ═══ */
 export default function AllStoriesScreen({ onBack }) {
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -22,7 +162,7 @@ export default function AllStoriesScreen({ onBack }) {
   const [refreshing, setRefreshing] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [storyViewer, setStoryViewer] = useState(null);
-  
+
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -32,15 +172,8 @@ export default function AllStoriesScreen({ onBack }) {
   const loadStories = useCallback(async () => {
     try {
       const result = await api.getFriendsStories();
-      let data;
-      if (Array.isArray(result)) {
-        data = result;
-      } else if (Array.isArray(result?.data)) {
-        data = result.data;
-      } else {
-        data = [];
-      }
-      
+      const data = Array.isArray(result) ? result : (Array.isArray(result?.data) ? result.data : []);
+
       const uid = user?._id || user?.id;
       const own = data.find(s => {
         const sid = s.user?.id || s.user?._id;
@@ -50,11 +183,11 @@ export default function AllStoriesScreen({ onBack }) {
         const sid = s.user?.id || s.user?._id;
         return !sid || !uid || String(sid) !== String(uid);
       });
-      
+
       setMyStory(own && own.stories?.length > 0 ? own : null);
       setStories(others);
     } catch (e) {
-      console.log('[AllStories] Error:', e?.message || e);
+      if (__DEV__) console.warn('[AllStories] Error:', e?.message);
       setMyStory(null);
       setStories([]);
     } finally {
@@ -63,9 +196,7 @@ export default function AllStoriesScreen({ onBack }) {
     }
   }, [user]);
 
-  useEffect(() => {
-    loadStories();
-  }, [loadStories]);
+  useEffect(() => { loadStories(); }, [loadStories]);
 
   const handleRefresh = () => {
     setRefreshing(true);
@@ -121,6 +252,13 @@ export default function AllStoriesScreen({ onBack }) {
   }
 
   const userId = user?._id || user?.id;
+  const totalActive = stories.length + (myStory ? 1 : 0);
+
+  // Build a placeholder "my story" for the first slot when user has no story
+  const myStoryItem = myStory || {
+    user: { ...user, _id: userId, id: userId },
+    stories: [],
+  };
 
   return (
     <View style={S.root}>
@@ -133,15 +271,15 @@ export default function AllStoriesScreen({ onBack }) {
           <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="800" style={{ fontFamily: F.bold }}>
             Stories
           </Text>
-          <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="500" style={{ fontFamily: F.regular }}>
-            {stories.length + (myStory ? 1 : 0)} active
+          <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)} fontWeight="500" style={{ fontFamily: F.regular, marginTop: rp(2) }}>
+            {totalActive} active {totalActive === 1 ? 'story' : 'stories'}
           </Text>
         </View>
-        <TouchableOpacity activeOpacity={0.7} onPress={handleAddStory} style={S.addBtn}>
+        <TouchableOpacity activeOpacity={0.7} onPress={handleAddStory} style={S.addBtnHeader}>
           {uploading ? (
-            <Spinner size="small" color="#FFFFFF" />
+            <Spinner size="small" color="#FF9F43" />
           ) : (
-            <Camera size={rs(20)} color="#FFFFFF" />
+            <Camera size={rs(18)} color="#FF9F43" />
           )}
         </TouchableOpacity>
       </View>
@@ -156,192 +294,60 @@ export default function AllStoriesScreen({ onBack }) {
         {loading ? (
           <View style={S.loadingWrap}>
             <Spinner size="large" color="#FF9F43" />
-            <Text color="rgba(255,255,255,0.6)" fontSize={rf(13)} marginTop={rp(16)} style={{ fontFamily: F.medium }}>
+            <Text color="rgba(255,255,255,0.5)" fontSize={rf(12)} marginTop={rp(16)} style={{ fontFamily: F.medium }}>
               Loading stories...
             </Text>
           </View>
         ) : (
           <Animated.View style={{ opacity: fadeAnim }}>
-            {/* My Story Section */}
-            {myStory && (
-              <View style={S.section}>
-                <View style={S.sectionHeader}>
-                  <View style={S.sectionDot} />
-                  <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700" style={{ fontFamily: F.bold }}>
-                    Your Story
-                  </Text>
-                </View>
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  onPress={() => handleViewStory(myStory, 0)}
-                  style={S.storyCard}
-                >
-                  <View style={S.storyImageWrap}>
-                    {myStory.stories[0]?.mediaType === 'video' ? (
-                      <>
-                        <Image
-                          source={{ uri: myStory.stories[0].mediaUrl }}
-                          style={S.storyImage}
-                          resizeMode="cover"
-                        />
-                        <View style={S.videoOverlay}>
-                          <Play size={rs(24)} color="#FFFFFF" />
-                        </View>
-                      </>
-                    ) : (
-                      <Image
-                        source={{ uri: myStory.stories[0]?.mediaUrl }}
-                        style={S.storyImage}
-                        resizeMode="cover"
-                      />
-                    )}
-                    <View style={S.storyGradient} />
-                  </View>
-                  <View style={S.storyInfo}>
-                    <View style={S.storyUserRow}>
-                      <View style={[S.storyAvatar, { borderColor: '#FF9F43' }]}>
-                        {user?.profileImage ? (
-                          <Image source={{ uri: user.profileImage }} style={S.avatarImage} />
-                        ) : (
-                          <Text color="#FF9F43" fontSize={rf(16)} fontWeight="900" style={{ fontFamily: F.bold }}>
-                            {user?.firstName?.charAt(0)?.toUpperCase()}
-                          </Text>
-                        )}
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700" style={{ fontFamily: F.bold }}>
-                          Your Story
-                        </Text>
-                        <View style={S.storyMeta}>
-                          <Eye size={rs(12)} color="rgba(255,255,255,0.6)" />
-                          <Text color="rgba(255,255,255,0.6)" fontSize={rf(11)} style={{ fontFamily: F.regular }}>
-                            {myStory.stories[0]?.viewers?.length || 0} views
-                          </Text>
-                        </View>
-                      </View>
-                      {myStory.stories.length > 1 && (
-                        <View style={S.countBadge}>
-                          <Text color="#FFFFFF" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.bold }}>
-                            {myStory.stories.length}
-                          </Text>
-                        </View>
-                      )}
-                    </View>
-                  </View>
-                </TouchableOpacity>
+            {/* Section label — only show if we have stories */}
+            {(myStory || stories.length > 0) && (
+              <View style={S.sectionLabel}>
+                <View style={S.accentBar} />
+                <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="800"
+                  style={{ fontFamily: F.bold, letterSpacing: 1.5, textTransform: 'uppercase' }}>
+                  Recent updates
+                </Text>
               </View>
             )}
 
-            {/* Friends Stories Section */}
-            {stories.length > 0 && (
-              <View style={S.section}>
-                <View style={S.sectionHeader}>
-                  <View style={S.sectionDot} />
-                  <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700" style={{ fontFamily: F.bold }}>
-                    Friends
-                  </Text>
-                  <Text color="rgba(255,255,255,0.5)" fontSize={rf(12)} style={{ fontFamily: F.regular, marginLeft: rp(8) }}>
-                    {stories.length}
-                  </Text>
-                </View>
-                <View style={S.storiesGrid}>
-                  {stories.map((group, i) => {
-                    const userName = `${group.user?.firstName || ''} ${group.user?.lastName || ''}`.trim();
-                    const color = RING_COLORS[i % RING_COLORS.length];
-                    const allStoriesSeen = group.stories?.every(story =>
-                      story.viewers?.some(viewerId => String(viewerId) === String(userId))
-                    ) || false;
-                    const adjustedIndex = myStory ? i + 1 : i;
-                    const timeAgo = group.stories[0]?.createdAt
-                      ? getTimeAgo(new Date(group.stories[0].createdAt))
-                      : 'Just now';
+            {/* Circular grid */}
+            <View style={S.grid}>
+              {/* Your story always first */}
+              <StoryCircle
+                group={myStoryItem}
+                isMine
+                userId={userId}
+                onPress={() => myStory && handleViewStory(myStory, 0)}
+                onAddPress={handleAddStory}
+                delay={0}
+              />
 
-                    return (
-                      <TouchableOpacity
-                        key={group.user?.id || group.user?._id || i}
-                        activeOpacity={0.7}
-                        onPress={() => handleViewStory(group, adjustedIndex)}
-                        style={S.storyCard}
-                      >
-                        <View style={S.storyImageWrap}>
-                          {group.stories[0]?.mediaType === 'video' ? (
-                            <>
-                              <Image
-                                source={{ uri: group.stories[0].mediaUrl }}
-                                style={S.storyImage}
-                                resizeMode="cover"
-                              />
-                              <View style={S.videoOverlay}>
-                                <Play size={rs(24)} color="#FFFFFF" />
-                              </View>
-                            </>
-                          ) : (
-                            <Image
-                              source={{ uri: group.stories[0]?.mediaUrl }}
-                              style={S.storyImage}
-                              resizeMode="cover"
-                            />
-                          )}
-                          <View style={S.storyGradient} />
-                        </View>
-                        <View style={S.storyInfo}>
-                          <View style={S.storyUserRow}>
-                            <View style={[S.storyAvatar, { borderColor: allStoriesSeen ? 'rgba(255,255,255,0.3)' : color }]}>
-                              {group.user?.profileImage ? (
-                                <Image source={{ uri: group.user.profileImage }} style={S.avatarImage} />
-                              ) : (
-                                <Text color={color} fontSize={rf(16)} fontWeight="900" style={{ fontFamily: F.bold }}>
-                                  {userName.charAt(0)?.toUpperCase()}
-                                </Text>
-                              )}
-                            </View>
-                            <View style={{ flex: 1 }}>
-                              <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700" numberOfLines={1} style={{ fontFamily: F.bold }}>
-                                {userName}
-                              </Text>
-                              <View style={S.storyMeta}>
-                                <Clock size={rs(12)} color="rgba(255,255,255,0.6)" />
-                                <Text color="rgba(255,255,255,0.6)" fontSize={rf(11)} style={{ fontFamily: F.regular }}>
-                                  {timeAgo}
-                                </Text>
-                              </View>
-                            </View>
-                            {group.stories.length > 1 && (
-                              <View style={S.countBadge}>
-                                <Text color="#FFFFFF" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.bold }}>
-                                  {group.stories.length}
-                                </Text>
-                              </View>
-                            )}
-                          </View>
-                        </View>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </View>
-            )}
+              {/* Friends stories */}
+              {stories.map((group, i) => (
+                <StoryCircle
+                  key={group.user?.id || group.user?._id || i}
+                  group={group}
+                  isMine={false}
+                  userId={userId}
+                  onPress={() => handleViewStory(group, myStory ? i + 1 : i)}
+                  delay={(i + 1) * 50}
+                />
+              ))}
+            </View>
 
-            {/* Empty State */}
+            {/* Empty state — only shows if neither you nor friends have stories */}
             {!myStory && stories.length === 0 && (
               <View style={S.emptyWrap}>
-                <View style={S.emptyIcon}>
-                  <Camera size={rs(40)} color="rgba(255,255,255,0.4)" />
+                <View style={S.emptyIconBig}>
+                  <Camera size={rs(40)} color="rgba(255,159,67,0.7)" />
                 </View>
-                <Text color="#FFFFFF" fontSize={rf(18)} fontWeight="700" style={{ fontFamily: F.bold, marginTop: rp(16) }}>
+                <Text color="#FFFFFF" fontSize={rf(18)} fontWeight="800" style={{ fontFamily: F.bold, marginTop: rp(20) }}>
                   No Stories Yet
                 </Text>
-                <Text color="rgba(255,255,255,0.6)" fontSize={rf(13)} textAlign="center" style={{ fontFamily: F.regular, paddingHorizontal: rp(40), marginTop: rp(8) }}>
-                  Be the first to share a moment with your friends
+                <Text color="rgba(255,255,255,0.45)" fontSize={rf(13)} style={{ fontFamily: F.regular, paddingHorizontal: rp(40), marginTop: rp(8), textAlign: 'center', lineHeight: rf(20) }}>
+                  Share a moment with your friends.{'\n'}Tap your circle above to add one.
                 </Text>
-                <TouchableOpacity activeOpacity={0.7} onPress={handleAddStory} style={{ marginTop: rp(20) }}>
-                  <View style={S.emptyAddBtn}>
-                    <Plus size={rs(16)} color="#FFFFFF" />
-                    <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700" style={{ fontFamily: F.bold }}>
-                      Add Story
-                    </Text>
-                  </View>
-                </TouchableOpacity>
               </View>
             )}
           </Animated.View>
@@ -351,24 +357,10 @@ export default function AllStoriesScreen({ onBack }) {
   );
 }
 
-function getTimeAgo(date) {
-  const now = new Date();
-  const diffMs = now - date;
-  const diffMins = Math.floor(diffMs / 60000);
-  const diffHrs = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHrs / 24);
-
-  if (diffMins < 1) return 'Just now';
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHrs < 24) return `${diffHrs}h ago`;
-  if (diffDays === 1) return 'Yesterday';
-  return `${diffDays}d ago`;
-}
-
 const S = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#1A1D29',
+    backgroundColor: '#0F1118',
     paddingTop: safeTop,
   },
 
@@ -379,27 +371,26 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(12),
-    backgroundColor: '#1A1D29',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
   },
   backBtn: {
-    width: rs(40),
-    height: rs(40),
-    borderRadius: rs(12),
+    width: rs(42),
+    height: rs(42),
+    borderRadius: rs(14),
     backgroundColor: 'rgba(255,255,255,0.05)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  addBtn: {
-    width: rs(40),
-    height: rs(40),
-    borderRadius: rs(12),
-    backgroundColor: 'rgba(255,159,67,0.15)',
+  addBtnHeader: {
+    width: rs(42),
+    height: rs(42),
+    borderRadius: rs(14),
+    backgroundColor: 'rgba(255,159,67,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,159,67,0.28)',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.3)',
   },
 
   scrollContent: {
@@ -408,129 +399,179 @@ const S = StyleSheet.create({
     paddingBottom: rp(40) + safeBottom,
   },
 
-  /* Loading */
   loadingWrap: {
     alignItems: 'center',
     paddingVertical: rp(80),
   },
 
-  /* Section */
-  section: {
-    marginBottom: rp(24),
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: rp(12),
-  },
-  sectionDot: {
-    width: rs(4),
-    height: rs(4),
-    borderRadius: rs(2),
-    backgroundColor: '#FF9F43',
-    marginRight: rp(8),
-  },
-
-  /* Story Cards */
-  storiesGrid: {
-    gap: rp(12),
-  },
-  storyCard: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: rs(16),
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-  },
-  storyImageWrap: {
-    width: '100%',
-    height: rs(200),
-    position: 'relative',
-  },
-  storyImage: {
-    width: '100%',
-    height: '100%',
-  },
-  storyGradient: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: rs(80),
-    backgroundColor: 'rgba(0,0,0,0.4)',
-  },
-  videoOverlay: {
-    position: 'absolute',
-    top: rp(12),
-    right: rp(12),
-    width: rs(40),
-    height: rs(40),
-    borderRadius: rs(20),
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  storyInfo: {
-    padding: rp(12),
-  },
-  storyUserRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rp(10),
-  },
-  storyAvatar: {
-    width: rs(40),
-    height: rs(40),
-    borderRadius: rs(20),
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    overflow: 'hidden',
-  },
-  avatarImage: {
-    width: '100%',
-    height: '100%',
-  },
-  storyMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rp(4),
-    marginTop: rp(2),
-  },
-  countBadge: {
-    backgroundColor: 'rgba(255,159,67,0.15)',
-    paddingHorizontal: rp(8),
-    paddingVertical: rp(4),
-    borderRadius: rs(8),
-    borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.3)',
-  },
-
-  /* Empty State */
-  emptyWrap: {
-    alignItems: 'center',
-    paddingVertical: rp(80),
-  },
-  emptyIcon: {
-    width: rs(80),
-    height: rs(80),
-    borderRadius: rs(16),
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-  },
-  emptyAddBtn: {
+  /* Section label */
+  sectionLabel: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(8),
-    backgroundColor: 'rgba(255,159,67,0.15)',
-    paddingHorizontal: rp(20),
-    paddingVertical: rp(12),
-    borderRadius: rs(12),
-    borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.3)',
+    marginBottom: rp(18),
+    marginLeft: rp(4),
+  },
+  accentBar: {
+    width: rs(3),
+    height: rs(12),
+    borderRadius: rs(2),
+    backgroundColor: '#FF9F43',
+  },
+
+  /* Circular grid */
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: rp(12),
+    justifyContent: 'flex-start',
+  },
+
+  /* Gradient ring wrapper */
+  ring: {
+    width: CIRCLE_SIZE,
+    height: CIRCLE_SIZE,
+    borderRadius: CIRCLE_SIZE / 2,
+    padding: rs(3),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ringInner: {
+    width: '100%',
+    height: '100%',
+    borderRadius: CIRCLE_SIZE / 2,
+    backgroundColor: '#0F1118',
+    padding: rs(3),
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'visible',
+  },
+  avatarCircle: {
+    width: '100%',
+    height: '100%',
+    borderRadius: CIRCLE_SIZE / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  avatarImg: {
+    width: '100%',
+    height: '100%',
+    borderRadius: CIRCLE_SIZE / 2,
+  },
+  imageDim: {
+    position: 'absolute',
+    top: 0, left: 0, right: 0, bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.1)',
+  },
+  avatarInitial: {
+    fontSize: rf(32),
+    fontFamily: F.bold,
+    fontWeight: '900',
+  },
+
+  /* Small profile-image badge on the preview (top-left) */
+  profileBadge: {
+    position: 'absolute',
+    top: rs(4),
+    left: rs(4),
+    width: rs(22),
+    height: rs(22),
+    borderRadius: rs(11),
+    borderWidth: 2,
+    borderColor: '#FFF',
+    overflow: 'hidden',
+    backgroundColor: '#333',
+  },
+  profileBadgeImg: {
+    width: '100%',
+    height: '100%',
+  },
+
+  /* Video indicator */
+  videoPill: {
+    position: 'absolute',
+    bottom: rs(4),
+    right: rs(4),
+    width: rs(20),
+    height: rs(20),
+    borderRadius: rs(10),
+    backgroundColor: 'rgba(0,0,0,0.65)',
+    borderWidth: 1.5,
+    borderColor: '#FFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  /* Add (+) button badge for "Your story" */
+  addBadge: {
+    position: 'absolute',
+    bottom: -2,
+    right: -2,
+    width: rs(26),
+    height: rs(26),
+    borderRadius: rs(13),
+    backgroundColor: '#FF9F43',
+    borderWidth: 3,
+    borderColor: '#0F1118',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  /* Multi-story count badge */
+  countBadge: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    minWidth: rs(22),
+    height: rs(22),
+    borderRadius: rs(11),
+    paddingHorizontal: rs(6),
+    backgroundColor: '#FF9F43',
+    borderWidth: 2,
+    borderColor: '#0F1118',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  countText: {
+    color: '#FFF',
+    fontSize: rf(10),
+    fontWeight: '900',
+    fontFamily: F.bold,
+  },
+
+  /* Name + time */
+  name: {
+    fontSize: rf(11),
+    fontWeight: '700',
+    fontFamily: F.semibold,
+    color: '#FFFFFF',
+    marginTop: rp(8),
+    textAlign: 'center',
+    maxWidth: CIRCLE_SIZE + rp(8),
+  },
+  time: {
+    fontSize: rf(9),
+    fontWeight: '600',
+    fontFamily: F.medium,
+    color: 'rgba(255,255,255,0.4)',
+    marginTop: rp(2),
+  },
+
+  /* Empty state */
+  emptyWrap: {
+    alignItems: 'center',
+    paddingVertical: rp(60),
+  },
+  emptyIconBig: {
+    width: rs(96),
+    height: rs(96),
+    borderRadius: rs(48),
+    backgroundColor: 'rgba(255,159,67,0.08)',
+    borderWidth: 2,
+    borderColor: 'rgba(255,159,67,0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

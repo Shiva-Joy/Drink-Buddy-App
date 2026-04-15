@@ -257,17 +257,29 @@ export default function HomeTabs({ onLogout }) {
         callerImage: data.caller.profileImage,
       });
     });
-    const unsubNotif = socketService.on('notification', (notif) => {
-      console.log('[HomeTabs] Received notification via socket:', notif);
-      setNotifCount(prev => {
-        const newCount = prev + 1;
-        console.log('[HomeTabs] Notification count updated:', newCount);
-        return newCount;
-      });
+    const unsubNotif = socketService.on('notification', () => {
+      setNotifCount(prev => prev + 1);
+    });
+    // Live message count: new incoming chat
+    const unsubChat = socketService.on('chatReceive', () => {
+      setMessageCount(prev => prev + 1);
+    });
+    // When messages get marked read on another device (or in ChatScreen), refresh count
+    const unsubRead = socketService.on('chatRead', () => {
+      // Reload from API to get accurate server-side count
+      (async () => {
+        try {
+          const r = await api.getConversations();
+          const list = Array.isArray(r) ? r : (r?.data || []);
+          setMessageCount(list.reduce((s, c) => s + (c.unreadCount || 0), 0));
+        } catch (_) { /* ignore */ }
+      })();
     });
     return () => {
-      unsubIncoming();
-      unsubNotif();
+      unsubIncoming?.();
+      unsubNotif?.();
+      unsubChat?.();
+      unsubRead?.();
       socketService.disconnect();
     };
   }, []);
@@ -275,14 +287,65 @@ export default function HomeTabs({ onLogout }) {
   const [callReturnFriend, setCallReturnFriend] = useState(null);
   const [lastMissedCall, setLastMissedCall] = useState(null);
 
-  const handleCall = (callData) => {
+  const handleCall = (friendOrCallData, type) => {
+    // Accept both call shapes:
+    //  (a) ChatScreen/FriendsScreen: onCall(friend, 'audio'|'voice'|'video')
+    //  (b) Legacy:                   onCall(callData) already with callId
+    // Normalize the type — backend Call model enum is ['voice', 'video'], NOT 'audio'.
+    const normalizeType = (t) => (t === 'audio' ? 'voice' : t);
+
+    let baseData;
+    if (type) {
+      const friend = friendOrCallData;
+      baseData = {
+        receiverId: friend.id || friend._id,
+        receiverName: friend.name || `${friend.firstName || ''} ${friend.lastName || ''}`.trim(),
+        receiverImage: friend.profileImage,
+        receiverColor: friend.color || '#FF9F43',
+        type: normalizeType(type),
+        isIncoming: false,
+      };
+    } else {
+      baseData = { ...friendOrCallData, type: normalizeType(friendOrCallData?.type) };
+    }
+
     setCallReturnFriend({
-      id: callData.receiverId || callData.callerId,
-      name: callData.receiverName || callData.callerName,
-      color: callData.receiverColor,
-      profileImage: callData.receiverImage,
+      id: baseData.receiverId || baseData.callerId,
+      name: baseData.receiverName || baseData.callerName,
+      color: baseData.receiverColor,
+      profileImage: baseData.receiverImage,
     });
-    setActiveCall(callData);
+
+    // If the call already has a callId (incoming call / legacy shape), render immediately
+    if (baseData.callId || baseData.isIncoming) {
+      setActiveCall(baseData);
+      return;
+    }
+
+    // ── OUTGOING CALL: place the call on the backend first, then render ──
+    // Show the CallScreen immediately so the user sees "Calling..." while waiting
+    setActiveCall({ ...baseData, callId: null });
+
+    socketService.initiateCall(baseData.receiverId, baseData.type, (res) => {
+      if (res?.error) {
+        console.warn('[Call] initiate failed:', res.error);
+        setActiveCall(null);
+        if (res.error.toLowerCase().includes('busy')) {
+          setLastMissedCall({
+            type: baseData.type,
+            name: baseData.receiverName,
+            reason: 'busy',
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            at: Date.now(),
+          });
+        }
+        return;
+      }
+      // Server assigned a callId — update activeCall so CallScreen can emit/receive events
+      if (res?.callId) {
+        setActiveCall(prev => prev ? { ...prev, callId: res.callId } : null);
+      }
+    });
   };
 
   // ── Data loading ──
@@ -330,25 +393,14 @@ export default function HomeTabs({ onLogout }) {
       setRoomCount(rooms.length);
     } catch (e) { console.warn('[HomeTabs] load room count failed:', e?.message); }
     try {
-      console.log('[HomeTabs] Loading message count...');
       const convResult = await api.getConversations();
-      console.log('[HomeTabs] Conversations result:', JSON.stringify(convResult));
-      const conversations = Array.isArray(convResult) ? convResult : convResult?.conversations || [];
-      console.log('[HomeTabs] Conversations array length:', conversations.length);
-      
-      // Count unread messages across all conversations
-      let unreadCount = 0;
-      conversations.forEach(conv => {
-        // Check multiple possible properties for unread count
-        const count = conv.unreadCount || conv.unread || 0;
-        console.log('[HomeTabs] Conv:', conv.friend?.firstName || 'Unknown', 'unread:', count);
-        unreadCount += count;
-      });
-      
-      console.log('[HomeTabs] Total unread messages:', unreadCount);
-      setMessageCount(unreadCount);
+      // Backend returns { success, data: [{ user, lastMessage, unreadCount }, ...] }
+      // api.getConversations() already unwraps .data → so convResult is the array
+      const conversations = Array.isArray(convResult) ? convResult : (convResult?.data || convResult?.conversations || []);
+      const totalUnread = conversations.reduce((sum, c) => sum + (c.unreadCount || 0), 0);
+      setMessageCount(totalUnread);
     } catch (err) {
-      console.log('[HomeTabs] Error loading messages:', err?.message || err);
+      if (__DEV__) console.warn('[HomeTabs] Load messages failed:', err?.message);
       setMessageCount(0);
     }
     try {
@@ -446,27 +498,9 @@ export default function HomeTabs({ onLogout }) {
   const isBars = activeTab === 'Bars';
   const isRooms = activeTab === 'Rooms';
 
-  // ── Call Screen (top priority) ──
-  if (activeCall) {
-    return (
-      <CallScreen
-        callData={activeCall}
-        onEnd={(info) => {
-          if (info) {
-            setLastMissedCall({
-              type: info.type,
-              name: info.receiverName || activeCall.receiverName,
-              reason: info.reason || (info.missed ? 'missed' : 'ended'),
-              duration: info.duration || 0,
-              time: info.time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              at: info.at || Date.now(),
-            });
-          }
-          setActiveCall(null);
-        }}
-      />
-    );
-  }
+  // Call screen is rendered as an overlay at the root level (below),
+  // not as an early return — this way ChatScreen / FriendsScreen keep
+  // their state and don't unmount during the call.
 
   // ── Full-screen sub-screens ──
   if (notifOpen) return <NotificationScreen onBack={() => { setNotifOpen(false); loadNotifCount(); }} onCountChange={setNotifCount} onOpenSessionHistory={() => { setNotifOpen(false); setHistoryOpen(true); }} />;
@@ -510,15 +544,6 @@ export default function HomeTabs({ onLogout }) {
     return d >= new Date(weekAgo);
   }).length;
 
-  console.log('[HomeTabs] Computed stats:', {
-    totalSessions: computedTotalSessions,
-    totalDrinks: computedTotalDrinks,
-    weekSessions,
-    friendCount,
-    favCount,
-    messageCount,
-  });
-
   const activityItems = [
     { title: 'Favorites', Icon: Heart, count: String(favCount), color: '#FF9F43', bg: 'rgba(255,159,67,0.15)', sub: 'Your saved places', action: () => setFavoritesOpen(true) },
     { title: 'Achievements', Icon: Award, count: String(Math.min(computedTotalSessions, 10)), color: '#FFB347', bg: 'rgba(255,179,71,0.15)', sub: 'Badges & rewards', action: () => setAchievementsOpen(true) },
@@ -526,7 +551,6 @@ export default function HomeTabs({ onLogout }) {
 
   const renderContent = () => {
     if (isHome) {
-      const activeSession = sessions.find(s => s.status === 'active' || s.isActive);
       const shortcuts = [
         { label: 'Room', Icon: Users, color: '#FF9F43', action: () => setActiveIndex(1) },
         { label: 'Bars', Icon: MapPin, color: '#3B82F6', action: () => setActiveIndex(3) },
@@ -554,15 +578,6 @@ export default function HomeTabs({ onLogout }) {
           action: () => setHistoryOpen(true),
         };
       });
-
-      // Compute session elapsed time
-      const sessionStartTime = activeSession ? new Date(activeSession.startTime || activeSession.createdAt) : null;
-      const sessionElapsed = sessionStartTime ? Math.floor((Date.now() - sessionStartTime.getTime()) / 60000) : 0;
-      const sessionElapsedHrs = Math.floor(sessionElapsed / 60);
-      const sessionElapsedMins = sessionElapsed % 60;
-      const elapsedText = sessionElapsedHrs > 0
-        ? `Started ${sessionElapsedHrs}h ${sessionElapsedMins}m ago`
-        : `Started ${sessionElapsedMins}m ago`;
 
       return (
         <ScrollView flex={1} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: safeBottom + tabBarHeight + rp(30) }}>
@@ -679,83 +694,7 @@ export default function HomeTabs({ onLogout }) {
             ))}
           </Animated.View>
 
-          {/* ═══ ACTIVE SESSION - Premium Card ═══ */}
-          {activeSession && (
-            <Animated.View style={[S.sectionWrap, { opacity: cardsFade, marginTop: rp(20) }]}>
-              <View style={S.activeSessionCard}>
-                {/* Background Gradient */}
-                <View style={S.sessionCardGradient} />
-                
-                {/* Header */}
-                <View style={S.sessionCardHeader}>
-                  <View style={S.liveIndicator}>
-                    <View style={S.livePulse} />
-                    <Text color="#FF9F43" fontSize={rf(10)} fontWeight="800" letterSpacing={1} style={{ fontFamily: F.bold, textTransform: 'uppercase' }}>
-                      LIVE SESSION
-                    </Text>
-                  </View>
-                  <View style={S.sessionTimeBadge}>
-                    <Clock size={rs(12)} color="rgba(255,255,255,0.7)" />
-                    <Text color="rgba(255,255,255,0.7)" fontSize={rf(10)} marginLeft={rp(4)} style={{ fontFamily: F.medium }}>
-                      {elapsedText}
-                    </Text>
-                  </View>
-                </View>
-
-                {/* Title */}
-                <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="900" marginTop={rp(14)} marginBottom={rp(16)} style={{ fontFamily: F.bold }}>
-                  {activeSession.alcoholType || activeSession.barName || 'Current Session'}
-                </Text>
-
-                {/* Stats Grid */}
-                <View style={S.sessionStatsGrid}>
-                  <View style={S.sessionStatBox}>
-                    <View style={S.sessionStatIcon}>
-                      <GlassWater size={rs(18)} color="#FF9F43" strokeWidth={2.5} />
-                    </View>
-                    <Text color="#FF9F43" fontSize={rf(24)} fontWeight="900" marginTop={rp(8)} style={{ fontFamily: F.bold }}>
-                      {activeSession.drinkCount || 0}
-                    </Text>
-                    <Text color="rgba(255,255,255,0.6)" fontSize={rf(10)} marginTop={rp(2)} style={{ fontFamily: F.medium }}>
-                      Drinks
-                    </Text>
-                  </View>
-
-                  <View style={S.sessionStatBox}>
-                    <View style={S.sessionStatIcon}>
-                      <Users size={rs(18)} color="#3B82F6" strokeWidth={2.5} />
-                    </View>
-                    <Text color="#3B82F6" fontSize={rf(24)} fontWeight="900" marginTop={rp(8)} style={{ fontFamily: F.bold }}>
-                      {activeSession.friendCount || 0}
-                    </Text>
-                    <Text color="rgba(255,255,255,0.6)" fontSize={rf(10)} marginTop={rp(2)} style={{ fontFamily: F.medium }}>
-                      Friends
-                    </Text>
-                  </View>
-
-                  <View style={S.sessionStatBox}>
-                    <View style={S.sessionStatIcon}>
-                      <Timer size={rs(18)} color="#FFB347" strokeWidth={2.5} />
-                    </View>
-                    <Text color="#FFB347" fontSize={rf(24)} fontWeight="900" marginTop={rp(8)} style={{ fontFamily: F.bold }}>
-                      {sessionElapsed}m
-                    </Text>
-                    <Text color="rgba(255,255,255,0.6)" fontSize={rf(10)} marginTop={rp(2)} style={{ fontFamily: F.medium }}>
-                      Duration
-                    </Text>
-                  </View>
-                </View>
-
-                {/* Action Button */}
-                <TouchableOpacity activeOpacity={0.7} onPress={() => setSessionOpen(true)} style={S.sessionActionBtn}>
-                  <Plus size={rs(16)} color="#FFFFFF" strokeWidth={3} />
-                  <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="800" marginLeft={rp(6)} style={{ fontFamily: F.bold }}>
-                    Add Drink
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </Animated.View>
-          )}
+          {/* Live session card removed — session is now fullscreen only */}
 
           {/* ═══ QUICK ACCESS - Modern Cards ═══ */}
           <Animated.View style={[S.sectionWrap, { opacity: cardsFade, transform: [{ translateY: cardsFade.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }], marginTop: rp(20) }]}>
@@ -906,6 +845,28 @@ export default function HomeTabs({ onLogout }) {
       <View style={{ flex: 1, zIndex: 1, paddingBottom: showTabBar ? rs(75) : 0 }}>
         {renderContent()}
       </View>
+
+      {/* ── Call Screen overlay (kept out of the main tree so sub-screens don't unmount) ── */}
+      {activeCall && (
+        <View style={StyleSheet.absoluteFill} pointerEvents="auto">
+          <CallScreen
+            callData={activeCall}
+            onEnd={(info) => {
+              if (info) {
+                setLastMissedCall({
+                  type: info.type,
+                  name: info.receiverName || activeCall.receiverName,
+                  reason: info.reason || (info.missed ? 'missed' : 'ended'),
+                  duration: info.duration || 0,
+                  time: info.time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                  at: info.at || Date.now(),
+                });
+              }
+              setActiveCall(null);
+            }}
+          />
+        </View>
+      )}
 
       {/* ── Modern Floating Bottom Tab Bar ── */}
       {showTabBar && (

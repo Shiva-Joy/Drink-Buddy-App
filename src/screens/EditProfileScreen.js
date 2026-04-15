@@ -7,15 +7,18 @@ import {
 import { Text, Spinner } from 'tamagui';
 import {
   ArrowLeft, User, MapPin, FileText, Camera,
-  Check, Mail, Trash2, Save, X,
+  Check, Mail, Trash2, Save, X, Sparkles, ChevronRight,
 } from '@tamagui/lucide-icons';
 import * as ImagePicker from 'expo-image-picker';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { useToast } from '../components/Toast';
 import { useAuth } from '../context/AuthContext';
 import { rs, rf, rp, wp, hp, safeTop, safeBottom } from '../utils/responsive';
 import api from '../services/api';
 import { F } from '../utils/fonts';
+import { AVATARS, FEATURED_AVATARS, findAvatar } from '../constants/avatars';
+import AvatarsScreen from './AvatarsScreen';
 
 /* ── Animated Input Field ── */
 function Field({ label, icon: Icon, value, onChangeText, placeholder, multiline, maxLength, readOnly, hint }) {
@@ -97,19 +100,36 @@ export default function EditProfileScreen({ onBack }) {
   const [lastName, setLastName] = useState(user?.lastName || '');
   const [bio, setBio] = useState(user?.bio || '');
   const [location, setLocation] = useState(user?.location || '');
+  const [interestTags, setInterestTags] = useState(Array.isArray(user?.interestTags) ? user.interestTags : []);
   const [saving, setSaving] = useState(false);
   const [imageUri, setImageUri] = useState(null);
   const [removeImage, setRemoveImage] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
-  const [selectedAvatar, setSelectedAvatar] = useState(null);
+  // Avatar selection: stores the avatar *id* from the constants catalog (null = none picked yet)
+  const initialAvatarId = (() => {
+    const found = findAvatar(user?.avatarId, user?.avatarEmoji);
+    return found ? found.id : null;
+  })();
+  const [selectedAvatarId, setSelectedAvatarId] = useState(initialAvatarId);
+  const [avatarsListOpen, setAvatarsListOpen] = useState(false);
 
-  // Predefined avatars - 4 unique funny characters
-  const avatars = [
-    { id: 1, emoji: '🤡', name: 'Clown', color: '#FF9F43', bgColor: '#2A2A2A' },
-    { id: 2, emoji: '🦄', name: 'Unicorn', color: '#8B5CF6', bgColor: '#2A2A2A' },
-    { id: 3, emoji: '🤖', name: 'Robot', color: '#3B82F6', bgColor: '#2A2A2A' },
-    { id: 4, emoji: '👽', name: 'Alien', color: '#10B981', bgColor: '#2A2A2A' },
+  const selectedAvatar = selectedAvatarId ? AVATARS.find(a => a.id === selectedAvatarId) : null;
+
+  // Preset interest tags the user can toggle
+  const PRESET_TAGS = [
+    'Wine', 'Beer', 'Cocktails', 'Whiskey', 'Craft Beer',
+    'Vodka', 'Gin', 'Rum', 'Tequila', 'Music',
+    'Party', 'Live Shows', 'Pubs', 'Clubs', 'Chill',
+    'Social', 'Foodie', 'Travel',
   ];
+
+  const toggleTag = (tag) => {
+    setInterestTags((prev) => {
+      if (prev.includes(tag)) return prev.filter(t => t !== tag);
+      if (prev.length >= 8) return prev; // cap at 8
+      return [...prev, tag];
+    });
+  };
 
   const slideIn = useRef(new Animated.Value(40)).current;
   const fadeIn = useRef(new Animated.Value(0)).current;
@@ -121,9 +141,13 @@ export default function EditProfileScreen({ onBack }) {
   }, []);
 
   const currentImage = user?.profileImage || null;
-  const hasChanges = imageUri !== null || removeImage || selectedAvatar !== null ||
+  const originalTags = Array.isArray(user?.interestTags) ? user.interestTags : [];
+  const tagsChanged = interestTags.length !== originalTags.length
+    || interestTags.some((t, i) => t !== originalTags[i]);
+  const avatarChanged = selectedAvatarId !== initialAvatarId;
+  const hasChanges = imageUri !== null || removeImage || avatarChanged ||
     firstName !== (user?.firstName || '') || lastName !== (user?.lastName || '') ||
-    bio !== (user?.bio || '') || location !== (user?.location || '');
+    bio !== (user?.bio || '') || location !== (user?.location || '') || tagsChanged;
 
   const pickImage = async () => {
     try {
@@ -140,50 +164,63 @@ export default function EditProfileScreen({ onBack }) {
     if (!firstName.trim()) { showToast('First name required', 'error'); return; }
     setSaving(true);
     try {
-      // Handle avatar selection
+      const base = {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        bio: bio.trim(),
+        location: location.trim(),
+        interestTags,
+      };
+
       if (selectedAvatar) {
-        const avatar = avatars.find(a => a.id === selectedAvatar);
-        if (avatar) {
-          // Remove existing profile image if avatar is selected
-          if (currentImage) {
-            try { await api.deleteProfileImage(); } catch (e) { console.warn('[EditProfile] profile image deletion failed:', e?.message); }
-          }
-          // Store avatar selection in user profile
-          await api.updateProfile({ 
-            firstName: firstName.trim(), 
-            lastName: lastName.trim(), 
-            bio: bio.trim(), 
-            location: location.trim(),
-            avatarEmoji: avatar.emoji,
-            avatarColor: avatar.color,
-            avatarName: avatar.name,
-            profileImage: null, // Clear profile image when using avatar
-          });
+        // ── Emoji avatar path ──
+        if (currentImage) {
+          try { await api.deleteProfileImage(); }
+          catch (e) { console.warn('[EditProfile] old image delete failed:', e?.message); }
         }
+        await api.updateProfile({
+          ...base,
+          avatarId: selectedAvatar.id,
+          avatarEmoji: selectedAvatar.emoji,
+          avatarColor: selectedAvatar.color,
+          avatarName: selectedAvatar.name,
+          profileImage: null,
+        });
       } else {
-        // Clear avatar data when using custom image
-        if (removeImage && currentImage) try { await api.deleteProfileImage(); } catch (e) { console.warn('[EditProfile] profile image removal failed:', e?.message); }
+        // ── Custom photo path ──
+        if (removeImage && currentImage) {
+          try { await api.deleteProfileImage(); }
+          catch (e) { console.warn('[EditProfile] image remove failed:', e?.message); }
+        }
         if (imageUri) {
           setUploadingImage(true);
           try { await api.uploadProfileImage(imageUri); }
-          catch (err) { showToast(err.message || 'Upload failed', 'error'); setSaving(false); setUploadingImage(false); return; }
+          catch (err) {
+            showToast(err?.message || 'Upload failed', 'error');
+            setUploadingImage(false);
+            setSaving(false);
+            return;
+          }
           setUploadingImage(false);
         }
-        await api.updateProfile({ 
-          firstName: firstName.trim(), 
-          lastName: lastName.trim(), 
-          bio: bio.trim(), 
-          location: location.trim(),
+        await api.updateProfile({
+          ...base,
+          avatarId: null,
           avatarEmoji: null,
           avatarColor: null,
           avatarName: null,
         });
       }
+
       await refreshUser();
       showToast('Profile updated!', 'success');
       onBack();
-    } catch (err) { showToast(err.message || 'Failed', 'error'); }
-    finally { setSaving(false); setUploadingImage(false); }
+    } catch (err) {
+      showToast(err?.message || 'Failed to save profile', 'error');
+    } finally {
+      setSaving(false);
+      setUploadingImage(false);
+    }
   };
 
   const initial = firstName ? firstName.charAt(0).toUpperCase() : '?';
@@ -191,9 +228,7 @@ export default function EditProfileScreen({ onBack }) {
   const getImg = () => {
     if (removeImage) return null;
     if (selectedAvatar) {
-      // Show selected avatar emoji
-      const avatar = avatars.find(a => a.id === selectedAvatar);
-      return avatar ? { emoji: avatar.emoji, color: avatar.color } : null;
+      return { emoji: selectedAvatar.emoji, color: selectedAvatar.color };
     }
     if (imageUri) return { uri: imageUri };
     if (currentImage) return { uri: currentImage.startsWith('http') ? currentImage : `${api.baseUrl.replace('/api', '')}${currentImage}` };
@@ -201,6 +236,21 @@ export default function EditProfileScreen({ onBack }) {
   };
   const imgSrc = getImg();
   const canDelete = !removeImage && (imageUri || currentImage);
+
+  // Show the full avatar picker screen when "View All" is tapped
+  if (avatarsListOpen) {
+    return (
+      <AvatarsScreen
+        currentAvatarId={selectedAvatarId}
+        onBack={() => setAvatarsListOpen(false)}
+        onSelect={(chosen) => {
+          setSelectedAvatarId(chosen.id);
+          setImageUri(null);
+          setRemoveImage(false);
+        }}
+      />
+    );
+  }
 
   return (
     <View style={ES.root}>
@@ -267,7 +317,7 @@ export default function EditProfileScreen({ onBack }) {
 
             {/* Status */}
             <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)} fontWeight="500" style={{ fontFamily: F.regular, marginTop: rp(16) }}>
-              {selectedAvatar ? 'Avatar selected' : imageUri ? 'New photo selected' : removeImage ? 'Photo removed' : 'Tap photo to change'}
+              {selectedAvatar ? `${selectedAvatar.name} selected` : imageUri ? 'New photo selected' : removeImage ? 'Photo removed' : 'Tap photo to change'}
             </Text>
 
             {/* Photo action buttons */}
@@ -311,39 +361,69 @@ export default function EditProfileScreen({ onBack }) {
               <View style={ES.sectionLine} />
             </View>
 
+            {/* Header row with "View All" button */}
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: rp(12) }}>
+              <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>
+                Quick picks · {AVATARS.length} total
+              </Text>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => setAvatarsListOpen(true)}
+                style={ES.viewAllBtn}
+              >
+                <Sparkles size={rs(12)} color="#FF9F43" />
+                <Text color="#FF9F43" fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>
+                  View All
+                </Text>
+                <ChevronRight size={rs(12)} color="#FF9F43" />
+              </TouchableOpacity>
+            </View>
+
             <View style={ES.avatarGrid}>
-              {avatars.map((avatar) => {
-                const isSelected = selectedAvatar === avatar.id;
+              {FEATURED_AVATARS.map((avatar) => {
+                const isSelected = selectedAvatarId === avatar.id;
                 return (
                   <TouchableOpacity
                     key={avatar.id}
-                    activeOpacity={0.7}
+                    activeOpacity={0.85}
                     onPress={() => {
-                      setSelectedAvatar(avatar.id);
+                      setSelectedAvatarId(avatar.id);
                       setImageUri(null);
                       setRemoveImage(false);
                     }}
                   >
-                    <View style={[
-                      ES.avatarCard,
-                      { backgroundColor: avatar.bgColor },
-                      isSelected && { borderColor: avatar.color, borderWidth: 2 },
-                    ]}>
+                    <View style={[ES.avatarCardV2, isSelected && { borderColor: avatar.color, borderWidth: 2.5 }]}>
+                      <LinearGradient
+                        colors={avatar.gradient}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={StyleSheet.absoluteFill}
+                      />
                       {isSelected && (
                         <View style={[ES.selectedBadge, { backgroundColor: avatar.color }]}>
                           <Check size={rs(12)} color="#FFFFFF" strokeWidth={3} />
                         </View>
                       )}
-                      <View style={[ES.avatarEmojiCircle, { backgroundColor: `${avatar.color}20` }]}>
-                        <Text style={ES.avatarEmoji}>{avatar.emoji}</Text>
+                      <View style={ES.avatarEmojiCircleV2}>
+                        <Text style={ES.avatarEmojiV2}>{avatar.emoji}</Text>
                       </View>
-                      <Text 
-                        color={isSelected ? avatar.color : 'rgba(255,255,255,0.6)'} 
-                        fontSize={rf(11)} 
-                        fontWeight="700" 
-                        style={{ fontFamily: F.semibold, marginTop: rp(8) }}
+                      <Text
+                        color={avatar.color}
+                        fontSize={rf(12)}
+                        fontWeight="900"
+                        style={{ fontFamily: F.bold, marginTop: rp(8), textAlign: 'center' }}
+                        numberOfLines={1}
                       >
                         {avatar.name}
+                      </Text>
+                      <Text
+                        color="rgba(0,0,0,0.5)"
+                        fontSize={rf(9)}
+                        fontWeight="600"
+                        style={{ fontFamily: F.medium, marginTop: rp(2), textAlign: 'center' }}
+                        numberOfLines={1}
+                      >
+                        {avatar.tagline}
                       </Text>
                     </View>
                   </TouchableOpacity>
@@ -380,6 +460,56 @@ export default function EditProfileScreen({ onBack }) {
 
             <Field label="Location" icon={MapPin} value={location} onChangeText={setLocation}
               placeholder="e.g. Mumbai, India" hint="Helps find nearby wine enthusiasts" />
+
+            {/* ── Interest Tags Section ── */}
+            <View style={ES.sectionHeader}>
+              <View style={[ES.sectionDot, { backgroundColor: '#FFB347' }]} />
+              <View style={[ES.sectionLine, { backgroundColor: 'rgba(255,179,71,0.15)' }]} />
+              <Text color="rgba(255,255,255,0.35)" fontSize={rf(9)} fontWeight="900" letterSpacing={2}
+                style={{ fontFamily: F.bold, textTransform: 'uppercase', marginHorizontal: rp(10) }}>Your Interests</Text>
+              <View style={[ES.sectionLine, { backgroundColor: 'rgba(255,179,71,0.15)' }]} />
+            </View>
+
+            <View>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: rp(10) }}>
+                <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>
+                  Pick up to 8 tags
+                </Text>
+                <Text color={interestTags.length >= 8 ? '#FF9F43' : 'rgba(255,255,255,0.3)'}
+                  fontSize={rf(10)} fontWeight="800" style={{ fontFamily: F.bold }}>
+                  {interestTags.length}/8
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: rp(8) }}>
+                {PRESET_TAGS.map((tag) => {
+                  const selected = interestTags.includes(tag);
+                  const disabled = !selected && interestTags.length >= 8;
+                  return (
+                    <TouchableOpacity
+                      key={tag}
+                      activeOpacity={0.7}
+                      disabled={disabled}
+                      onPress={() => toggleTag(tag)}
+                      style={[
+                        ES.tagChip,
+                        selected && ES.tagChipSelected,
+                        disabled && { opacity: 0.3 },
+                      ]}
+                    >
+                      {selected && <Check size={rs(11)} color="#FF9F43" />}
+                      <Text
+                        color={selected ? '#FF9F43' : 'rgba(255,255,255,0.55)'}
+                        fontSize={rf(12)}
+                        fontWeight={selected ? '800' : '600'}
+                        style={{ fontFamily: selected ? F.bold : F.semibold }}
+                      >
+                        {tag}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
 
             {/* Section header */}
             <View style={ES.sectionHeader}>
@@ -611,6 +741,52 @@ const ES = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: rp(16),
   },
+  tagChip: {
+    flexDirection: 'row', alignItems: 'center', gap: rp(5),
+    paddingHorizontal: rp(14), paddingVertical: rp(9),
+    borderRadius: rs(18), borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.04)',
+  },
+  tagChipSelected: {
+    borderColor: 'rgba(255,159,67,0.5)',
+    backgroundColor: 'rgba(255,159,67,0.12)',
+  },
+
+  // ── New avatar card (V2) — gradient background matching the new catalog ──
+  viewAllBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: rp(4),
+    paddingHorizontal: rp(10), paddingVertical: rp(6),
+    borderRadius: rs(10), borderWidth: 1,
+    borderColor: 'rgba(255,159,67,0.3)',
+    backgroundColor: 'rgba(255,159,67,0.08)',
+  },
+  avatarCardV2: {
+    width: (wp(100) - rp(44) - rp(12)) / 2,
+    height: rs(150),
+    borderRadius: rs(20),
+    padding: rp(14),
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: rp(12),
+    borderWidth: 2,
+    borderColor: 'transparent',
+    overflow: 'hidden',
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 8 },
+      android: { elevation: 4 },
+    }),
+  },
+  avatarEmojiCircleV2: {
+    width: rs(66), height: rs(66), borderRadius: rs(33),
+    backgroundColor: 'rgba(255,255,255,0.55)',
+    alignItems: 'center', justifyContent: 'center',
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.1, shadowRadius: 6 },
+      android: { elevation: 3 },
+    }),
+  },
+  avatarEmojiV2: { fontSize: rf(36), lineHeight: rf(42) },
+
   avatarCard: {
     width: (wp(100) - rp(44) - rp(12)) / 2,
     height: rs(120),

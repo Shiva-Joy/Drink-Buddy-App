@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { TouchableOpacity, Platform, Image, View, StyleSheet, Animated, ScrollView } from 'react-native';
 import { Text } from 'tamagui';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   Info, ChevronRight, Mail, User,
   LogOut, MapPin, Calendar,
@@ -11,7 +12,7 @@ import {
   TrendingUp, Target, Camera, Star,
   Activity, Flame, Gift, Bell,
   Share2, BarChart3, Bookmark, Globe,
-  ChevronLeft, MessageCircle, Phone, Video,
+  MessageCircle, Phone, Video,
 } from '@tamagui/lucide-icons';
 
 import { useToast } from '../components/Toast';
@@ -60,7 +61,8 @@ export default function ProfileScreen({ onLogout }) {
     sessions: user?.drinkingStats?.totalSessions || 0,
     drinks: user?.drinkingStats?.totalDrinks || 0,
     friends: user?.friends?.filter(f => f.status === 'accepted')?.length || 0,
-    rating: 4.8,
+    // Real average rating from backend (defaults to 0 if no sessions rated yet)
+    rating: user?.drinkingStats?.averageRating || 0,
   };
   const xpPct = Math.min(100, (st.sessions % 5) * 20);
   const nextLvl = 5 - (st.sessions % 5);
@@ -82,8 +84,11 @@ export default function ProfileScreen({ onLogout }) {
     return String(n);
   };
 
-  const tags = ['Beer Lover', 'Music', 'Party', 'Craft'];
-  const tagColors = ['#FF9F43', '#3B82F6', '#FFB347', '#FF9F43'];
+  // Real user interest tags — fallback to a generic set only if the user hasn't picked any
+  const tags = (user?.interestTags && user.interestTags.length > 0)
+    ? user.interestTags
+    : ['Wine', 'Beer', 'Social'];
+  const tagColors = ['#FF9F43', '#3B82F6', '#FFB347', '#10B981', '#8B5CF6', '#EF4444', '#F59E0B', '#FF9F43'];
 
   const menuItems = [
     { Icon: Pen, t: 'Edit Profile', sub: null, c: '#FF9F43', bg: 'rgba(255,159,67,0.15)', a: () => setEditOpen(true) },
@@ -108,6 +113,11 @@ export default function ProfileScreen({ onLogout }) {
     { value: `Level ${u.level}`, label: 'Progress', Icon: Calendar, c: '#3B82F6', bg: 'rgba(59,130,246,0.15)' },
   ];
 
+  // Use the user's avatar color as a hero accent, otherwise fall back to orange
+  const heroColor = hasAvatar ? user.avatarColor : '#FF9F43';
+  // Darker shade for gradient bottom
+  const heroColorDark = hasAvatar ? user.avatarColor : '#E88A2E';
+
   return (
     <View style={S.root}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: rp(100) }}>
@@ -115,32 +125,34 @@ export default function ProfileScreen({ onLogout }) {
         {/* ===== HERO SECTION - Modern ===== */}
         <Animated.View style={[S.heroSection, { opacity: fadeIn }]}>
           {/* Background Gradient */}
-          <View style={S.heroGradient}>
+          <LinearGradient
+            colors={[heroColor, heroColorDark, '#1A1A1A']}
+            locations={[0, 0.55, 1]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 1 }}
+            style={S.heroGradient}
+          >
             {imgUri ? (
               <Image source={{ uri: imgUri }} style={S.heroImage} resizeMode="cover" blurRadius={40} />
             ) : null}
-            <View style={S.heroOverlay} />
-          </View>
+          </LinearGradient>
 
-          {/* Header Icons */}
+          {/* Floating Settings Button (back button removed) */}
           <View style={S.headerIcons}>
-            <TouchableOpacity activeOpacity={0.7} style={S.iconButton}>
-              <ChevronLeft size={rs(24)} color="#FFFFFF" />
-            </TouchableOpacity>
-            <TouchableOpacity 
-              activeOpacity={0.7} 
+            <TouchableOpacity
+              activeOpacity={0.7}
               style={S.iconButton}
               onPress={() => setPrivacyOpen(true)}
             >
-              <Settings size={rs(22)} color="#FFFFFF" />
+              <Settings size={rs(20)} color="#FFFFFF" />
             </TouchableOpacity>
           </View>
 
           {/* Profile Avatar - Large */}
           <View style={S.avatarContainer}>
-            <View style={S.avatarWrapper}>
+            <View style={[S.avatarWrapper, hasAvatar && { borderColor: `${heroColor}90`, backgroundColor: `${heroColor}15` }]}>
               {hasAvatar ? (
-                <View style={[S.avatarEmojiDisplay, { backgroundColor: `${user.avatarColor}20` }]}>
+                <View style={[S.avatarEmojiDisplay, { backgroundColor: `${user.avatarColor}25` }]}>
                   <Text style={S.avatarEmojiLarge}>{user.avatarEmoji}</Text>
                 </View>
               ) : imgUri ? (
@@ -154,7 +166,7 @@ export default function ProfileScreen({ onLogout }) {
               )}
             </View>
             {/* Camera edit overlay */}
-            <TouchableOpacity activeOpacity={0.7} onPress={() => setEditOpen(true)} style={S.cameraBtn}>
+            <TouchableOpacity activeOpacity={0.7} onPress={() => setEditOpen(true)} style={[S.cameraBtn, { backgroundColor: heroColor }]}>
               <Camera size={rs(12)} color="#FFFFFF" />
             </TouchableOpacity>
           </View>
@@ -163,10 +175,34 @@ export default function ProfileScreen({ onLogout }) {
           <View style={S.profileInfo}>
             <Text style={S.profileName}>{u.name}</Text>
             <View style={S.titleRow}>
-              <Text style={S.profileTitle}>{u.title}</Text>
-              <View style={S.ratingBadge}>
-                <Star size={rs(12)} color="#FFFFFF" fill="#FFB347" />
-                <Text style={S.ratingText}>{st.rating}</Text>
+              {hasAvatar && user.avatarName ? (
+                <Text style={S.profileTitle}>{user.avatarName}</Text>
+              ) : (
+                <Text style={S.profileTitle}>{u.title}</Text>
+              )}
+              {st.rating > 0 && (
+                <View style={S.ratingBadge}>
+                  <Star size={rs(12)} color="#FFFFFF" fill="#FFB347" />
+                  <Text style={S.ratingText}>{st.rating.toFixed(1)}</Text>
+                </View>
+              )}
+            </View>
+
+            {/* ── Level progress bar ── */}
+            <View style={S.levelBarWrap}>
+              <View style={S.levelBarHeader}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(5) }}>
+                  <Crown size={rs(11)} color="rgba(255,255,255,0.85)" />
+                  <Text color="rgba(255,255,255,0.95)" fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold, letterSpacing: 0.5 }}>
+                    LEVEL {u.level}
+                  </Text>
+                </View>
+                <Text color="rgba(255,255,255,0.7)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold }}>
+                  {nextLvl} to next
+                </Text>
+              </View>
+              <View style={S.levelBarTrack}>
+                <View style={[S.levelBarFill, { width: `${xpPct}%` }]} />
               </View>
             </View>
           </View>
@@ -175,14 +211,14 @@ export default function ProfileScreen({ onLogout }) {
         {/* ===== STATS ROW - Modern Cards ===== */}
         <Animated.View style={[S.statsRow, { opacity: fadeIn, transform: [{ translateY: slideUp }] }]}>
           {statItems.map((item, idx) => (
-            <View key={idx} style={S.statCard}>
+            <View key={idx} style={[S.statCard, { borderTopColor: item.c, borderTopWidth: 2.5 }]}>
               <View style={[S.statIconBg, { backgroundColor: item.bg }]}>
                 <item.Icon size={rs(18)} color={item.c} />
               </View>
-              <Text color="#FFFFFF" fontSize={rf(18)} fontWeight="900" style={{ fontFamily: F.bold, marginTop: rp(8) }}>
+              <Text color="#FFFFFF" fontSize={rf(19)} fontWeight="900" style={{ fontFamily: F.bold, marginTop: rp(10) }}>
                 {item.value}
               </Text>
-              <Text color="rgba(255,255,255,0.6)" fontSize={rf(11)} fontWeight="500" style={{ fontFamily: F.regular, marginTop: rp(2) }}>
+              <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="600" style={{ fontFamily: F.medium, marginTop: rp(2), letterSpacing: 0.5 }}>
                 {item.label}
               </Text>
             </View>
@@ -310,75 +346,92 @@ const S = StyleSheet.create({
   heroSection: {
     position: 'relative',
     paddingTop: safeTop,
-    paddingBottom: rp(40),
+    paddingBottom: rp(32),
   },
   heroGradient: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
-    height: hp(38),
-    backgroundColor: '#FF9F43',
+    height: hp(44),
     overflow: 'hidden',
   },
   heroImage: {
     width: '100%',
     height: '100%',
-    opacity: 0.3,
+    opacity: 0.2,
   },
-  heroOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(255,159,67,0.85)',
-  },
+  // Only right-side button now (back button removed)
   headerIcons: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     paddingHorizontal: rp(20),
-    paddingTop: rp(10),
+    paddingTop: rp(8),
     zIndex: 10,
   },
   iconButton: {
-    width: rs(44),
-    height: rs(44),
-    borderRadius: rs(22),
-    backgroundColor: 'rgba(255,255,255,0.25)',
+    width: rs(42),
+    height: rs(42),
+    borderRadius: rs(14),
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.15)',
     alignItems: 'center',
     justifyContent: 'center',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
+        shadowOpacity: 0.15,
+        shadowRadius: 6,
       },
-      android: {
-        elevation: 2,
-      },
+      android: { elevation: 3 },
     }),
+  },
+
+  /* ── Level progress bar ── */
+  levelBarWrap: {
+    width: wp(70),
+    marginTop: rp(18),
+  },
+  levelBarHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: rp(6),
+  },
+  levelBarTrack: {
+    height: rs(6),
+    borderRadius: rs(3),
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    overflow: 'hidden',
+  },
+  levelBarFill: {
+    height: '100%',
+    borderRadius: rs(3),
+    backgroundColor: '#FFFFFF',
   },
   avatarContainer: {
     alignItems: 'center',
-    marginTop: rp(24),
-    position: 'relative',
+    marginTop: rp(20),
   },
   avatarWrapper: {
-    width: rs(120),
-    height: rs(120),
-    borderRadius: rs(60),
+    width: rs(124),
+    height: rs(124),
+    borderRadius: rs(62),
     borderWidth: rs(4),
     borderColor: '#FFFFFF',
     overflow: 'hidden',
     backgroundColor: 'rgba(26,29,41,0.6)',
+    position: 'relative',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.2,
-        shadowRadius: 12,
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.3,
+        shadowRadius: 16,
       },
-      android: {
-        elevation: 8,
-      },
+      android: { elevation: 10 },
     }),
   },
   avatar: {
@@ -400,30 +453,32 @@ const S = StyleSheet.create({
     borderRadius: rs(60),
   },
   avatarEmojiLarge: {
-    fontSize: rf(60),
+    fontSize: rf(64),
+    lineHeight: rf(72),
   },
   cameraBtn: {
     position: 'absolute',
-    bottom: rs(2),
-    right: wp(50) - rs(60) + rs(8),
-    width: rs(28),
-    height: rs(28),
-    borderRadius: rs(14),
+    bottom: 0,
+    // Avatar is centered in its container — position camera button at the edge
+    // right = (containerWidth - avatarWidth) / 2 - cameraRadius ish. Just use a relative marginLeft trick:
+    alignSelf: 'center',
+    marginLeft: rs(90), // pushes right of center by ~ half the avatar width
+    width: rs(34),
+    height: rs(34),
+    borderRadius: rs(17),
     backgroundColor: '#FF9F43',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: rs(3),
-    borderColor: '#FFFFFF',
+    borderColor: '#1A1A1A',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.2,
-        shadowRadius: 4,
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.25,
+        shadowRadius: 6,
       },
-      android: {
-        elevation: 4,
-      },
+      android: { elevation: 6 },
     }),
   },
   profileInfo: {
@@ -476,23 +531,21 @@ const S = StyleSheet.create({
   statCard: {
     flex: 1,
     alignItems: 'center',
-    backgroundColor: 'rgba(26,29,41,0.8)',
+    backgroundColor: 'rgba(26,29,41,0.9)',
     borderRadius: rs(16),
     paddingVertical: rp(16),
     paddingHorizontal: rp(8),
     borderWidth: 1,
-    borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.2)',
+    borderColor: 'rgba(255,255,255,0.06)',
+    overflow: 'hidden',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.15,
-        shadowRadius: 8,
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.2,
+        shadowRadius: 10,
       },
-      android: {
-        elevation: 4,
-      },
+      android: { elevation: 5 },
     }),
   },
   statIconBg: {

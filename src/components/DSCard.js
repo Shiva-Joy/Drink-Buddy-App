@@ -50,33 +50,25 @@ export default function DSCard({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: DS_SIZES.radiusMedium,
+    borderRadius: DS_SIZES.borderRadius.md,
     width: '100%',
   },
   cardDefault: {
-    backgroundColor: DS_COLORS.bgSecondary,
-    borderWidth: DS_SIZES.borderThin,
-    borderColor: DS_COLORS.borderPrimary,
+    backgroundColor: DS_COLORS.background.secondary,
+    borderWidth: DS_SIZES.borderWidth.thin,
+    borderColor: DS_COLORS.border.primary,
   },
   cardElevated: {
-    backgroundColor: DS_COLORS.bgSecondary,
+    backgroundColor: DS_COLORS.background.secondary,
     ...DS_SHADOWS.medium,
   },
   cardOutlined: {
     backgroundColor: 'transparent',
-    borderWidth: DS_SIZES.borderThin,
-    borderColor: DS_COLORS.borderPrimary,
+    borderWidth: DS_SIZES.borderWidth.thin,
+    borderColor: DS_COLORS.border.primary,
   },
-  paddingNone: {
-    padding: 0,
-  },
-  paddingSmall: {
-    padding: DS_SPACING.sm,
-  },
-  paddingMedium: {
-    padding: DS_SPACING.md,
-  },
-  paddingLarge: {
-    padding: DS_SPACING.lg,
-  },
+  paddingNone: { padding: 0 },
+  paddingSmall: { padding: DS_SPACING.sm },
+  paddingMedium: { padding: DS_SPACING.md },
+  paddingLarge: { padding: DS_SPACING.lg },
 });

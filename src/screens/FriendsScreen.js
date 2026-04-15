@@ -76,6 +76,8 @@ export default function FriendsScreen({ onBack, onCall, returnToFriend, missedCa
   const [pending, setPending] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
+  const [suggestedFriends, setSuggestedFriends] = useState([]);
+  const [recentSearches, setRecentSearches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searching, setSearching] = useState(false);
   const [actionLoading, setActionLoading] = useState(null);
@@ -124,16 +126,18 @@ export default function FriendsScreen({ onBack, onCall, returnToFriend, missedCa
 
   useEffect(() => {
     loadFriends();
+    loadSuggestedFriends();
     (async () => {
       try {
-        const result = await api.request('/chat/conversations', { auth: true });
-        const convos = result?.data || [];
+        const convos = await api.getConversations();
+        const list = Array.isArray(convos) ? convos : (convos?.data || []);
         const counts = {};
-        convos.forEach(c => {
-          const otherId = (c.otherUser?._id || c.otherUser || '').toString();
+        list.forEach(c => {
+          // Backend returns { user: {_id, firstName, ...}, lastMessage, unreadCount }
+          const otherId = (c.user?._id || c.user || '').toString();
           if (otherId && c.unreadCount > 0) counts[otherId] = c.unreadCount;
         });
-        if (Object.keys(counts).length > 0) setUnreadCounts(counts);
+        setUnreadCounts(counts);
       } catch (e) { console.warn('[FriendsScreen] load unread counts failed:', e?.message); }
     })();
   }, [loadFriends]);
@@ -161,16 +165,64 @@ export default function FriendsScreen({ onBack, onCall, returnToFriend, missedCa
     return () => unsubs.forEach(u => u?.());
   }, []);
 
-  const handleSearch = async () => {
-    if (!searchQuery.trim()) return;
+  const handleSearch = async (overrideQuery) => {
+    const q = (overrideQuery ?? searchQuery).trim();
+    if (!q || q.length < 2) {
+      setSearchResults([]);
+      setSearching(false);
+      return;
+    }
     setSearching(true);
     try {
-      const result = await api.searchUsers(searchQuery.trim());
-      setSearchResults(Array.isArray(result) ? result : result?.users || []);
+      const result = await api.searchUsers(q);
+      const users = Array.isArray(result) ? result : result?.users || [];
+      setSearchResults(users);
+
+      // Save to recent searches (max 5) only on explicit submit (not live-typing spam)
+      if (overrideQuery === undefined && users.length > 0) {
+        const newRecent = [q, ...recentSearches.filter(s => s !== q)].slice(0, 5);
+        setRecentSearches(newRecent);
+      }
     } catch (err) {
-      showToast('Search failed', 'error');
+      if (__DEV__) console.warn('[Friends] search failed:', err?.message);
+      setSearchResults([]);
     } finally {
       setSearching(false);
+    }
+  };
+
+  // ── Auto-suggest: debounced live search as user types ──
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (q.length < 2) {
+      setSearchResults([]);
+      setSearching(false);
+      return;
+    }
+    // Show spinner immediately to indicate we're going to search
+    setSearching(true);
+    const timer = setTimeout(() => {
+      handleSearch(q);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const loadSuggestedFriends = async () => {
+    try {
+      // Get random users who are not friends yet
+      const result = await api.searchUsers('', 1, 10);
+      const users = Array.isArray(result) ? result : result?.users || [];
+      
+      // Filter out existing friends and pending requests
+      const friendIds = new Set([
+        ...friends.map(f => getFriendId(f)),
+        ...pending.map(f => getFriendId(f))
+      ]);
+      
+      const suggested = users.filter(u => !friendIds.has(u._id));
+      setSuggestedFriends(suggested.slice(0, 5));
+    } catch (err) {
+      console.log('[Suggested] Failed to load:', err?.message);
     }
   };
 
@@ -180,11 +232,29 @@ export default function FriendsScreen({ onBack, onCall, returnToFriend, missedCa
       await api.sendFriendRequest(userId);
       showToast('Friend request sent!', 'success');
       setSearchResults((prev) => prev.filter((u) => u._id !== userId));
+      setSuggestedFriends((prev) => prev.filter((u) => u._id !== userId));
     } catch (err) {
       showToast(err.message || 'Failed to send request', 'error');
     } finally {
       setActionLoading(null);
     }
+  };
+
+  const handleViewProfile = (userId) => {
+    showToast('Profile view coming soon', 'info');
+  };
+
+  const handleQuickMessage = (userObj) => {
+    const name = userObj.fullName || `${userObj.firstName || ''} ${userObj.lastName || ''}`.trim() || 'Unknown';
+    setChatFriend({
+      id: userObj._id,
+      name,
+      profileImage: userObj.profileImage,
+      bio: userObj.bio || '',
+      location: userObj.location || '',
+      email: userObj.email || '',
+      online: userObj.isOnline || false,
+    });
   };
 
   const handleRespond = async (userId, action) => {
@@ -244,7 +314,20 @@ export default function FriendsScreen({ onBack, onCall, returnToFriend, missedCa
     { key: 'search', label: 'Find', count: null },
   ];
 
-  const displayFriends = tab === 'online' ? onlineFriends : friends;
+  // Sort: unread messages first (desc), then online, then by name
+  const sortFriends = (list) => [...list].sort((a, b) => {
+    const aId = getFriendId(a);
+    const bId = getFriendId(b);
+    const aUnread = unreadCounts[aId] || 0;
+    const bUnread = unreadCounts[bId] || 0;
+    if (aUnread !== bUnread) return bUnread - aUnread;
+    const aOnline = onlineStatus[aId] ? 1 : 0;
+    const bOnline = onlineStatus[bId] ? 1 : 0;
+    if (aOnline !== bOnline) return bOnline - aOnline;
+    return getFriendName(a).localeCompare(getFriendName(b));
+  });
+
+  const displayFriends = sortFriends(tab === 'online' ? onlineFriends : friends);
 
   const renderFriendRow = (f, idx) => {
     const friendName = getFriendName(f);
@@ -400,7 +483,7 @@ export default function FriendsScreen({ onBack, onCall, returnToFriend, missedCa
             );
           })}
         </ScrollView>
-      </View>
+      </View>  
 
       {/* Content */}
       <ScrollView
@@ -462,6 +545,8 @@ export default function FriendsScreen({ onBack, onCall, returnToFriend, missedCa
                     <Clock size={DS_SIZES.icon.lg} color={DS_COLORS.text.disabled} />
                   </View>
                   <Text
+
+                  
                     color={DS_COLORS.text.secondary}
                     fontSize={DS_TYPOGRAPHY.fontSize.lg}
                     fontWeight={DS_TYPOGRAPHY.fontWeight.bold}
@@ -559,9 +644,10 @@ export default function FriendsScreen({ onBack, onCall, returnToFriend, missedCa
                       placeholderTextColor={DS_COLORS.text.disabled}
                       value={searchQuery}
                       onChangeText={setSearchQuery}
-                      onSubmitEditing={handleSearch}
+                      onSubmitEditing={() => handleSearch()}
                       autoCapitalize="none"
                       autoCorrect={false}
+                      returnKeyType="search"
                       selectionColor={DS_COLORS.primary.main}
                       returnKeyType="search"
                     />
@@ -574,7 +660,7 @@ export default function FriendsScreen({ onBack, onCall, returnToFriend, missedCa
                       </TouchableOpacity>
                     )}
                   </View>
-                  <TouchableOpacity onPress={handleSearch} activeOpacity={0.7} style={S.searchGoBtn}>
+                  <TouchableOpacity onPress={() => handleSearch()} activeOpacity={0.7} style={S.searchGoBtn}>
                     {searching ? (
                       <Spinner size="small" color={DS_COLORS.text.primary} />
                     ) : (
@@ -589,7 +675,114 @@ export default function FriendsScreen({ onBack, onCall, returnToFriend, missedCa
                   </TouchableOpacity>
                 </View>
 
-                {searchResults.length === 0 ? (
+                {/* Recent Searches */}
+                {!searchQuery && recentSearches.length > 0 && (
+                  <View style={S.recentSection}>
+                    <View style={S.sectionHeader}>
+                      <Clock size={DS_SIZES.icon.sm} color={DS_COLORS.text.secondary} />
+                      <Text
+                        color={DS_COLORS.text.secondary}
+                        fontSize={DS_TYPOGRAPHY.fontSize.sm}
+                        fontWeight={DS_TYPOGRAPHY.fontWeight.bold}
+                        style={{ fontFamily: 'Poppins_700Bold' }}
+                      >
+                        Recent Searches
+                      </Text>
+                    </View>
+                    <View style={S.recentChips}>
+                      {recentSearches.map((term, idx) => (
+                        <TouchableOpacity
+                          key={idx}
+                          onPress={() => setSearchQuery(term)}
+                          style={S.recentChip}
+                        >
+                          <Text
+                            color={DS_COLORS.text.primary}
+                            fontSize={DS_TYPOGRAPHY.fontSize.sm}
+                            style={{ fontFamily: 'Poppins_400Regular' }}
+                          >
+                            {term}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </View>
+                )}
+
+                {/* Suggested Friends */}
+                {!searchQuery && suggestedFriends.length > 0 && (
+                  <View style={S.suggestedSection}>
+                    <View style={S.sectionHeader}>
+                      <Users size={DS_SIZES.icon.sm} color={DS_COLORS.text.secondary} />
+                      <Text
+                        color={DS_COLORS.text.secondary}
+                        fontSize={DS_TYPOGRAPHY.fontSize.sm}
+                        fontWeight={DS_TYPOGRAPHY.fontWeight.bold}
+                        style={{ fontFamily: 'Poppins_700Bold' }}
+                      >
+                        People You May Know
+                      </Text>
+                    </View>
+                    <View style={S.friendsList}>
+                      {suggestedFriends.map((u, idx) => {
+                        const name = u.fullName || `${u.firstName || ''} ${u.lastName || ''}`.trim() || 'Unknown';
+                        return (
+                          <DSCard key={u._id || idx} variant="default" padding="medium">
+                            <View style={S.friendCardContent}>
+                              <FriendAvatar name={name} size={rs(56)} profileImage={u.profileImage} isOnline={u.isOnline} />
+                              <View style={S.friendInfo}>
+                                <Text
+                                  color={DS_COLORS.text.primary}
+                                  fontSize={DS_TYPOGRAPHY.fontSize.lg}
+                                  fontWeight={DS_TYPOGRAPHY.fontWeight.bold}
+                                  style={{ fontFamily: 'Poppins_700Bold' }}
+                                >
+                                  {name}
+                                </Text>
+                                {u.location && (
+                                  <View style={S.locationIndicator}>
+                                    <MapPin size={DS_SIZES.icon.xs} color={DS_COLORS.text.tertiary} />
+                                    <Text
+                                      color={DS_COLORS.text.tertiary}
+                                      fontSize={DS_TYPOGRAPHY.fontSize.sm}
+                                      numberOfLines={1}
+                                      style={{ fontFamily: 'Poppins_400Regular' }}
+                                    >
+                                      {u.location}
+                                    </Text>
+                                  </View>
+                                )}
+                                {u.bio && !u.location && (
+                                  <Text
+                                    color={DS_COLORS.text.tertiary}
+                                    fontSize={DS_TYPOGRAPHY.fontSize.sm}
+                                    numberOfLines={1}
+                                    marginTop={DS_SPACING.xs}
+                                    style={{ fontFamily: 'Poppins_400Regular' }}
+                                  >
+                                    {u.bio}
+                                  </Text>
+                                )}
+                              </View>
+                              <DSButton
+                                title=""
+                                onPress={() => handleSendRequest(u._id)}
+                                variant="primary"
+                                size="small"
+                                icon={UserPlus}
+                                loading={actionLoading === u._id}
+                                style={{ minWidth: 40 }}
+                              />
+                            </View>
+                          </DSCard>
+                        );
+                      })}
+                    </View>
+                  </View>
+                )}
+
+                {/* Search Results */}
+                {searchQuery && searchResults.length === 0 && !searching && (
                   <View style={S.emptyState}>
                     <View style={S.emptyIcon}>
                       <Search size={DS_SIZES.icon.lg} color={DS_COLORS.text.disabled} />
@@ -599,55 +792,160 @@ export default function FriendsScreen({ onBack, onCall, returnToFriend, missedCa
                       fontSize={DS_TYPOGRAPHY.fontSize.lg}
                       fontWeight={DS_TYPOGRAPHY.fontWeight.bold}
                       marginTop={DS_SPACING.lg}
+                      style={{ fontFamily: 'Poppins_700Bold' }}
                     >
-                      {searchQuery && !searching ? 'No results' : 'Find People'}
+                      No results found
                     </Text>
                     <Text
                       color={DS_COLORS.text.tertiary}
                       fontSize={DS_TYPOGRAPHY.fontSize.md}
                       textAlign="center"
                       marginTop={DS_SPACING.sm}
+                      style={{ fontFamily: 'Poppins_400Regular' }}
                     >
-                      {searchQuery && !searching ? 'Try a different name' : 'Search for people to connect'}
+                      Try searching with a different name or email
                     </Text>
                   </View>
-                ) : (
-                  <View style={S.friendsList}>
-                    {searchResults.map((u, idx) => {
-                      const name = u.fullName || `${u.firstName || ''} ${u.lastName || ''}`.trim() || 'Unknown';
-                      return (
-                        <DSCard key={u._id || idx} variant="default" padding="medium">
-                          <View style={S.friendCardContent}>
-                            <FriendAvatar name={name} size={rs(52)} profileImage={u.profileImage} />
-                            <View style={S.friendInfo}>
-                              <Text
-                                color={DS_COLORS.text.primary}
-                                fontSize={DS_TYPOGRAPHY.fontSize.lg}
-                                fontWeight={DS_TYPOGRAPHY.fontWeight.bold}
-                              >
-                                {name}
-                              </Text>
-                              <Text
-                                color={DS_COLORS.text.tertiary}
-                                fontSize={DS_TYPOGRAPHY.fontSize.sm}
-                                marginTop={DS_SPACING.xs}
-                              >
-                                {u.bio || u.location || 'Wine lover'}
-                              </Text>
+                )}
+
+                {searchQuery && searchResults.length > 0 && (
+                  <View style={S.resultsSection}>
+                    <View style={S.sectionHeader}>
+                      <Search size={DS_SIZES.icon.sm} color={DS_COLORS.text.secondary} />
+                      <Text
+                        color={DS_COLORS.text.secondary}
+                        fontSize={DS_TYPOGRAPHY.fontSize.sm}
+                        fontWeight={DS_TYPOGRAPHY.fontWeight.bold}
+                        style={{ fontFamily: 'Poppins_700Bold' }}
+                      >
+                        Search Results ({searchResults.length})
+                      </Text>
+                    </View>
+                    <View style={S.friendsList}>
+                      {searchResults.map((u, idx) => {
+                        const name = u.fullName || `${u.firstName || ''} ${u.lastName || ''}`.trim() || 'Unknown';
+                        const isFriend = friends.some(f => getFriendId(f) === u._id);
+                        const isPending = pending.some(f => getFriendId(f) === u._id);
+                        
+                        return (
+                          <DSCard key={u._id || idx} variant="default" padding="medium">
+                            <View style={S.friendCardContent}>
+                              <FriendAvatar name={name} size={rs(56)} profileImage={u.profileImage} isOnline={u.isOnline} />
+                              <View style={S.friendInfo}>
+                                <Text
+                                  color={DS_COLORS.text.primary}
+                                  fontSize={DS_TYPOGRAPHY.fontSize.lg}
+                                  fontWeight={DS_TYPOGRAPHY.fontWeight.bold}
+                                  style={{ fontFamily: 'Poppins_700Bold' }}
+                                >
+                                  {name}
+                                </Text>
+                                {u.location && (
+                                  <View style={S.locationIndicator}>
+                                    <MapPin size={DS_SIZES.icon.xs} color={DS_COLORS.text.tertiary} />
+                                    <Text
+                                      color={DS_COLORS.text.tertiary}
+                                      fontSize={DS_TYPOGRAPHY.fontSize.sm}
+                                      numberOfLines={1}
+                                      style={{ fontFamily: 'Poppins_400Regular' }}
+                                    >
+                                      {u.location}
+                                    </Text>
+                                  </View>
+                                )}
+                                {u.bio && !u.location && (
+                                  <Text
+                                    color={DS_COLORS.text.tertiary}
+                                    fontSize={DS_TYPOGRAPHY.fontSize.sm}
+                                    numberOfLines={1}
+                                    marginTop={DS_SPACING.xs}
+                                    style={{ fontFamily: 'Poppins_400Regular' }}
+                                  >
+                                    {u.bio}
+                                  </Text>
+                                )}
+                                {u.email && (
+                                  <View style={S.emailIndicator}>
+                                    <Mail size={DS_SIZES.icon.xs} color={DS_COLORS.text.disabled} />
+                                    <Text
+                                      color={DS_COLORS.text.disabled}
+                                      fontSize={DS_TYPOGRAPHY.fontSize.xs}
+                                      numberOfLines={1}
+                                      style={{ fontFamily: 'Poppins_400Regular' }}
+                                    >
+                                      {u.email}
+                                    </Text>
+                                  </View>
+                                )}
+                              </View>
+                              
+                              {isFriend ? (
+                                <View style={S.friendBadge}>
+                                  <UserCheck size={DS_SIZES.icon.xs} color={DS_COLORS.status.success} />
+                                  <Text
+                                    color={DS_COLORS.status.success}
+                                    fontSize={DS_TYPOGRAPHY.fontSize.xs}
+                                    fontWeight={DS_TYPOGRAPHY.fontWeight.bold}
+                                    style={{ fontFamily: 'Poppins_700Bold' }}
+                                  >
+                                    Friends
+                                  </Text>
+                                </View>
+                              ) : isPending ? (
+                                <View style={S.pendingBadge}>
+                                  <Clock size={DS_SIZES.icon.xs} color={DS_COLORS.primary.main} />
+                                  <Text
+                                    color={DS_COLORS.primary.main}
+                                    fontSize={DS_TYPOGRAPHY.fontSize.xs}
+                                    fontWeight={DS_TYPOGRAPHY.fontWeight.medium}
+                                    style={{ fontFamily: 'Poppins_600SemiBold' }}
+                                  >
+                                    Pending
+                                  </Text>
+                                </View>
+                              ) : (
+                                <DSButton
+                                  title=""
+                                  onPress={() => handleSendRequest(u._id)}
+                                  variant="primary"
+                                  size="small"
+                                  icon={UserPlus}
+                                  loading={actionLoading === u._id}
+                                  style={{ minWidth: 40 }}
+                                />
+                              )}
                             </View>
-                            <DSButton
-                              title=""
-                              onPress={() => handleSendRequest(u._id)}
-                              variant="primary"
-                              size="small"
-                              icon={UserPlus}
-                              loading={actionLoading === u._id}
-                              style={{ minWidth: 40 }}
-                            />
-                          </View>
-                        </DSCard>
-                      );
-                    })}
+                          </DSCard>
+                        );
+                      })}
+                    </View>
+                  </View>
+                )}
+
+                {/* Empty State - No Search Yet */}
+                {!searchQuery && suggestedFriends.length === 0 && recentSearches.length === 0 && (
+                  <View style={S.emptyState}>
+                    <View style={S.emptyIcon}>
+                      <Search size={DS_SIZES.icon.lg} color={DS_COLORS.text.disabled} />
+                    </View>
+                    <Text
+                      color={DS_COLORS.text.secondary}
+                      fontSize={DS_TYPOGRAPHY.fontSize.lg}
+                      fontWeight={DS_TYPOGRAPHY.fontWeight.bold}
+                      marginTop={DS_SPACING.lg}
+                      style={{ fontFamily: 'Poppins_700Bold' }}
+                    >
+                      Find People
+                    </Text>
+                    <Text
+                      color={DS_COLORS.text.tertiary}
+                      fontSize={DS_TYPOGRAPHY.fontSize.md}
+                      textAlign="center"
+                      marginTop={DS_SPACING.sm}
+                      style={{ fontFamily: 'Poppins_400Regular' }}
+                    >
+                      Search for people by name or email to connect
+                    </Text>
                   </View>
                 )}
               </>
@@ -881,5 +1179,64 @@ const S = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: DS_COLORS.border.primary,
+  },
+
+  // Sections
+  recentSection: {
+    marginBottom: DS_SPACING.xl,
+  },
+  suggestedSection: {
+    marginBottom: DS_SPACING.xl,
+  },
+  resultsSection: {
+    marginBottom: DS_SPACING.xl,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: DS_SPACING.sm,
+    marginBottom: DS_SPACING.md,
+    paddingHorizontal: DS_SPACING.xs,
+  },
+
+  // Recent Searches
+  recentChips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: DS_SPACING.sm,
+  },
+  recentChip: {
+    backgroundColor: DS_COLORS.background.secondary,
+    borderRadius: DS_SIZES.borderRadius.md,
+    paddingHorizontal: DS_SPACING.md,
+    paddingVertical: DS_SPACING.sm,
+    borderWidth: 1,
+    borderColor: DS_COLORS.border.primary,
+  },
+
+  // Badges
+  friendBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: DS_SPACING.xs,
+    backgroundColor: 'rgba(76, 175, 80, 0.1)',
+    borderRadius: DS_SIZES.borderRadius.sm,
+    paddingHorizontal: DS_SPACING.md,
+    paddingVertical: DS_SPACING.xs,
+    borderWidth: 1,
+    borderColor: 'rgba(76, 175, 80, 0.2)',
+  },
+  emailIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(4),
+    marginTop: rp(2),
+  },
+
+  // Friend Card Content
+  friendCardContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: DS_SPACING.md,
   },
 });

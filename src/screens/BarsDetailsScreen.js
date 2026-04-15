@@ -298,6 +298,7 @@ export default function BarsDetailsScreen({ bar, onBack }) {
                 </View>
               ))}
             </View>
+
           </View>
 
           {/* === REVIEWS === */}

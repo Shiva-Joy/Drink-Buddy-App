@@ -410,7 +410,8 @@ class ApiService {
   async uploadChatVoice(uri, duration) {
     const formData = new FormData();
     formData.append('voice', { uri, name: 'voice.m4a', type: 'audio/m4a' });
-    formData.append('duration', String(duration));
+    // Backend reads req.body.voiceDuration (not 'duration')
+    formData.append('voiceDuration', String(duration || 0));
     const token = await this.getToken();
     const res = await fetch(`${this.baseUrl}/chat/upload-voice`, {
       method: 'POST',
@@ -418,10 +419,67 @@ class ApiService {
       body: formData,
     });
     const json = await res.json();
+    if (!res.ok) throw { status: res.status, message: json?.message || 'Upload failed' };
     return json.data || json;
   }
 
   // ===== SESSIONS =====
+  async startSession({ alcoholType, alcoholName, drinkLimit, sessionName }) {
+    const result = await this.request('/sessions/start', {
+      method: 'POST',
+      body: { alcoholType, alcoholName, drinkLimit, sessionName },
+      auth: true,
+    });
+    return result.data || result;
+  }
+
+  async getActiveSession() {
+    const result = await this.request('/sessions/active', { auth: true });
+    return result.data || result;
+  }
+
+  async addDrink(sessionId) {
+    const result = await this.request(`/sessions/${sessionId}/add-drink`, {
+      method: 'POST',
+      auth: true,
+    });
+    return result.data || result;
+  }
+
+  async removeDrink(sessionId) {
+    const result = await this.request(`/sessions/${sessionId}/remove-drink`, {
+      method: 'POST',
+      auth: true,
+    });
+    return result.data || result;
+  }
+
+  async endSession(sessionId) {
+    const result = await this.request(`/sessions/${sessionId}/end`, {
+      method: 'POST',
+      auth: true,
+    });
+    return result.data || result;
+  }
+
+  async finalizeSession(sessionId, data) {
+    const result = await this.request(`/sessions/${sessionId}/finalize`, {
+      method: 'POST',
+      body: data,
+      auth: true,
+    });
+    return result.data || result;
+  }
+
+  async editCompletedSession(sessionId, data) {
+    const result = await this.request(`/sessions/${sessionId}/edit`, {
+      method: 'PUT',
+      body: data,
+      auth: true,
+    });
+    return result.data || result;
+  }
+
   async saveSession(sessionData) {
     const result = await this.request('/sessions/save', {
       method: 'POST',
@@ -530,7 +588,7 @@ class ApiService {
   }
 
   async deleteAllNotifications() {
-    return this.request('/notifications', { method: 'DELETE', auth: true });
+    return this.request('/notifications/all', { method: 'DELETE', auth: true });
   }
 
   // ===== FAVORITES =====

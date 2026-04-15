@@ -275,6 +275,14 @@ export default function CallScreen({ callData, onEnd }) {
     webrtcService?.switchCamera();
   }, []);
 
+  const handleToggleSpeaker = useCallback(() => {
+    const newState = !speakerOn;
+    const result = webrtcService?.toggleSpeaker(newState);
+    if (result !== false) {
+      setSpeakerOn(newState);
+    }
+  }, [speakerOn]);
+
   const statusText = {
     incoming: 'Incoming call...',
     calling: 'Calling...',
@@ -421,7 +429,7 @@ export default function CallScreen({ callData, onEnd }) {
               label="Speaker"
               active={speakerOn}
               activeColor="#DCFCE7"
-              onPress={() => setSpeakerOn(!speakerOn)}
+              onPress={handleToggleSpeaker}
             />
             {type === 'video' && (
               <ControlButton

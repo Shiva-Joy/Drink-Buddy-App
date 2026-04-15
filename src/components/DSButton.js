@@ -12,9 +12,9 @@ export default function DSButton({
   title,
   onPress,
   variant = 'primary', // primary, secondary, outline, ghost
-  size = 'medium', // small, medium, large
+  size = 'medium',     // small, medium, large
   icon: Icon,
-  iconPosition = 'left', // left, right
+  iconPosition = 'left',
   disabled = false,
   loading = false,
   fullWidth = false,
@@ -22,36 +22,36 @@ export default function DSButton({
 }) {
   const getButtonStyle = () => {
     const baseStyle = [styles.button];
-    
-    // Size
     if (size === 'small') baseStyle.push(styles.buttonSmall);
     else if (size === 'large') baseStyle.push(styles.buttonLarge);
     else baseStyle.push(styles.buttonMedium);
-    
-    // Variant
+
     if (variant === 'primary') baseStyle.push(styles.buttonPrimary);
     else if (variant === 'secondary') baseStyle.push(styles.buttonSecondary);
     else if (variant === 'outline') baseStyle.push(styles.buttonOutline);
     else if (variant === 'ghost') baseStyle.push(styles.buttonGhost);
-    
-    // States
+
     if (disabled) baseStyle.push(styles.buttonDisabled);
     if (fullWidth) baseStyle.push(styles.buttonFullWidth);
-    
     return baseStyle;
   };
 
   const getTextColor = () => {
-    if (disabled) return DS_COLORS.textDisabled;
-    if (variant === 'primary') return DS_COLORS.textPrimary;
-    if (variant === 'outline' || variant === 'ghost') return DS_COLORS.primary;
-    return DS_COLORS.textPrimary;
+    if (disabled) return DS_COLORS.text.disabled;
+    if (variant === 'outline' || variant === 'ghost') return DS_COLORS.primary.main;
+    return DS_COLORS.text.primary; // primary / secondary both use white text
   };
 
   const getIconSize = () => {
-    if (size === 'small') return DS_SIZES.iconSmall;
-    if (size === 'large') return DS_SIZES.iconMedium;
-    return DS_SIZES.iconSmall;
+    if (size === 'small') return DS_SIZES.icon.sm;
+    if (size === 'large') return DS_SIZES.icon.md;
+    return DS_SIZES.icon.sm;
+  };
+
+  const getFontSize = () => {
+    if (size === 'small') return DS_TYPOGRAPHY.fontSize.sm;
+    if (size === 'large') return DS_TYPOGRAPHY.fontSize.lg;
+    return DS_TYPOGRAPHY.fontSize.md;
   };
 
   return (
@@ -67,17 +67,19 @@ export default function DSButton({
         ) : (
           <>
             {Icon && iconPosition === 'left' && (
-              <Icon size={getIconSize()} color={getTextColor()} style={{ marginRight: DS_SPACING.sm }} />
+              <Icon size={getIconSize()} color={getTextColor()} style={title ? { marginRight: DS_SPACING.sm } : undefined} />
             )}
-            <Text
-              color={getTextColor()}
-              fontSize={size === 'small' ? DS_TYPOGRAPHY.bodySmall : DS_TYPOGRAPHY.body}
-              fontWeight={DS_TYPOGRAPHY.weightBold}
-            >
-              {title}
-            </Text>
+            {title ? (
+              <Text
+                color={getTextColor()}
+                fontSize={getFontSize()}
+                fontWeight={DS_TYPOGRAPHY.fontWeight.bold}
+              >
+                {title}
+              </Text>
+            ) : null}
             {Icon && iconPosition === 'right' && (
-              <Icon size={getIconSize()} color={getTextColor()} style={{ marginLeft: DS_SPACING.sm }} />
+              <Icon size={getIconSize()} color={getTextColor()} style={title ? { marginLeft: DS_SPACING.sm } : undefined} />
             )}
           </>
         )}
@@ -91,31 +93,33 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: DS_SIZES.radiusMedium,
-    paddingHorizontal: DS_SPACING.xl,
+    borderRadius: DS_SIZES.borderRadius.md,
+    paddingHorizontal: DS_SPACING.lg,
   },
   buttonSmall: {
-    height: DS_SIZES.buttonSmall,
+    height: DS_SIZES.button.sm,
+    paddingHorizontal: DS_SPACING.md,
   },
   buttonMedium: {
-    height: DS_SIZES.buttonMedium,
+    height: DS_SIZES.button.md,
   },
   buttonLarge: {
-    height: DS_SIZES.buttonLarge,
+    height: DS_SIZES.button.lg,
+    paddingHorizontal: DS_SPACING.xl,
   },
   buttonPrimary: {
-    backgroundColor: DS_COLORS.primary,
+    backgroundColor: DS_COLORS.primary.main,
     ...DS_SHADOWS.medium,
   },
   buttonSecondary: {
-    backgroundColor: DS_COLORS.bgSecondary,
-    borderWidth: DS_SIZES.borderThin,
-    borderColor: DS_COLORS.borderPrimary,
+    backgroundColor: DS_COLORS.background.secondary,
+    borderWidth: DS_SIZES.borderWidth.thin,
+    borderColor: DS_COLORS.border.primary,
   },
   buttonOutline: {
     backgroundColor: 'transparent',
-    borderWidth: DS_SIZES.borderThin,
-    borderColor: DS_COLORS.primary,
+    borderWidth: DS_SIZES.borderWidth.medium,
+    borderColor: DS_COLORS.primary.main,
   },
   buttonGhost: {
     backgroundColor: 'transparent',
