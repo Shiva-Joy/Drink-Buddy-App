@@ -31,6 +31,15 @@ function AppNavigator() {
   const { isAuthenticated, loading, logout } = useAuth();
   const [screen, setScreen] = useState('splash');
   const [pendingEmail, setPendingEmail] = useState('');
+  // Fallback OTP — populated when backend email delivery fails so the user can
+  // still verify by seeing their code in the app
+  const [pendingOtp, setPendingOtp] = useState(null);
+
+  const goVerify = (email, otp) => {
+    setPendingEmail(email);
+    setPendingOtp(otp || null);
+    setScreen('verify');
+  };
 
   useEffect(() => {
     if (screen === 'splash') {
@@ -68,7 +77,7 @@ function AppNavigator() {
           onGoRegister={() => setScreen('register')}
           onGoForgotPassword={() => setScreen('forgot')}
           onLogin={() => setScreen('home')}
-          onNeedVerification={(email) => { setPendingEmail(email); setScreen('verify'); }}
+          onNeedVerification={(email, otp) => goVerify(email, otp)}
         />
       );
     case 'register':
@@ -76,20 +85,27 @@ function AppNavigator() {
         <RegisterScreen
           onGoLogin={() => setScreen('login')}
           onRegister={() => setScreen('home')}
-          onNeedVerification={(email) => { setPendingEmail(email); setScreen('verify'); }}
+          onNeedVerification={(email, otp) => goVerify(email, otp)}
         />
       );
     case 'forgot':
       return <ForgotPasswordScreen onGoLogin={() => setScreen('login')} onSuccess={() => setScreen('login')} />;
     case 'verify':
-      return <VerifyEmailScreen email={pendingEmail} onVerified={() => setScreen('login')} onGoLogin={() => setScreen('login')} />;
+      return (
+        <VerifyEmailScreen
+          email={pendingEmail}
+          prefilledOtp={pendingOtp}
+          onVerified={() => { setPendingOtp(null); setScreen('login'); }}
+          onGoLogin={() => { setPendingOtp(null); setScreen('login'); }}
+        />
+      );
     default:
       return (
         <LoginScreen
           onGoRegister={() => setScreen('register')}
           onGoForgotPassword={() => setScreen('forgot')}
           onLogin={() => setScreen('home')}
-          onNeedVerification={(email) => { setPendingEmail(email); setScreen('verify'); }}
+          onNeedVerification={(email, otp) => goVerify(email, otp)}
         />
       );
   }

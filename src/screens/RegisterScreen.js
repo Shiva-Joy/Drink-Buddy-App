@@ -113,8 +113,13 @@ export default function RegisterScreen({ onGoLogin, onRegister, onNeedVerificati
       });
 
       if (data.requiresVerification) {
-        showToast('Check your email for the verification code', 'success');
-        onNeedVerification?.(email.trim().toLowerCase());
+        if (data.fallbackOtp) {
+          // Email delivery is unavailable — pass the OTP through so the verify screen can show it
+          showToast('Email delivery unavailable — your code is shown on the next screen', 'info');
+        } else {
+          showToast('Check your email for the verification code', 'success');
+        }
+        onNeedVerification?.(email.trim().toLowerCase(), data.fallbackOtp);
       } else {
         showToast('Welcome to DrinkBuddy!', 'success');
         onRegister();

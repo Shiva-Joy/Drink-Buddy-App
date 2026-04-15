@@ -14,15 +14,24 @@ import LiquidWave from '../components/LiquidWave';
 
 const OTP_LEN = 6;
 
-export default function VerifyEmailScreen({ email, onVerified, onGoLogin }) {
+export default function VerifyEmailScreen({ email, prefilledOtp, onVerified, onGoLogin }) {
   const { showToast } = useToast();
 
-  const [digits, setDigits] = useState(Array(OTP_LEN).fill(''));
+  // If the backend returned a fallback OTP (email delivery failed), pre-fill the boxes
+  const initialDigits = (() => {
+    if (prefilledOtp && /^\d{6}$/.test(String(prefilledOtp))) {
+      return String(prefilledOtp).split('');
+    }
+    return Array(OTP_LEN).fill('');
+  })();
+
+  const [digits, setDigits] = useState(initialDigits);
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [countdown, setCountdown] = useState(60);
   const [canResend, setCanResend] = useState(false);
   const [verified, setVerified] = useState(false);
+  const [shownFallback, setShownFallback] = useState(!!prefilledOtp);
 
   const inputRefs = useRef([]);
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -150,11 +159,21 @@ export default function VerifyEmailScreen({ email, onVerified, onGoLogin }) {
     if (resendLoading || !canResend) return;
     setResendLoading(true);
     try {
-      await api.resendVerification(email);
-      showToast('New verification code sent!', 'success');
+      const result = await api.resendVerification(email);
+      // Check for fallback OTP from backend
+      const fallbackOtp = result?.data?.fallbackOtp || result?.fallbackOtp;
+      if (fallbackOtp && /^\d{6}$/.test(String(fallbackOtp))) {
+        // Email delivery is unavailable — auto-fill the code from the response
+        setDigits(String(fallbackOtp).split(''));
+        setShownFallback(true);
+        showToast('Email unavailable — your new code is shown above', 'info');
+      } else {
+        showToast('New verification code sent!', 'success');
+        clearDigits();
+        setShownFallback(false);
+      }
       setCountdown(60);
       setCanResend(false);
-      clearDigits();
     } catch (err) {
       showToast(err?.message || 'Failed to resend code', 'error');
     } finally {
@@ -194,13 +213,25 @@ export default function VerifyEmailScreen({ email, onVerified, onGoLogin }) {
             </View>
 
             {/* Title */}
-            <Text style={S.contentTitle}>{verified ? 'Verified!' : 'Check your email'}</Text>
+            <Text style={S.contentTitle}>
+              {verified ? 'Verified!' : shownFallback ? 'Almost there!' : 'Check your email'}
+            </Text>
             <Text style={S.contentSubtitle}>
               {verified
                 ? 'Logging you in...'
-                : <>We sent a 6-digit code to{'\n'}<Text style={{ color: '#FFF', fontFamily: F.semibold }}>{maskedEmail}</Text></>
+                : shownFallback
+                  ? <>Email delivery is temporarily unavailable.{'\n'}Your code is filled in below — just tap verify.</>
+                  : <>We sent a 6-digit code to{'\n'}<Text style={{ color: '#FFF', fontFamily: F.semibold }}>{maskedEmail}</Text></>
               }
             </Text>
+
+            {/* Fallback OTP banner — visible when backend couldn't send email */}
+            {!verified && shownFallback && (
+              <View style={S.fallbackBanner}>
+                <Text style={S.fallbackBannerLabel}>YOUR CODE</Text>
+                <Text style={S.fallbackBannerCode}>{digits.join('')}</Text>
+              </View>
+            )}
 
             {/* ═══ 6 OTP boxes ═══ */}
             {!verified && (
@@ -304,6 +335,32 @@ const S = StyleSheet.create({
   contentSubtitle: { fontSize: rf(13), fontFamily: F.regular, color: '#888', textAlign: 'center', marginBottom: rp(28), lineHeight: rf(20) },
 
   // ── 6 OTP boxes ──
+  // ── Fallback OTP banner (shown when backend email delivery fails) ──
+  fallbackBanner: {
+    width: '100%',
+    backgroundColor: 'rgba(255,159,67,0.1)',
+    borderRadius: rs(16),
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,159,67,0.35)',
+    paddingVertical: rp(14),
+    alignItems: 'center',
+    marginBottom: rp(20),
+  },
+  fallbackBannerLabel: {
+    color: 'rgba(255,159,67,0.7)',
+    fontSize: rf(10),
+    fontWeight: '800',
+    fontFamily: F.bold,
+    letterSpacing: 2,
+    marginBottom: rp(6),
+  },
+  fallbackBannerCode: {
+    color: '#FF9F43',
+    fontSize: rf(28),
+    fontWeight: '900',
+    fontFamily: F.extrabold,
+    letterSpacing: rs(8),
+  },
   otpRow: { flexDirection: 'row', justifyContent: 'center', gap: rp(8), marginBottom: rp(24), width: '100%', paddingHorizontal: rp(4) },
   otpBox: {
     flex: 1, maxWidth: rs(52), height: rs(60),
