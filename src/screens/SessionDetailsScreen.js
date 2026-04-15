@@ -16,11 +16,12 @@ export default function SessionDetailsScreen({ session, onBack }) {
   const { showToast } = useToast();
 
   // ── Editable field states ──
-  const [editField, setEditField] = useState(null); // 'name' | 'theme' | 'location' | 'notes' | null
+  const [editField, setEditField] = useState(null); // 'name' | 'theme' | 'location' | 'notes' | 'budget' | null
   const [nameVal, setNameVal]     = useState(s.sessionName || '');
   const [themeVal, setThemeVal]   = useState(s.theme || '');
   const [locVal, setLocVal]       = useState(s.location || '');
   const [notesVal, setNotesVal]   = useState(s.notes || '');
+  const [budgetVal, setBudgetVal] = useState(s.budget ? String(s.budget) : '');
   const [saving, setSaving]       = useState(false);
 
   const date = new Date(s.startTime || s.createdAt);
@@ -41,6 +42,7 @@ export default function SessionDetailsScreen({ session, onBack }) {
       if (field === 'theme') payload.theme = themeVal.trim();
       if (field === 'location') payload.location = locVal.trim();
       if (field === 'notes') payload.notes = notesVal.trim();
+      if (field === 'budget') payload.budget = parseInt(budgetVal) || 0;
 
       await api.editCompletedSession(s._id, payload);
 
@@ -49,6 +51,7 @@ export default function SessionDetailsScreen({ session, onBack }) {
       if (field === 'theme') s.theme = themeVal.trim();
       if (field === 'location') s.location = locVal.trim();
       if (field === 'notes') s.notes = notesVal.trim();
+      if (field === 'budget') s.budget = parseInt(budgetVal) || 0;
 
       setEditField(null);
       showToast('Updated!', 'success');
@@ -62,6 +65,7 @@ export default function SessionDetailsScreen({ session, onBack }) {
     if (field === 'theme') setThemeVal(s.theme || '');
     if (field === 'location') setLocVal(s.location || '');
     if (field === 'notes') setNotesVal(s.notes || '');
+    if (field === 'budget') setBudgetVal(s.budget ? String(s.budget) : '');
     setEditField(null);
   };
 
@@ -90,7 +94,7 @@ export default function SessionDetailsScreen({ session, onBack }) {
   }, []);
 
   // ── Editable section component ──
-  const EditableSection = ({ field, icon, iconColor, iconBg, title, value, val, setVal, placeholder, multiline }) => {
+  const EditableSection = ({ field, icon, iconColor, iconBg, title, value, val, setVal, placeholder, multiline, numeric }) => {
     const isEditing = editField === field;
     return (
       <Animated.View style={[ST.sectionCard, { opacity: fadeAnim }]}>
@@ -117,11 +121,12 @@ export default function SessionDetailsScreen({ session, onBack }) {
           <TextInput
             style={[ST.editInput, multiline && { minHeight: rs(80), textAlignVertical: 'top' }]}
             value={val}
-            onChangeText={setVal}
+            onChangeText={(t) => setVal(numeric ? t.replace(/[^0-9]/g, '') : t)}
             placeholder={placeholder}
             placeholderTextColor="rgba(255,255,255,0.18)"
-            maxLength={field === 'notes' ? 500 : 100}
+            maxLength={field === 'notes' ? 500 : numeric ? 10 : 100}
             multiline={multiline}
+            keyboardType={numeric ? 'number-pad' : 'default'}
             autoFocus
           />
         ) : (
@@ -271,6 +276,15 @@ export default function SessionDetailsScreen({ session, onBack }) {
             iconColor="#3B82F6" iconBg="rgba(59,130,246,0.15)"
             title="Notes" value={s.notes} val={notesVal} setVal={setNotesVal}
             placeholder="Add your notes here..." multiline
+          />
+
+          {/* Budget — editable */}
+          <EditableSection
+            field="budget" icon={<Text style={{ color: '#FFB347', fontSize: rf(15), fontWeight: '900' }}>₹</Text>}
+            iconColor="#FFB347" iconBg="rgba(255,179,71,0.15)"
+            title="Budget" value={s.budget > 0 ? `₹${s.budget}` : ''} val={budgetVal} setVal={setBudgetVal}
+            placeholder="e.g. 1500"
+            numeric
           />
 
           <View style={{ height: rp(20) }} />

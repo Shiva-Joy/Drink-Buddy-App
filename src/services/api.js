@@ -424,10 +424,10 @@ class ApiService {
   }
 
   // ===== SESSIONS =====
-  async startSession({ alcoholType, alcoholName, drinkLimit, sessionName }) {
+  async startSession({ alcoholType, alcoholName, drinkLimit, sessionName, theme, budget }) {
     const result = await this.request('/sessions/start', {
       method: 'POST',
-      body: { alcoholType, alcoholName, drinkLimit, sessionName },
+      body: { alcoholType, alcoholName, drinkLimit, sessionName, theme, budget },
       auth: true,
     });
     return result.data || result;

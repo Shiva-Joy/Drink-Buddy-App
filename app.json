@@ -2,7 +2,7 @@
   "expo": {
     "name": "Drink Buddy",
     "slug": "DB",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -37,7 +37,7 @@
       }
     },
     "owner": "jiwans",
-    "runtimeVersion": "1.0.4",
+    "runtimeVersion": "1.0.5",
     "updates": {
       "url": "https://u.expo.dev/b557561f-7d81-4989-b1c3-78478cd534d0"
     }

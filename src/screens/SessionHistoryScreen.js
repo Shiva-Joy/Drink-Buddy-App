@@ -96,8 +96,8 @@ function SessionCard({ session: s, index, color, onPress, isFaved, onToggleFav, 
               <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="500" style={{ fontFamily: F.regular }}>{dateLabel}</Text>
             </View>
 
-            {/* Extra details: theme, location, notes */}
-            {(s.theme || s.location || s.notes) && (
+            {/* Extra details: theme, location, notes, budget */}
+            {(s.theme || s.location || s.notes || s.budget > 0) && (
               <View style={S.cardExtras}>
                 {s.theme ? (
                   <View style={S.cardExtraRow}>
@@ -109,6 +109,14 @@ function SessionCard({ session: s, index, color, onPress, isFaved, onToggleFav, 
                   <View style={S.cardExtraRow}>
                     <MapPin size={rs(11)} color="#10B981" />
                     <Text color="rgba(255,255,255,0.55)" fontSize={rf(11)} style={{ fontFamily: F.regular, flex: 1 }} numberOfLines={1}>{s.location}</Text>
+                  </View>
+                ) : null}
+                {s.budget > 0 ? (
+                  <View style={S.cardExtraRow}>
+                    <Text color="#FFB347" fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold, width: rs(11), textAlign: 'center' }}>₹</Text>
+                    <Text color="#FFB347" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold, flex: 1 }} numberOfLines={1}>
+                      Budget ₹{s.budget}{s.actualSpent > 0 ? ` · spent ₹${s.actualSpent}` : ''}
+                    </Text>
                   </View>
                 ) : null}
                 {s.notes ? (
