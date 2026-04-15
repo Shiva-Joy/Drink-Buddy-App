@@ -1,370 +1,643 @@
-import React, { useRef, useEffect, useState } from 'react';
-import { TouchableOpacity, View, StyleSheet, ScrollView, Animated, TextInput } from 'react-native';
-import { Text } from 'tamagui';
+import React, { useRef, useEffect, useState, useCallback } from 'react';
+import {
+  TouchableOpacity, View, StyleSheet, ScrollView, Animated, TextInput,
+  KeyboardAvoidingView, Platform, Keyboard,
+} from 'react-native';
+import { Text, Spinner } from 'tamagui';
 import {
   ArrowLeft, Wine, GlassWater, Star, Timer, Calendar,
-  Clock, FileText, MapPin, User, Edit3, Check, X, Palette, Save,
+  Clock, FileText, MapPin, Edit3, Check, X, Palette,
 } from '@tamagui/lucide-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+
 import { F } from '../utils/fonts';
-import { colors } from '../theme/responsive';
-import { rs, rf, rp, wp, hp, safeTop, safeBottom } from '../utils/responsive';
+import { rs, rf, rp, wp, safeTop, safeBottom } from '../utils/responsive';
 import api from '../services/api';
 import { useToast } from '../components/Toast';
 
+/* ═══════════════════════════════════════
+   EDITABLE SECTION — defined OUTSIDE the main
+   component so React doesn't recreate it on every
+   render (which was killing keyboard focus).
+   ═══════════════════════════════════════ */
+function EditableSection({
+  field, icon, iconColor, iconBg, title, value,
+  isEditing, onStartEdit, onCancel, onSave, saving,
+  val, onChange, placeholder, multiline = false, numeric = false, prefix,
+  onLayout,
+}) {
+  const inputRef = useRef(null);
+
+  // Auto-focus when entering edit mode
+  useEffect(() => {
+    if (isEditing) {
+      const t = setTimeout(() => inputRef.current?.focus(), 250);
+      return () => clearTimeout(t);
+    }
+  }, [isEditing]);
+
+  return (
+    <View style={ST.sectionCard} onLayout={onLayout}>
+      <View style={ST.sectionHeader}>
+        <View style={[ST.sectionIconBg, { backgroundColor: iconBg }]}>{icon}</View>
+        <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="700" style={{ fontFamily: F.bold, flex: 1 }}>{title}</Text>
+        {!isEditing ? (
+          <TouchableOpacity onPress={onStartEdit} style={[ST.editBtn, { backgroundColor: `${iconColor}15`, borderColor: `${iconColor}30` }]}>
+            <Edit3 size={rs(13)} color={iconColor} />
+          </TouchableOpacity>
+        ) : (
+          <View style={{ flexDirection: 'row', gap: rp(6) }}>
+            <TouchableOpacity onPress={onSave} disabled={saving} style={[ST.editBtn, { backgroundColor: 'rgba(16,185,129,0.15)', borderColor: 'rgba(16,185,129,0.3)' }]}>
+              {saving ? <Spinner size="small" color="#10B981" /> : <Check size={rs(13)} color="#10B981" />}
+            </TouchableOpacity>
+            <TouchableOpacity onPress={onCancel} style={[ST.editBtn, { backgroundColor: 'rgba(239,68,68,0.12)', borderColor: 'rgba(239,68,68,0.25)' }]}>
+              <X size={rs(13)} color="#EF4444" />
+            </TouchableOpacity>
+          </View>
+        )}
+      </View>
+
+      <View style={ST.sectionDivider} />
+
+      {isEditing ? (
+        <View style={[ST.editInputWrap, multiline && { minHeight: rs(80) }]}>
+          {prefix ? (
+            <Text color={iconColor} fontSize={rf(16)} fontWeight="900" style={{ fontFamily: F.bold, marginRight: rp(6) }}>{prefix}</Text>
+          ) : null}
+          <TextInput
+            ref={inputRef}
+            style={[ST.editInput, multiline && { textAlignVertical: 'top', minHeight: rs(60) }]}
+            value={val}
+            onChangeText={onChange}
+            placeholder={placeholder}
+            placeholderTextColor="rgba(255,255,255,0.18)"
+            maxLength={multiline ? 500 : numeric ? 10 : 100}
+            multiline={multiline}
+            keyboardType={numeric ? 'number-pad' : 'default'}
+            selectionColor={iconColor}
+          />
+        </View>
+      ) : value ? (
+        multiline ? (
+          <View style={ST.notesContainer}>
+            <View style={[ST.notesAccentLine, { backgroundColor: `${iconColor}60` }]} />
+            <Text color="rgba(255,255,255,0.78)" fontSize={rf(13)} lineHeight={rf(21)} style={{ fontFamily: F.regular, flex: 1 }}>{value}</Text>
+          </View>
+        ) : (
+          <View style={ST.valueRow}>
+            {field === 'location' && <View style={[ST.dot, { backgroundColor: iconColor }]} />}
+            {prefix && field !== 'budget' ? (
+              <Text color={iconColor} fontSize={rf(15)} fontWeight="900" style={{ fontFamily: F.bold }}>{prefix}</Text>
+            ) : null}
+            <Text color="rgba(255,255,255,0.85)" fontSize={rf(15)} fontWeight="600" style={{ fontFamily: F.semibold, flex: 1 }}>{value}</Text>
+          </View>
+        )
+      ) : (
+        <TouchableOpacity onPress={onStartEdit} activeOpacity={0.7}>
+          <Text color="rgba(255,255,255,0.25)" fontSize={rf(13)} style={{ fontFamily: F.regular, fontStyle: 'italic' }}>
+            Tap edit to add {title.toLowerCase()}
+          </Text>
+        </TouchableOpacity>
+      )}
+    </View>
+  );
+}
+
+/* ═══════════════════════════════════════
+   MAIN COMPONENT
+   ═══════════════════════════════════════ */
 export default function SessionDetailsScreen({ session, onBack }) {
   const s = session || {};
   const { showToast } = useToast();
 
-  // ── Editable field states ──
-  const [editField, setEditField] = useState(null); // 'name' | 'theme' | 'location' | 'notes' | 'budget' | null
-  const [nameVal, setNameVal]     = useState(s.sessionName || '');
-  const [themeVal, setThemeVal]   = useState(s.theme || '');
-  const [locVal, setLocVal]       = useState(s.location || '');
-  const [notesVal, setNotesVal]   = useState(s.notes || '');
-  const [budgetVal, setBudgetVal] = useState(s.budget ? String(s.budget) : '');
-  const [saving, setSaving]       = useState(false);
+  // ── Local copy of the session for instant UI updates ──
+  const [data, setData] = useState({
+    sessionName: s.sessionName || '',
+    theme: s.theme || '',
+    location: s.location || '',
+    notes: s.notes || '',
+    budget: s.budget || 0,
+  });
+
+  // ── Edit state ──
+  const [editField, setEditField] = useState(null);
+  const [vals, setVals] = useState({
+    sessionName: data.sessionName,
+    theme: data.theme,
+    location: data.location,
+    notes: data.notes,
+    budget: data.budget ? String(data.budget) : '',
+  });
+  const [saving, setSaving] = useState(false);
 
   const date = new Date(s.startTime || s.createdAt);
-  const fmtDate = date.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const fmtDate = date.toLocaleDateString(undefined, { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' });
   const fmtTime = date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+
   const dur = s.duration || 0;
-  const hours = Math.floor(dur / 60);
-  const mins = dur % 60;
-  const durText = hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
+  const dHours = Math.floor(dur / 60);
+  const dMins = dur % 60;
+  const durText = dHours > 0 ? `${dHours}h ${dMins}m` : `${dMins}m`;
 
   // ── Save handler ──
-  const handleSave = async (field) => {
+  const handleSave = useCallback(async (field) => {
     if (saving) return;
     setSaving(true);
     try {
       const payload = {};
-      if (field === 'name') payload.sessionName = nameVal.trim();
-      if (field === 'theme') payload.theme = themeVal.trim();
-      if (field === 'location') payload.location = locVal.trim();
-      if (field === 'notes') payload.notes = notesVal.trim();
-      if (field === 'budget') payload.budget = parseInt(budgetVal) || 0;
+      let updated = data[field];
+
+      if (field === 'sessionName') {
+        payload.sessionName = vals.sessionName.trim();
+        updated = vals.sessionName.trim();
+      } else if (field === 'theme') {
+        payload.theme = vals.theme.trim();
+        updated = vals.theme.trim();
+      } else if (field === 'location') {
+        payload.location = vals.location.trim();
+        updated = vals.location.trim();
+      } else if (field === 'notes') {
+        payload.notes = vals.notes.trim();
+        updated = vals.notes.trim();
+      } else if (field === 'budget') {
+        const num = parseInt(vals.budget) || 0;
+        payload.budget = num;
+        updated = num;
+      }
 
       await api.editCompletedSession(s._id, payload);
 
-      // Update local session object
-      if (field === 'name') s.sessionName = nameVal.trim();
-      if (field === 'theme') s.theme = themeVal.trim();
-      if (field === 'location') s.location = locVal.trim();
-      if (field === 'notes') s.notes = notesVal.trim();
-      if (field === 'budget') s.budget = parseInt(budgetVal) || 0;
-
+      setData(prev => ({ ...prev, [field]: updated }));
+      // Mutate the original session prop so the history list shows updated data on back
+      s[field] = updated;
       setEditField(null);
-      showToast('Updated!', 'success');
+      showToast('Saved', 'success');
     } catch (err) {
       showToast(err?.message || 'Failed to update', 'error');
-    } finally { setSaving(false); }
-  };
+    } finally {
+      setSaving(false);
+    }
+  }, [saving, vals, data, s, showToast]);
 
-  const cancelEdit = (field) => {
-    if (field === 'name') setNameVal(s.sessionName || '');
-    if (field === 'theme') setThemeVal(s.theme || '');
-    if (field === 'location') setLocVal(s.location || '');
-    if (field === 'notes') setNotesVal(s.notes || '');
-    if (field === 'budget') setBudgetVal(s.budget ? String(s.budget) : '');
+  const handleCancel = useCallback((field) => {
+    setVals(prev => ({
+      ...prev,
+      [field]: field === 'budget' ? (data.budget ? String(data.budget) : '') : (data[field] || ''),
+    }));
     setEditField(null);
-  };
+  }, [data]);
 
-  const infoItems = [
-    { label: 'Drink Type', value: s.alcoholType || 'Unknown', Icon: Wine, color: '#FF9F43', bg: 'rgba(255,159,67,0.08)' },
-    { label: 'Brand', value: s.alcoholName || 'Not specified', Icon: MapPin, color: '#FF9F43', bg: 'rgba(255,159,67,0.08)' },
-    { label: 'Glasses', value: String(s.drinkCount || 0), Icon: GlassWater, color: '#3B82F6', bg: 'rgba(59,130,246,0.08)' },
-    { label: 'Duration', value: dur > 0 ? durText : 'N/A', Icon: Timer, color: '#FF9F43', bg: 'rgba(34,197,94,0.08)' },
-  ];
-
-  // ── Animations ──
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(rs(30))).current;
-  const headerFade = useRef(new Animated.Value(0)).current;
-  const cardAnims = useRef(infoItems.map(() => new Animated.Value(0))).current;
-
-  useEffect(() => {
-    Animated.timing(headerFade, { toValue: 1, duration: 300, useNativeDriver: true }).start();
-    Animated.parallel([
-      Animated.timing(fadeAnim, { toValue: 1, duration: 500, delay: 100, useNativeDriver: true }),
-      Animated.timing(slideAnim, { toValue: 0, duration: 500, delay: 100, useNativeDriver: true }),
-    ]).start();
-    cardAnims.forEach((anim, i) => {
-      Animated.timing(anim, { toValue: 1, duration: 400, delay: 200 + i * 80, useNativeDriver: true }).start();
-    });
+  const setVal = useCallback((field) => (text) => {
+    setVals(prev => ({ ...prev, [field]: text }));
   }, []);
 
-  // ── Editable section component ──
-  const EditableSection = ({ field, icon, iconColor, iconBg, title, value, val, setVal, placeholder, multiline, numeric }) => {
-    const isEditing = editField === field;
-    return (
-      <Animated.View style={[ST.sectionCard, { opacity: fadeAnim }]}>
-        <View style={ST.sectionHeader}>
-          <View style={[ST.sectionIconBg, { backgroundColor: iconBg }]}>{icon}</View>
-          <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="700" style={{ fontFamily: F.bold, flex: 1 }}>{title}</Text>
-          {!isEditing ? (
-            <TouchableOpacity onPress={() => setEditField(field)} style={ST.editBtn}>
-              <Edit3 size={rs(13)} color={iconColor} />
-            </TouchableOpacity>
-          ) : (
-            <View style={{ flexDirection: 'row', gap: rp(6) }}>
-              <TouchableOpacity onPress={() => handleSave(field)} disabled={saving} style={[ST.editBtn, { backgroundColor: 'rgba(16,185,129,0.15)' }]}>
-                {saving ? <View style={ST.savingDot} /> : <Check size={rs(13)} color="#10B981" />}
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => cancelEdit(field)} style={[ST.editBtn, { backgroundColor: 'rgba(239,68,68,0.12)' }]}>
-                <X size={rs(13)} color="#EF4444" />
-              </TouchableOpacity>
-            </View>
-          )}
-        </View>
-        <View style={ST.sectionDivider} />
-        {isEditing ? (
-          <TextInput
-            style={[ST.editInput, multiline && { minHeight: rs(80), textAlignVertical: 'top' }]}
-            value={val}
-            onChangeText={(t) => setVal(numeric ? t.replace(/[^0-9]/g, '') : t)}
-            placeholder={placeholder}
-            placeholderTextColor="rgba(255,255,255,0.18)"
-            maxLength={field === 'notes' ? 500 : numeric ? 10 : 100}
-            multiline={multiline}
-            keyboardType={numeric ? 'number-pad' : 'default'}
-            autoFocus
-          />
-        ) : (
-          value ? (
-            field === 'notes' ? (
-              <View style={ST.notesContainer}>
-                <View style={[ST.notesAccentLine, { backgroundColor: `${iconColor}60` }]} />
-                <Text color="rgba(255,255,255,0.7)" fontSize={rf(13)} lineHeight={rf(21)} style={{ fontFamily: F.regular, flex: 1 }}>{value}</Text>
-              </View>
-            ) : (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8) }}>
-                {field === 'location' && <View style={[ST.locationDot, { backgroundColor: iconColor }]} />}
-                <Text color="rgba(255,255,255,0.7)" fontSize={rf(14)} style={{ fontFamily: F.regular, flex: 1 }}>{value}</Text>
-              </View>
-            )
-          ) : (
-            <TouchableOpacity onPress={() => setEditField(field)} activeOpacity={0.7}>
-              <Text color="rgba(255,255,255,0.25)" fontSize={rf(13)} style={{ fontFamily: F.regular }}>
-                Tap to add {title.toLowerCase()}
-              </Text>
-            </TouchableOpacity>
-          )
-        )}
-      </Animated.View>
-    );
-  };
+  const setNumericVal = useCallback((field) => (text) => {
+    setVals(prev => ({ ...prev, [field]: text.replace(/[^0-9]/g, '') }));
+  }, []);
+
+  // ── Animations ──
+  const fadeIn = useRef(new Animated.Value(0)).current;
+  const slideIn = useRef(new Animated.Value(20)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeIn, { toValue: 1, duration: 500, useNativeDriver: true }),
+      Animated.spring(slideIn, { toValue: 0, tension: 50, friction: 9, useNativeDriver: true }),
+    ]).start();
+  }, []);
+
+  // ── Auto-scroll the editing field into view above the keyboard ──
+  const scrollRef = useRef(null);
+  // Map of field → measured y position in the scroll content
+  const fieldOffsetsRef = useRef({});
+  const registerFieldOffset = useCallback((field, y) => {
+    fieldOffsetsRef.current[field] = y;
+  }, []);
+  // When editField changes, scroll to it
+  useEffect(() => {
+    if (!editField) return;
+    const y = fieldOffsetsRef.current[editField];
+    if (typeof y === 'number') {
+      // Add a small delay so the keyboard has time to start opening
+      setTimeout(() => {
+        scrollRef.current?.scrollTo({ y: Math.max(0, y - rp(20)), animated: true });
+      }, 120);
+    }
+  }, [editField]);
+
+  // Also dismiss keyboard when leaving edit mode
+  useEffect(() => {
+    if (!editField) Keyboard.dismiss();
+  }, [editField]);
+
+  // ── Stat tiles (locked) ──
+  const lockedStats = [
+    { label: 'Drink Type', value: s.alcoholType || 'Unknown', Icon: Wine, color: '#FF9F43' },
+    { label: 'Brand', value: s.alcoholName || '—', Icon: Wine, color: '#FF9F43' },
+    { label: 'Glasses', value: String(s.drinkCount || 0), Icon: GlassWater, color: '#3B82F6' },
+    { label: 'Duration', value: dur > 0 ? durText : '—', Icon: Timer, color: '#10B981' },
+  ];
 
   return (
     <View style={ST.root}>
-      <View style={ST.root}>
-        {/* Header */}
-        <Animated.View style={[ST.header, { opacity: headerFade }]}>
-          <TouchableOpacity activeOpacity={0.7} onPress={onBack} style={ST.backBtn}>
-            <ArrowLeft size={rs(20)} color="#FFFFFF" />
-          </TouchableOpacity>
-          <View style={{ flex: 1 }}>
-            <Text color="#FFFFFF" fontSize={rf(18)} fontWeight="700" style={{ fontFamily: F.bold }}>Session Details</Text>
+      <LinearGradient colors={['#1A1D29', '#13151E', '#0A0A0F']} style={StyleSheet.absoluteFill} />
+
+      {/* ─── Header ─── */}
+      <View style={ST.header}>
+        <TouchableOpacity activeOpacity={0.7} onPress={onBack} style={ST.backBtn}>
+          <ArrowLeft size={rs(20)} color="#FFFFFF" />
+        </TouchableOpacity>
+        <View style={{ flex: 1 }}>
+          <Text color="#FFFFFF" fontSize={rf(18)} fontWeight="800" style={{ fontFamily: F.bold, lineHeight: rf(22) }} numberOfLines={1}>
+            Session Details
+          </Text>
+          <Text color="rgba(255,255,255,0.45)" fontSize={rf(11)} fontWeight="500" style={{ fontFamily: F.regular, marginTop: rp(2) }} numberOfLines={1}>
+            {fmtDate} · {fmtTime}
+          </Text>
+        </View>
+        <View style={ST.headerAccent} />
+      </View>
+
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={{ flex: 1 }}
+        keyboardVerticalOffset={0}
+      >
+      <ScrollView
+        ref={scrollRef}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={ST.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+      >
+        {/* ─── HERO: Session Name + Theme + Date ─── */}
+        <Animated.View style={[ST.heroCard, { opacity: fadeIn, transform: [{ translateY: slideIn }] }]}>
+          <View style={ST.heroAccent} />
+          <View style={ST.heroContent}>
+            <View style={ST.heroDateBadge}>
+              <Calendar size={rs(11)} color="#FF9F43" />
+              <Text color="#FF9F43" fontSize={rf(10)} fontWeight="800" style={{ fontFamily: F.bold, letterSpacing: 1 }}>
+                {fmtDate.toUpperCase()}
+              </Text>
+            </View>
+
+            <Text color="#FFFFFF" fontSize={rf(22)} fontWeight="900" style={{ fontFamily: F.bold, marginTop: rp(10), letterSpacing: -0.3 }} numberOfLines={2}>
+              {data.sessionName || s.alcoholType || 'Untitled Session'}
+            </Text>
+
+            {data.theme ? (
+              <View style={ST.heroThemeRow}>
+                <Palette size={rs(11)} color="#A78BFA" />
+                <Text color="#A78BFA" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>{data.theme}</Text>
+              </View>
+            ) : null}
+
+            {/* Big drink/duration counters */}
+            <View style={ST.heroCounters}>
+              <View style={ST.heroCounter}>
+                <Text color="#FF9F43" fontSize={rf(28)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{s.drinkCount || 0}</Text>
+                <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="600" style={{ fontFamily: F.medium, marginTop: rp(2), letterSpacing: 0.5, textTransform: 'uppercase' }}>Drinks</Text>
+              </View>
+              <View style={ST.heroDivider} />
+              <View style={ST.heroCounter}>
+                <Text color="#10B981" fontSize={rf(28)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{durText}</Text>
+                <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="600" style={{ fontFamily: F.medium, marginTop: rp(2), letterSpacing: 0.5, textTransform: 'uppercase' }}>Duration</Text>
+              </View>
+              {s.rating > 0 && (
+                <>
+                  <View style={ST.heroDivider} />
+                  <View style={ST.heroCounter}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(4) }}>
+                      <Star size={rs(20)} color="#FFB347" fill="#FFB347" />
+                      <Text color="#FFB347" fontSize={rf(28)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{s.rating}</Text>
+                    </View>
+                    <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="600" style={{ fontFamily: F.medium, marginTop: rp(2), letterSpacing: 0.5, textTransform: 'uppercase' }}>Rating</Text>
+                  </View>
+                </>
+              )}
+            </View>
           </View>
-          <View style={ST.headerDot} />
         </Animated.View>
 
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={ST.scrollContent} keyboardShouldPersistTaps="handled">
+        {/* ─── EDITABLE: Session Name ─── */}
+        <EditableSection
+          field="sessionName"
+          icon={<Edit3 size={rs(15)} color="#FF9F43" />}
+          iconColor="#FF9F43"
+          iconBg="rgba(255,159,67,0.15)"
+          title="Session Name"
+          value={data.sessionName}
+          isEditing={editField === 'sessionName'}
+          onStartEdit={() => setEditField('sessionName')}
+          onCancel={() => handleCancel('sessionName')}
+          onSave={() => handleSave('sessionName')}
+          saving={saving}
+          val={vals.sessionName}
+          onChange={setVal('sessionName')}
+          placeholder="Name this session..."
+          onLayout={(e) => registerFieldOffset('sessionName', e.nativeEvent.layout.y)}
+        />
 
-          {/* Date & Time Hero Card */}
-          <Animated.View style={[ST.dateCard, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
-            <View style={ST.dateAccentBar} />
-            <View style={ST.dateCardInner}>
-              <View style={ST.dateIconCircle}>
-                <View style={ST.dateIconInnerGlow} />
-                <Calendar size={rs(26)} color="#FF9F43" />
+        {/* ─── LOCKED INFO grid ─── */}
+        <View style={ST.dividerRow}>
+          <View style={ST.dividerLine} />
+          <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1.5, textTransform: 'uppercase' }}>Locked Details</Text>
+          <View style={ST.dividerLine} />
+        </View>
+
+        <View style={ST.lockedGrid}>
+          {lockedStats.map((stat, idx) => (
+            <View key={idx} style={ST.lockedCard}>
+              <View style={[ST.lockedIconBg, { backgroundColor: `${stat.color}15` }]}>
+                <stat.Icon size={rs(16)} color={stat.color} />
               </View>
-              <Text color="#FFFFFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.extrabold, marginTop: rp(14), textAlign: 'center', letterSpacing: -0.3 }}>{fmtDate}</Text>
-              <View style={ST.timeChip}>
-                <Clock size={rs(12)} color="#FFFFFF" />
-                <Text color="#FFFFFF" fontSize={rf(12)} fontWeight="600" style={{ fontFamily: F.semibold }}>Started at {fmtTime}</Text>
-              </View>
+              <Text color="rgba(255,255,255,0.4)" fontSize={rf(9)} fontWeight="700" style={{ fontFamily: F.semibold, marginTop: rp(8), letterSpacing: 0.5, textTransform: 'uppercase' }}>{stat.label}</Text>
+              <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="800" style={{ fontFamily: F.bold, marginTop: rp(2) }} numberOfLines={1}>{stat.value}</Text>
             </View>
-          </Animated.View>
+          ))}
+        </View>
 
-          {/* ═══ SESSION NAME — editable ═══ */}
-          <EditableSection
-            field="name" icon={<Edit3 size={rs(15)} color="#FF9F43" />}
-            iconColor="#FF9F43" iconBg="rgba(255,159,67,0.15)"
-            title="Session Name" value={s.sessionName} val={nameVal} setVal={setNameVal}
-            placeholder="Name this session..."
-          />
+        {/* ─── EDITABLE sections ─── */}
+        <View style={ST.dividerRow}>
+          <View style={ST.dividerLine} />
+          <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1.5, textTransform: 'uppercase' }}>Editable Fields</Text>
+          <View style={ST.dividerLine} />
+        </View>
 
-          {/* Section divider */}
-          <View style={ST.dividerRow}>
-            <View style={ST.dividerLine} />
-            <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="600" style={{ fontFamily: F.semibold, letterSpacing: 1, textTransform: 'uppercase' }}>Details</Text>
-            <View style={ST.dividerLine} />
-          </View>
+        <EditableSection
+          field="theme"
+          icon={<Palette size={rs(15)} color="#A78BFA" />}
+          iconColor="#A78BFA"
+          iconBg="rgba(167,139,250,0.15)"
+          title="Theme"
+          value={data.theme}
+          isEditing={editField === 'theme'}
+          onStartEdit={() => setEditField('theme')}
+          onCancel={() => handleCancel('theme')}
+          onSave={() => handleSave('theme')}
+          saving={saving}
+          val={vals.theme}
+          onChange={setVal('theme')}
+          placeholder="Birthday, Chill Night, Party..."
+          onLayout={(e) => registerFieldOffset('theme', e.nativeEvent.layout.y)}
+        />
 
-          {/* Info Grid — LOCKED (not editable) */}
-          <View style={ST.infoGrid}>
-            {infoItems.map(({ label, value, Icon, color, bg }, idx) => (
-              <Animated.View key={label} style={[ST.infoCard, { opacity: cardAnims[idx], transform: [{ scale: cardAnims[idx].interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }] }]}>
-                <View style={[ST.infoAccentCorner, { backgroundColor: color }]} />
-                <View style={[ST.infoIcon, { backgroundColor: bg }]}>
-                  <Icon size={rs(20)} color={color} />
-                </View>
-                <View style={{ marginTop: rp(10) }}>
-                  <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="600" style={{ fontFamily: F.medium, letterSpacing: 0.5, textTransform: 'uppercase' }}>{label}</Text>
-                  <Text color="#FFFFFF" fontSize={rf(19)} fontWeight="900" style={{ fontFamily: F.extrabold, marginTop: rp(2), letterSpacing: -0.5 }} numberOfLines={1}>{value}</Text>
-                </View>
-              </Animated.View>
-            ))}
-          </View>
+        <EditableSection
+          field="location"
+          icon={<MapPin size={rs(15)} color="#10B981" />}
+          iconColor="#10B981"
+          iconBg="rgba(16,185,129,0.15)"
+          title="Location"
+          value={data.location}
+          isEditing={editField === 'location'}
+          onStartEdit={() => setEditField('location')}
+          onCancel={() => handleCancel('location')}
+          onSave={() => handleSave('location')}
+          saving={saving}
+          val={vals.location}
+          onChange={setVal('location')}
+          placeholder="Where were you?"
+          onLayout={(e) => registerFieldOffset('location', e.nativeEvent.layout.y)}
+        />
 
-          {/* Rating Section (read-only) */}
-          <Animated.View style={[ST.sectionCard, { opacity: fadeAnim }]}>
-            <View style={ST.sectionHeader}>
-              <View style={[ST.sectionIconBg, { backgroundColor: 'rgba(255,159,67,0.15)' }]}>
-                <Star size={rs(15)} color="#FF9F43" />
-              </View>
-              <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="700" style={{ fontFamily: F.bold }}>Rating</Text>
-            </View>
-            <View style={ST.sectionDivider} />
-            {s.rating ? (
-              <View style={ST.ratingRow}>
-                <View style={ST.starsRow}>
-                  {[...Array(5)].map((_, j) => (
-                    <View key={j} style={j < s.rating ? ST.starFilled : ST.starEmpty}>
-                      <Star size={rs(20)} color={j < s.rating ? '#FF9F43' : 'rgba(255,255,255,0.2)'} fill={j < s.rating ? '#FF9F43' : 'transparent'} />
-                    </View>
-                  ))}
-                </View>
-                <View style={ST.ratingBadge}>
-                  <Text color="#FF9F43" fontSize={rf(14)} fontWeight="800" style={{ fontFamily: F.extrabold }}>{s.rating}</Text>
-                  <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="600" style={{ fontFamily: F.medium }}>/5</Text>
-                </View>
-              </View>
-            ) : (
-              <View style={ST.emptyState}>
-                <Text color="rgba(255,255,255,0.4)" fontSize={rf(13)} style={{ fontFamily: F.regular }}>No rating given</Text>
-              </View>
-            )}
-          </Animated.View>
+        <EditableSection
+          field="budget"
+          icon={<Text style={{ color: '#FFB347', fontSize: rf(14), fontWeight: '900', fontFamily: F.bold }}>₹</Text>}
+          iconColor="#FFB347"
+          iconBg="rgba(255,179,71,0.15)"
+          title="Budget"
+          value={data.budget > 0 ? `₹${data.budget}` : ''}
+          isEditing={editField === 'budget'}
+          onStartEdit={() => setEditField('budget')}
+          onCancel={() => handleCancel('budget')}
+          onSave={() => handleSave('budget')}
+          saving={saving}
+          val={vals.budget}
+          onChange={setNumericVal('budget')}
+          placeholder="e.g. 1500"
+          numeric
+          prefix="₹"
+          onLayout={(e) => registerFieldOffset('budget', e.nativeEvent.layout.y)}
+        />
 
-          {/* ═══ EDITABLE SECTIONS ═══ */}
-          <View style={ST.dividerRow}>
-            <View style={ST.dividerLine} />
-            <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="600" style={{ fontFamily: F.semibold, letterSpacing: 1, textTransform: 'uppercase' }}>Extra Details</Text>
-            <View style={ST.dividerLine} />
-          </View>
+        <EditableSection
+          field="notes"
+          icon={<FileText size={rs(15)} color="#3B82F6" />}
+          iconColor="#3B82F6"
+          iconBg="rgba(59,130,246,0.15)"
+          title="Notes"
+          value={data.notes}
+          isEditing={editField === 'notes'}
+          onStartEdit={() => setEditField('notes')}
+          onCancel={() => handleCancel('notes')}
+          onSave={() => handleSave('notes')}
+          saving={saving}
+          val={vals.notes}
+          onChange={setVal('notes')}
+          placeholder="How was your night?"
+          multiline
+          onLayout={(e) => registerFieldOffset('notes', e.nativeEvent.layout.y)}
+        />
 
-          {/* Theme — editable */}
-          <EditableSection
-            field="theme" icon={<Palette size={rs(15)} color="#A78BFA" />}
-            iconColor="#A78BFA" iconBg="rgba(167,139,250,0.15)"
-            title="Theme" value={s.theme} val={themeVal} setVal={setThemeVal}
-            placeholder="e.g. Birthday, Chill Night, Party..."
-          />
-
-          {/* Location — editable */}
-          <EditableSection
-            field="location" icon={<MapPin size={rs(15)} color="#10B981" />}
-            iconColor="#10B981" iconBg="rgba(16,185,129,0.15)"
-            title="Location" value={s.location} val={locVal} setVal={setLocVal}
-            placeholder="Where were you?"
-          />
-
-          {/* Notes — editable */}
-          <EditableSection
-            field="notes" icon={<FileText size={rs(15)} color="#3B82F6" />}
-            iconColor="#3B82F6" iconBg="rgba(59,130,246,0.15)"
-            title="Notes" value={s.notes} val={notesVal} setVal={setNotesVal}
-            placeholder="Add your notes here..." multiline
-          />
-
-          {/* Budget — editable */}
-          <EditableSection
-            field="budget" icon={<Text style={{ color: '#FFB347', fontSize: rf(15), fontWeight: '900' }}>₹</Text>}
-            iconColor="#FFB347" iconBg="rgba(255,179,71,0.15)"
-            title="Budget" value={s.budget > 0 ? `₹${s.budget}` : ''} val={budgetVal} setVal={setBudgetVal}
-            placeholder="e.g. 1500"
-            numeric
-          />
-
-          <View style={{ height: rp(20) }} />
-        </ScrollView>
-      </View>
+        {/* Spacer that grows when keyboard is open so the editing field stays visible */}
+        <View style={{ height: editField ? rp(280) : rp(40) }} />
+      </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
 
 const ST = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1A1D29', paddingTop: safeTop },
+  root: { flex: 1, backgroundColor: '#0F1118' },
+
+  // Header — no fixed height; lets the content + safe area determine size
   header: {
-    height: rs(64), paddingHorizontal: rp(20), flexDirection: 'row', alignItems: 'center', gap: rp(12),
-    backgroundColor: '#1A1D29', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)',
+    paddingHorizontal: rp(20),
+    paddingTop: safeTop + rp(10),
+    paddingBottom: rp(14),
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(12),
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.04)',
   },
   backBtn: {
-    width: rs(40), height: rs(40), borderRadius: rs(12),
-    backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center',
+    width: rs(42),
+    height: rs(42),
+    borderRadius: rs(13),
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  headerDot: { width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: '#FF9F43' },
-  scrollContent: { paddingHorizontal: rp(20), paddingTop: rp(20), paddingBottom: rp(40) + safeBottom },
+  headerAccent: { width: rs(4), height: rs(28), borderRadius: rs(2), backgroundColor: '#FF9F43' },
 
-  dateCard: {
-    backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: rs(16), overflow: 'hidden',
-    marginBottom: rp(16), borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-  },
-  dateAccentBar: { height: rs(3), backgroundColor: '#FF9F43' },
-  dateCardInner: { padding: rp(24), alignItems: 'center' },
-  dateIconCircle: {
-    width: rs(56), height: rs(56), borderRadius: rs(14),
-    backgroundColor: 'rgba(255,159,67,0.12)', alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
-  },
-  dateIconInnerGlow: { position: 'absolute', width: rs(28), height: rs(28), borderRadius: rs(14), backgroundColor: 'rgba(255,159,67,0.08)' },
-  timeChip: {
-    flexDirection: 'row', alignItems: 'center', gap: rp(6), marginTop: rp(12),
-    backgroundColor: 'rgba(255,255,255,0.05)', paddingHorizontal: rp(16), paddingVertical: rp(6), borderRadius: rs(10),
+  scrollContent: {
+    paddingHorizontal: rp(20),
+    paddingTop: rp(16),
+    paddingBottom: rp(40) + safeBottom,
   },
 
-  dividerRow: { flexDirection: 'row', alignItems: 'center', gap: rp(10), marginBottom: rp(12), marginTop: rp(4) },
-  dividerLine: { flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.06)' },
-
-  infoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: rp(12), marginBottom: rp(16) },
-  infoCard: {
-    width: wp(44), flexGrow: 1, backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: rs(16), padding: rp(16), overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+  // ─── Hero card ───
+  heroCard: {
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: rs(20),
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
+    marginBottom: rp(14),
   },
-  infoAccentCorner: { position: 'absolute', top: 0, left: 0, width: rs(24), height: rs(24), borderTopLeftRadius: rs(16), opacity: 0.3 },
-  infoIcon: { width: rs(44), height: rs(44), borderRadius: rs(12), alignItems: 'center', justifyContent: 'center' },
+  heroAccent: {
+    height: rs(3),
+    backgroundColor: '#FF9F43',
+  },
+  heroContent: {
+    padding: rp(20),
+  },
+  heroDateBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(6),
+    backgroundColor: 'rgba(255,159,67,0.1)',
+    paddingHorizontal: rp(10),
+    paddingVertical: rp(4),
+    borderRadius: rs(8),
+    alignSelf: 'flex-start',
+    borderWidth: 1,
+    borderColor: 'rgba(255,159,67,0.2)',
+  },
+  heroThemeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(5),
+    marginTop: rp(6),
+  },
+  heroCounters: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: rp(20),
+    paddingTop: rp(16),
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.06)',
+  },
+  heroCounter: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  heroDivider: {
+    width: 1,
+    height: rs(40),
+    backgroundColor: 'rgba(255,255,255,0.06)',
+  },
 
+  // ─── Section dividers ───
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(10),
+    marginVertical: rp(14),
+    paddingHorizontal: rp(4),
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+  },
+
+  // ─── Locked grid ───
+  lockedGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: rp(10),
+  },
+  lockedCard: {
+    width: (wp(100) - rp(40) - rp(10)) / 2,
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: rs(14),
+    padding: rp(14),
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
+  },
+  lockedIconBg: {
+    width: rs(36),
+    height: rs(36),
+    borderRadius: rs(11),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  // ─── Editable section card ───
   sectionCard: {
-    backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: rs(16), padding: rp(18),
-    marginBottom: rp(10), borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: rs(16),
+    padding: rp(16),
+    marginBottom: rp(10),
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
   },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: rp(10) },
-  sectionIconBg: { width: rs(32), height: rs(32), borderRadius: rs(10), alignItems: 'center', justifyContent: 'center' },
-  sectionDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.06)', marginVertical: rp(12) },
-
-  ratingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  starsRow: { flexDirection: 'row', alignItems: 'center', gap: rp(4) },
-  starFilled: { padding: rp(2) },
-  starEmpty: { padding: rp(2), opacity: 0.5 },
-  ratingBadge: {
-    flexDirection: 'row', alignItems: 'baseline', backgroundColor: 'rgba(255,159,67,0.12)',
-    paddingHorizontal: rp(16), paddingVertical: rp(6), borderRadius: rs(10), gap: rp(2),
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(10),
   },
-
-  notesContainer: { flexDirection: 'row', gap: rp(12) },
-  notesAccentLine: { width: rs(3), borderRadius: rs(2) },
-  locationDot: { width: rs(6), height: rs(6), borderRadius: rs(3) },
-  emptyState: { paddingVertical: rp(4) },
+  sectionIconBg: {
+    width: rs(34),
+    height: rs(34),
+    borderRadius: rs(11),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sectionDivider: {
+    height: 1,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    marginVertical: rp(12),
+  },
 
   editBtn: {
-    width: rs(32), height: rs(32), borderRadius: rs(10),
-    backgroundColor: 'rgba(255,159,67,0.12)', alignItems: 'center', justifyContent: 'center',
+    width: rs(32),
+    height: rs(32),
+    borderRadius: rs(10),
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+  },
+
+  editInputWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: rs(12),
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,159,67,0.25)',
+    paddingHorizontal: rp(14),
+    paddingVertical: rp(10),
   },
   editInput: {
-    color: '#FFFFFF', fontSize: rf(14), fontFamily: F.regular,
-    backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: rs(12),
-    borderWidth: 1.5, borderColor: 'rgba(255,159,67,0.2)',
-    paddingHorizontal: rp(14), paddingVertical: rp(12),
+    flex: 1,
+    color: '#FFFFFF',
+    fontSize: rf(14),
+    fontFamily: F.regular,
+    padding: 0,
   },
-  savingDot: { width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: '#10B981' },
+
+  valueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(8),
+  },
+  dot: {
+    width: rs(6),
+    height: rs(6),
+    borderRadius: rs(3),
+  },
+
+  notesContainer: {
+    flexDirection: 'row',
+    gap: rp(12),
+  },
+  notesAccentLine: {
+    width: rs(3),
+    borderRadius: rs(2),
+  },
 });

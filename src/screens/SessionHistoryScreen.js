@@ -1,162 +1,207 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
-import { ActivityIndicator, TouchableOpacity, View, Dimensions, StyleSheet, Animated, Platform, ScrollView } from 'react-native';
+import { TouchableOpacity, View, StyleSheet, Animated, ScrollView } from 'react-native';
 import { Text, Spinner } from 'tamagui';
 import {
   ArrowLeft, Wine, GlassWater, Star, Timer, Calendar,
   ChevronDown, ChevronRight, X, ChevronLeft, Heart,
-  Clock, TrendingUp, Flame, BarChart3, Filter,
+  Clock, Flame, BarChart3, Filter,
   MapPin, Palette, FileText,
 } from '@tamagui/lucide-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import api from '../services/api';
 import { useToast } from '../components/Toast';
 import { F } from '../utils/fonts';
-import { colors } from '../theme/responsive';
 import SessionDetailsScreen from './SessionDetailsScreen';
-import { rs, rf, rp, wp, hp, safeTop, safeBottom } from '../utils/responsive';
+import { rs, rf, rp, wp, safeTop, safeBottom } from '../utils/responsive';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const DRINK_COLORS = { Wine: '#FF9F43', Whiskey: '#FF9F43', Beer: '#FF9F43', Vodka: '#3B82F6', Rum: '#FF9F43', Tequila: '#EF4444', Gin: '#A78BFA', Cocktail: '#FF9F43' };
-const DRINK_ICONS = { Wine: Wine, default: GlassWater };
 
-const MOODS = ['', ':(', ':|', ':)', ':D', 'XD'];
+// Drink type → accent color (for the left bar)
+const DRINK_COLORS = {
+  Wine: '#FF9F43', Whiskey: '#D97706', Beer: '#FBBF24',
+  Vodka: '#3B82F6', Rum: '#A16207', Tequila: '#EF4444',
+  Gin: '#A78BFA', Cocktail: '#EC4899',
+};
 
-/* ── Session Card ── */
-function SessionCard({ session: s, index, color, onPress, isFaved, onToggleFav, savingFav }) {
-  const slideIn = useRef(new Animated.Value(30)).current;
+function getColor(drinkType) {
+  return DRINK_COLORS[drinkType] || '#FF9F43';
+}
+
+function timeAgo(date) {
+  const now = new Date();
+  const diff = now - date;
+  const mins = Math.floor(diff / 60000);
+  const hrs = Math.floor(mins / 60);
+  const days = Math.floor(hrs / 24);
+  if (mins < 1) return 'now';
+  if (mins < 60) return `${mins}m ago`;
+  if (hrs < 24) return `${hrs}h ago`;
+  if (days === 1) return 'yesterday';
+  if (days < 7) return `${days}d ago`;
+  return null;
+}
+
+/* ═══════════════════════════════════════
+   SESSION CARD — minimalistic, creative
+   ═══════════════════════════════════════ */
+function SessionCard({ session: s, index, onPress, isFaved, onToggleFav, savingFav }) {
+  const slideIn = useRef(new Animated.Value(20)).current;
   const opIn = useRef(new Animated.Value(0)).current;
-  const heartScale = useRef(new Animated.Value(1)).current;
+  const heartA = useRef(new Animated.Value(1)).current;
+
   useEffect(() => {
     Animated.parallel([
-      Animated.spring(slideIn, { toValue: 0, tension: 50, friction: 9, delay: index * 50, useNativeDriver: true }),
-      Animated.timing(opIn, { toValue: 1, duration: 300, delay: index * 50, useNativeDriver: true }),
+      Animated.spring(slideIn, { toValue: 0, tension: 50, friction: 9, delay: index * 40, useNativeDriver: true }),
+      Animated.timing(opIn, { toValue: 1, duration: 350, delay: index * 40, useNativeDriver: true }),
     ]).start();
   }, []);
 
   useEffect(() => {
     if (isFaved) {
       Animated.sequence([
-        Animated.spring(heartScale, { toValue: 1.4, tension: 300, friction: 5, useNativeDriver: true }),
-        Animated.spring(heartScale, { toValue: 1, tension: 200, friction: 8, useNativeDriver: true }),
+        Animated.spring(heartA, { toValue: 1.4, tension: 300, friction: 5, useNativeDriver: true }),
+        Animated.spring(heartA, { toValue: 1, tension: 200, friction: 8, useNativeDriver: true }),
       ]).start();
     }
   }, [isFaved]);
 
   const date = new Date(s.startTime || s.createdAt);
-  const now = new Date();
-  const isToday = date.toDateString() === now.toDateString();
-  const yesterday = new Date(now);
-  yesterday.setDate(yesterday.getDate() - 1);
-  const isYesterday = date.toDateString() === yesterday.toDateString();
-  const dateLabel = isToday ? 'Today' : isYesterday ? 'Yesterday' : `${MONTHS[date.getMonth()]} ${date.getDate()}`;
-
   const time = date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-  const dur = s.duration || 0;
+  const ago = timeAgo(date);
   const drinkType = s.alcoholType || 'Drink';
-  const c = DRINK_COLORS[drinkType] || color;
+  const c = getColor(drinkType);
+  const dur = s.duration || 0;
+  const dh = Math.floor(dur / 60);
+  const dm = dur % 60;
+  const durText = dh > 0 ? `${dh}h ${dm}m` : `${dm}m`;
+  const title = s.sessionName || `${drinkType} Session`;
+
+  // Extras to show inline
+  const hasExtras = s.theme || s.location || s.notes || s.budget > 0;
 
   return (
-    <Animated.View style={{ transform: [{ translateX: slideIn }], opacity: opIn }}>
-      <TouchableOpacity activeOpacity={0.6} onPress={onPress}>
-        <View style={S.sessionCard}>
-          {/* Color accent bar on left */}
+    <Animated.View style={{ transform: [{ translateY: slideIn }], opacity: opIn }}>
+      <TouchableOpacity activeOpacity={0.85} onPress={onPress}>
+        <View style={S.card}>
+          {/* Left accent bar — drink type color */}
           <View style={[S.cardAccent, { backgroundColor: c }]} />
 
           <View style={S.cardBody}>
-            {/* Top row: drink type + time */}
+            {/* Top row: title + time + fav */}
             <View style={S.cardTopRow}>
-              <View style={S.cardDrinkBadge}>
-                <View style={[S.cardDrinkIcon, { backgroundColor: c + '18' }]}>
-                  <GlassWater size={rs(14)} color={c} />
+              <View style={{ flex: 1 }}>
+                <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="800" style={{ fontFamily: F.bold }} numberOfLines={1}>
+                  {title}
+                </Text>
+                <View style={S.cardSubRow}>
+                  <Text color={c} fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>
+                    {drinkType}
+                  </Text>
+                  <Text color="rgba(255,255,255,0.2)" fontSize={rf(10)}>·</Text>
+                  <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} style={{ fontFamily: F.regular }}>
+                    {time}
+                  </Text>
+                  {ago && (
+                    <>
+                      <Text color="rgba(255,255,255,0.2)" fontSize={rf(10)}>·</Text>
+                      <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)} style={{ fontFamily: F.regular }}>
+                        {ago}
+                      </Text>
+                    </>
+                  )}
                 </View>
-                <View>
-                  <Text color="#FFFFFF" fontSize={rf(16)} fontWeight="700" style={{ fontFamily: F.bold }}>{s.sessionName || drinkType}</Text>
-                  {s.sessionName ? <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)} style={{ fontFamily: F.regular }}>{drinkType}</Text> : null}
-                </View>
-              </View>
-              <View style={S.cardTimeBadge}>
-                <Clock size={rs(11)} color="rgba(255,255,255,0.6)" />
-                <Text color="rgba(255,255,255,0.6)" fontSize={rf(11)} fontWeight="500" style={{ fontFamily: F.regular }}>{time}</Text>
-              </View>
-            </View>
-
-            {/* Middle row: stats chips */}
-            <View style={S.cardChipsRow}>
-              <View style={[S.cardChip, { backgroundColor: c + '15' }]}>
-                <GlassWater size={rs(12)} color={c} />
-                <Text color={c} fontSize={rf(13)} fontWeight="700" style={{ fontFamily: F.semibold }}>{s.drinkCount || 0} drinks</Text>
-              </View>
-              {dur > 0 && (
-                <View style={[S.cardChip, { backgroundColor: 'rgba(255,255,255,0.08)' }]}>
-                  <Timer size={rs(12)} color="rgba(255,255,255,0.6)" />
-                  <Text color="rgba(255,255,255,0.6)" fontSize={rf(12)} fontWeight="500" style={{ fontFamily: F.medium }}>{dur}m</Text>
-                </View>
-              )}
-              <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="500" style={{ fontFamily: F.regular }}>{dateLabel}</Text>
-            </View>
-
-            {/* Extra details: theme, location, notes, budget */}
-            {(s.theme || s.location || s.notes || s.budget > 0) && (
-              <View style={S.cardExtras}>
-                {s.theme ? (
-                  <View style={S.cardExtraRow}>
-                    <Palette size={rs(11)} color="#A78BFA" />
-                    <Text color="rgba(255,255,255,0.55)" fontSize={rf(11)} style={{ fontFamily: F.regular, flex: 1 }} numberOfLines={1}>{s.theme}</Text>
-                  </View>
-                ) : null}
-                {s.location ? (
-                  <View style={S.cardExtraRow}>
-                    <MapPin size={rs(11)} color="#10B981" />
-                    <Text color="rgba(255,255,255,0.55)" fontSize={rf(11)} style={{ fontFamily: F.regular, flex: 1 }} numberOfLines={1}>{s.location}</Text>
-                  </View>
-                ) : null}
-                {s.budget > 0 ? (
-                  <View style={S.cardExtraRow}>
-                    <Text color="#FFB347" fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold, width: rs(11), textAlign: 'center' }}>₹</Text>
-                    <Text color="#FFB347" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold, flex: 1 }} numberOfLines={1}>
-                      Budget ₹{s.budget}{s.actualSpent > 0 ? ` · spent ₹${s.actualSpent}` : ''}
-                    </Text>
-                  </View>
-                ) : null}
-                {s.notes ? (
-                  <View style={S.cardExtraRow}>
-                    <FileText size={rs(11)} color="#3B82F6" />
-                    <Text color="rgba(255,255,255,0.45)" fontSize={rf(11)} style={{ fontFamily: F.regular, flex: 1 }} numberOfLines={1}>{s.notes}</Text>
-                  </View>
-                ) : null}
-              </View>
-            )}
-
-            {/* Bottom row: rating + fav */}
-            <View style={S.cardBottomRow}>
-              {/* Rating stars */}
-              <View style={S.cardStars}>
-                {s.rating > 0 ? (
-                  [1, 2, 3, 4, 5].map(j => (
-                    <Star key={j} size={rs(15)} color={j <= s.rating ? '#FF9F43' : 'rgba(255,255,255,0.2)'} fill={j <= s.rating ? '#FF9F43' : 'transparent'} />
-                  ))
-                ) : (
-                  <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)} fontWeight="500" style={{ fontFamily: F.regular }}>No rating</Text>
-                )}
               </View>
 
-              {/* Fav button */}
+              {/* Heart fav button */}
               <TouchableOpacity
-                activeOpacity={0.6}
+                activeOpacity={0.7}
                 onPress={(e) => { e.stopPropagation?.(); onToggleFav(); }}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                style={S.cardFavBtn}
+                style={S.favBtn}
               >
                 {savingFav ? (
-                  <ActivityIndicator size={rs(16)} color="#FF9F43" />
+                  <Spinner size="small" color="#FF9F43" />
                 ) : (
-                  <Animated.View style={{ transform: [{ scale: heartScale }] }}>
-                    <Heart size={rs(18)} color={isFaved ? '#FF9F43' : 'rgba(255,255,255,0.4)'} fill={isFaved ? '#FF9F43' : 'transparent'} />
+                  <Animated.View style={{ transform: [{ scale: heartA }] }}>
+                    <Heart
+                      size={rs(16)}
+                      color={isFaved ? '#FF9F43' : 'rgba(255,255,255,0.35)'}
+                      fill={isFaved ? '#FF9F43' : 'transparent'}
+                    />
                   </Animated.View>
                 )}
               </TouchableOpacity>
             </View>
+
+            {/* Stat pills row */}
+            <View style={S.cardStats}>
+              <View style={[S.statPill, { backgroundColor: `${c}15`, borderColor: `${c}30` }]}>
+                <GlassWater size={rs(11)} color={c} />
+                <Text color={c} fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>
+                  {s.drinkCount || 0}
+                </Text>
+              </View>
+              {dur > 0 && (
+                <View style={S.statPillNeutral}>
+                  <Timer size={rs(11)} color="rgba(255,255,255,0.55)" />
+                  <Text color="rgba(255,255,255,0.65)" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>
+                    {durText}
+                  </Text>
+                </View>
+              )}
+              {s.rating > 0 && (
+                <View style={[S.statPill, { backgroundColor: 'rgba(255,179,71,0.12)', borderColor: 'rgba(255,179,71,0.3)' }]}>
+                  <Star size={rs(10)} color="#FFB347" fill="#FFB347" />
+                  <Text color="#FFB347" fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>
+                    {s.rating}
+                  </Text>
+                </View>
+              )}
+              {s.budget > 0 && (
+                <View style={[S.statPill, { backgroundColor: 'rgba(255,179,71,0.08)', borderColor: 'rgba(255,179,71,0.2)' }]}>
+                  <Text color="#FFB347" fontSize={rf(11)} fontWeight="900" style={{ fontFamily: F.bold }}>
+                    ₹{s.budget}
+                  </Text>
+                </View>
+              )}
+            </View>
+
+            {/* Inline extras: theme / location / notes */}
+            {hasExtras && (
+              <View style={S.extras}>
+                {s.theme ? (
+                  <View style={S.extraRow}>
+                    <Palette size={rs(10)} color="#A78BFA" />
+                    <Text color="rgba(255,255,255,0.6)" fontSize={rf(11)} style={{ fontFamily: F.regular, flex: 1 }} numberOfLines={1}>
+                      {s.theme}
+                    </Text>
+                  </View>
+                ) : null}
+                {s.location ? (
+                  <View style={S.extraRow}>
+                    <MapPin size={rs(10)} color="#10B981" />
+                    <Text color="rgba(255,255,255,0.6)" fontSize={rf(11)} style={{ fontFamily: F.regular, flex: 1 }} numberOfLines={1}>
+                      {s.location}
+                    </Text>
+                  </View>
+                ) : null}
+                {s.notes ? (
+                  <View style={S.extraRow}>
+                    <FileText size={rs(10)} color="#3B82F6" />
+                    <Text color="rgba(255,255,255,0.45)" fontSize={rf(11)} style={{ fontFamily: F.regular, flex: 1, fontStyle: 'italic' }} numberOfLines={1}>
+                      "{s.notes}"
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+            )}
+          </View>
+
+          {/* Chevron edge */}
+          <View style={S.cardChevron}>
+            <ChevronRight size={rs(14)} color="rgba(255,255,255,0.25)" />
           </View>
         </View>
       </TouchableOpacity>
@@ -164,7 +209,9 @@ function SessionCard({ session: s, index, color, onPress, isFaved, onToggleFav, 
   );
 }
 
-/* ═══ MAIN SCREEN ═══ */
+/* ═══════════════════════════════════════
+   MAIN SCREEN
+   ═══════════════════════════════════════ */
 export default function SessionHistoryScreen({ onBack }) {
   const { showToast } = useToast();
   const [sessions, setSessions] = useState([]);
@@ -177,12 +224,11 @@ export default function SessionHistoryScreen({ onBack }) {
   const [filterOpen, setFilterOpen] = useState(false);
   const [filterYear, setFilterYear] = useState(new Date().getFullYear());
   const [filterMonth, setFilterMonth] = useState(null);
-  const [activeTab, setActiveTab] = useState('history');
 
   const filterAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.spring(filterAnim, { toValue: filterOpen ? 1 : 0, tension: 80, friction: 12, useNativeDriver: true }).start();
+    Animated.spring(filterAnim, { toValue: filterOpen ? 1 : 0, tension: 80, friction: 12, useNativeDriver: false }).start();
   }, [filterOpen]);
 
   // Load favorites
@@ -194,7 +240,9 @@ export default function SessionHistoryScreen({ onBack }) {
         const map = {};
         favs.forEach(f => { if (f.drinkName) map[f.drinkName] = f._id; });
         setFavedDrinks(map);
-      } catch (e) { console.warn('[SessionHistory] load drink favorites failed:', e?.message); }
+      } catch (e) {
+        if (__DEV__) console.warn('[SessionHistory] favs load failed:', e?.message);
+      }
     })();
   }, []);
 
@@ -214,13 +262,15 @@ export default function SessionHistoryScreen({ onBack }) {
           drinkBrand: s.alcoholName || '',
           drinkRating: s.rating || 4,
           drinkNotes: s.notes || `${s.drinkCount || 0} glasses`,
-          drinkColor: DRINK_COLORS[s.alcoholType] || '#FF9F43',
+          drinkColor: getColor(s.alcoholType),
         });
         const newFav = result?.favorite || result;
         setFavedDrinks(prev => ({ ...prev, [drinkName]: newFav?._id || 'temp' }));
         showToast('Added to favorites!', 'success');
       }
-    } catch { showToast('Failed', 'error'); }
+    } catch {
+      showToast('Failed', 'error');
+    }
     setSavingFavId(null);
   };
 
@@ -228,30 +278,32 @@ export default function SessionHistoryScreen({ onBack }) {
     try {
       setLoading(true);
       const result = await api.getSessionHistory(p, 50);
-      let list;
-      if (Array.isArray(result)) {
-        list = result;
-      } else if (Array.isArray(result?.sessions)) {
-        list = result.sessions;
-      } else if (Array.isArray(result?.data)) {
-        list = result.data;
-      } else {
-        list = [];
-      }
-      console.log('[SessionHistory] Loaded', list.length, 'sessions (page', p, ')');
+      const list = Array.isArray(result)
+        ? result
+        : Array.isArray(result?.sessions)
+          ? result.sessions
+          : Array.isArray(result?.data)
+            ? result.data
+            : [];
       if (p === 1) setSessions(list);
       else setSessions(prev => [...prev, ...list]);
       setHasMore(list.length >= 50);
     } catch (e) {
-      console.log('[SessionHistory] Error:', e?.message || e);
+      if (__DEV__) console.warn('[SessionHistory] load error:', e?.message);
       if (p === 1) setSessions([]);
-    } finally { setLoading(false); }
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => { loadSessions(1); }, [loadSessions]);
 
   const loadMore = () => {
-    if (!loading && hasMore) { const next = page + 1; setPage(next); loadSessions(next); }
+    if (!loading && hasMore) {
+      const next = page + 1;
+      setPage(next);
+      loadSessions(next);
+    }
   };
 
   const filteredSessions = useMemo(() => {
@@ -264,208 +316,219 @@ export default function SessionHistoryScreen({ onBack }) {
     });
   }, [sessions, filterYear, filterMonth]);
 
-  // Stats
+  // Stats summary
   const totalDrinks = useMemo(() => filteredSessions.reduce((a, s) => a + (s.drinkCount || 0), 0), [filteredSessions]);
   const totalTime = useMemo(() => filteredSessions.reduce((a, s) => a + (s.duration || 0), 0), [filteredSessions]);
+  const totalSpent = useMemo(() => filteredSessions.reduce((a, s) => a + (s.budget || 0), 0), [filteredSessions]);
   const avgRating = useMemo(() => {
     const rated = filteredSessions.filter(s => s.rating > 0);
-    return rated.length > 0 ? (rated.reduce((a, s) => a + s.rating, 0) / rated.length).toFixed(1) : '0';
+    return rated.length > 0 ? (rated.reduce((a, s) => a + s.rating, 0) / rated.length).toFixed(1) : null;
   }, [filteredSessions]);
 
-  const groupByMonth = (list) => {
+  // Group by month
+  const grouped = useMemo(() => {
     const groups = {};
-    list.forEach(s => {
+    filteredSessions.forEach(s => {
       const d = new Date(s.startTime || s.createdAt);
       const key = `${FULL_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
       if (!groups[key]) groups[key] = [];
       groups[key].push(s);
     });
     return Object.entries(groups);
-  };
+  }, [filteredSessions]);
 
-  const grouped = groupByMonth(filteredSessions);
-  const colors = ['#FF9F43', '#FF9F43', '#FF9F43', '#3B82F6', '#A78BFA', '#FF9F43'];
-
+  // ─── If a session is selected, render the details screen ───
   if (selectedSession) {
-    return <SessionDetailsScreen session={selectedSession} onBack={() => { setSelectedSession(null); loadSessions(1); }} />;
+    return (
+      <SessionDetailsScreen
+        session={selectedSession}
+        onBack={() => { setSelectedSession(null); loadSessions(1); }}
+      />
+    );
   }
 
-  const TABS = [
-    { key: 'history', label: 'History' },
-    { key: 'stats', label: 'Stats' },
-    { key: 'calendar', label: 'Calendar' },
-  ];
-
   const isFilterActive = filterMonth !== null;
+  const filterPanelHeight = filterAnim.interpolate({ inputRange: [0, 1], outputRange: [0, rs(180)] });
+
+  // ── Format total time in hours ──
+  const tHours = Math.floor(totalTime / 60);
+  const tMins = totalTime % 60;
+  const totalTimeText = tHours > 0 ? `${tHours}h ${tMins}m` : `${tMins}m`;
 
   return (
     <View style={S.root}>
-      <View style={S.root}>
-        {/* ── Header ── */}
-        <View style={S.header}>
+      <LinearGradient colors={['#1A1D29', '#13151E', '#0A0A0F']} style={StyleSheet.absoluteFill} />
+
+      {/* ─── Header ─── */}
+      <View style={S.header}>
         <TouchableOpacity activeOpacity={0.7} onPress={onBack} style={S.backBtn}>
           <ArrowLeft size={rs(20)} color="#FFFFFF" />
         </TouchableOpacity>
-        <View style={S.headerCenter}>
-          <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="800" style={{ fontFamily: F.bold }}>Sessions</Text>
-          {filteredSessions.length > 0 && !loading && (
-            <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="500" style={{ fontFamily: F.regular }}>
-              {filteredSessions.length} total
+        <View style={{ flex: 1 }}>
+          <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="800" style={{ fontFamily: F.bold }}>
+            Sessions
+          </Text>
+          {!loading && filteredSessions.length > 0 && (
+            <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)} style={{ fontFamily: F.regular, marginTop: rp(2) }}>
+              {filteredSessions.length} {filteredSessions.length === 1 ? 'session' : 'sessions'}
+              {isFilterActive ? ' · filtered' : ''}
             </Text>
           )}
         </View>
-        <TouchableOpacity activeOpacity={0.7} onPress={() => setFilterOpen(!filterOpen)} style={[S.filterIconBtn, filterOpen && S.filterIconBtnActive]}>
+        <TouchableOpacity activeOpacity={0.7} onPress={() => setFilterOpen(!filterOpen)} style={[S.filterBtn, filterOpen && S.filterBtnActive]}>
           {isFilterActive && <View style={S.filterDot} />}
-          <Filter size={rs(18)} color={filterOpen ? '#FF9F43' : 'rgba(255,255,255,0.8)'} />
+          <Filter size={rs(17)} color={filterOpen || isFilterActive ? '#FF9F43' : 'rgba(255,255,255,0.7)'} />
         </TouchableOpacity>
       </View>
 
-      {/* ── Tabs ── */}
-      <View style={S.tabContainer}>
-        <View style={S.tabRow}>
-          {TABS.map(tab => {
-            const active = activeTab === tab.key;
-            return (
-              <TouchableOpacity key={tab.key} activeOpacity={0.6} onPress={() => setActiveTab(tab.key)} style={{ flex: 1 }}>
-                <View style={[S.tab, active && S.tabActive]}>
-                  <Text color={active ? '#FFFFFF' : '#8E8EA0'} fontSize={rf(13)} fontWeight={active ? '700' : '500'}
-                    style={{ fontFamily: active ? F.semibold : F.medium }}>{tab.label}</Text>
-                </View>
-              </TouchableOpacity>
-            );
-          })}
+      {/* ─── Filter Panel (animated) ─── */}
+      <Animated.View style={[S.filterPanel, { height: filterPanelHeight, opacity: filterAnim }]}>
+        <View style={S.yearRow}>
+          <TouchableOpacity onPress={() => { setFilterYear(y => y - 1); setFilterMonth(null); }} style={S.yearArrow}>
+            <ChevronLeft size={rs(18)} color="rgba(255,255,255,0.6)" />
+          </TouchableOpacity>
+          <View style={S.yearBadge}>
+            <Calendar size={rs(13)} color="#FF9F43" />
+            <Text color="#FFFFFF" fontSize={rf(18)} fontWeight="800" style={{ fontFamily: F.bold }}>{filterYear}</Text>
+          </View>
+          <TouchableOpacity onPress={() => { setFilterYear(y => y + 1); setFilterMonth(null); }} style={S.yearArrow}>
+            <ChevronRight size={rs(18)} color="rgba(255,255,255,0.6)" />
+          </TouchableOpacity>
         </View>
-      </View>
 
-      {/* ── Year/Month Filter ── */}
-      {filterOpen && (
-        <Animated.View style={[S.filterPanel, {
-          opacity: filterAnim,
-          transform: [{ translateY: filterAnim.interpolate({ inputRange: [0, 1], outputRange: [-10, 0] }) }],
-        }]}>
-          {/* Year selector */}
-          <View style={S.yearRow}>
-            <TouchableOpacity onPress={() => { setFilterYear(y => y - 1); setFilterMonth(null); }} style={S.yearArrow}>
-              <ChevronLeft size={rs(18)} color="rgba(255,255,255,0.6)" />
-            </TouchableOpacity>
-            <View style={S.yearBadge}>
-              <Calendar size={rs(14)} color="#FF9F43" />
-              <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="800" style={{ fontFamily: F.bold }}>{filterYear}</Text>
+        <View style={S.monthGrid}>
+          <TouchableOpacity onPress={() => setFilterMonth(null)}>
+            <View style={[S.monthChip, filterMonth === null && S.monthChipActive]}>
+              <Text color={filterMonth === null ? '#FF9F43' : 'rgba(255,255,255,0.5)'} fontSize={rf(11)} fontWeight={filterMonth === null ? '800' : '600'} style={{ fontFamily: filterMonth === null ? F.bold : F.medium }}>
+                All
+              </Text>
             </View>
-            <TouchableOpacity onPress={() => { setFilterYear(y => y + 1); setFilterMonth(null); }} style={S.yearArrow}>
-              <ChevronRight size={rs(18)} color="rgba(255,255,255,0.6)" />
-            </TouchableOpacity>
-          </View>
-
-          {/* Month grid */}
-          <View style={S.monthGrid}>
-            <TouchableOpacity onPress={() => setFilterMonth(null)}>
-              <View style={[S.monthChip, filterMonth === null && S.monthChipActive]}>
-                <Text color={filterMonth === null ? '#FFFFFF' : 'rgba(255,255,255,0.6)'} fontSize={rf(12)} fontWeight="600" style={{ fontFamily: F.medium }}>All</Text>
+          </TouchableOpacity>
+          {MONTHS.map((m, idx) => (
+            <TouchableOpacity key={m} onPress={() => setFilterMonth(idx)}>
+              <View style={[S.monthChip, filterMonth === idx && S.monthChipActive]}>
+                <Text color={filterMonth === idx ? '#FF9F43' : 'rgba(255,255,255,0.5)'} fontSize={rf(11)} fontWeight={filterMonth === idx ? '800' : '600'} style={{ fontFamily: filterMonth === idx ? F.bold : F.medium }}>
+                  {m}
+                </Text>
               </View>
             </TouchableOpacity>
-            {MONTHS.map((m, idx) => (
-              <TouchableOpacity key={m} onPress={() => setFilterMonth(idx)}>
-                <View style={[S.monthChip, filterMonth === idx && S.monthChipActive]}>
-                  <Text color={filterMonth === idx ? '#FFFFFF' : 'rgba(255,255,255,0.6)'} fontSize={rf(12)} fontWeight="600" style={{ fontFamily: F.medium }}>{m}</Text>
-                </View>
-              </TouchableOpacity>
-            ))}
-          </View>
+          ))}
+        </View>
+      </Animated.View>
 
-          {filterMonth !== null && (
-            <TouchableOpacity onPress={() => setFilterMonth(null)} style={{ alignSelf: 'center', marginTop: rp(4) }}>
-              <View style={S.clearMonthRow}>
-                <X size={rs(12)} color="#FF9F43" />
-                <Text color="#FF9F43" fontSize={rf(11)} fontWeight="600" style={{ fontFamily: F.medium }}>Clear month filter</Text>
-              </View>
-            </TouchableOpacity>
-          )}
-        </Animated.View>
-      )}
-
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: rp(20), paddingTop: rp(16), paddingBottom: rp(40) }}>
-
-        {/* ── Summary Stats Row ── */}
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={S.scrollContent}>
+        {/* ─── Summary stats — minimal pill row ─── */}
         {!loading && filteredSessions.length > 0 && (
-          <View style={S.statsCard}>
-            <View style={S.statItem}>
-              <View style={[S.statIconWrap, { backgroundColor: 'rgba(255,159,67,0.12)' }]}>
-                <BarChart3 size={rs(16)} color="#FF9F43" />
+          <View style={S.statsRow}>
+            <View style={S.statTile}>
+              <View style={[S.statIcon, { backgroundColor: 'rgba(255,159,67,0.12)' }]}>
+                <BarChart3 size={rs(15)} color="#FF9F43" />
               </View>
-              <Text color="#FFFFFF" fontSize={rf(22)} fontWeight="800" style={{ fontFamily: F.bold }}>{filteredSessions.length}</Text>
-              <Text color="rgba(255,255,255,0.6)" fontSize={rf(11)} fontWeight="500" style={{ fontFamily: F.regular }}>Sessions</Text>
+              <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="900" style={{ fontFamily: F.extrabold, marginTop: rp(8) }}>
+                {filteredSessions.length}
+              </Text>
+              <Text color="rgba(255,255,255,0.4)" fontSize={rf(9)} fontWeight="700" style={{ fontFamily: F.semibold, marginTop: rp(2), letterSpacing: 0.8, textTransform: 'uppercase' }}>
+                Sessions
+              </Text>
             </View>
-            <View style={S.statDivider} />
-            <View style={S.statItem}>
-              <View style={[S.statIconWrap, { backgroundColor: 'rgba(59,130,246,0.12)' }]}>
-                <Clock size={rs(16)} color="#3B82F6" />
+
+            <View style={S.statTile}>
+              <View style={[S.statIcon, { backgroundColor: 'rgba(59,130,246,0.12)' }]}>
+                <Flame size={rs(15)} color="#3B82F6" />
               </View>
-              <Text color="#FFFFFF" fontSize={rf(22)} fontWeight="800" style={{ fontFamily: F.bold }}>{totalTime}m</Text>
-              <Text color="rgba(255,255,255,0.6)" fontSize={rf(11)} fontWeight="500" style={{ fontFamily: F.regular }}>Total Time</Text>
+              <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="900" style={{ fontFamily: F.extrabold, marginTop: rp(8) }}>
+                {totalDrinks}
+              </Text>
+              <Text color="rgba(255,255,255,0.4)" fontSize={rf(9)} fontWeight="700" style={{ fontFamily: F.semibold, marginTop: rp(2), letterSpacing: 0.8, textTransform: 'uppercase' }}>
+                Drinks
+              </Text>
             </View>
-            <View style={S.statDivider} />
-            <View style={S.statItem}>
-              <View style={[S.statIconWrap, { backgroundColor: 'rgba(34,197,94,0.12)' }]}>
-                <Flame size={rs(16)} color="#FF9F43" />
+
+            <View style={S.statTile}>
+              <View style={[S.statIcon, { backgroundColor: 'rgba(16,185,129,0.12)' }]}>
+                <Clock size={rs(15)} color="#10B981" />
               </View>
-              <Text color="#FFFFFF" fontSize={rf(22)} fontWeight="800" style={{ fontFamily: F.bold }}>{totalDrinks}</Text>
-              <Text color="rgba(255,255,255,0.6)" fontSize={rf(11)} fontWeight="500" style={{ fontFamily: F.regular }}>Drinks</Text>
+              <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="900" style={{ fontFamily: F.extrabold, marginTop: rp(8) }}>
+                {totalTimeText}
+              </Text>
+              <Text color="rgba(255,255,255,0.4)" fontSize={rf(9)} fontWeight="700" style={{ fontFamily: F.semibold, marginTop: rp(2), letterSpacing: 0.8, textTransform: 'uppercase' }}>
+                Total
+              </Text>
             </View>
+
+            {totalSpent > 0 && (
+              <View style={S.statTile}>
+                <View style={[S.statIcon, { backgroundColor: 'rgba(255,179,71,0.12)' }]}>
+                  <Text color="#FFB347" fontSize={rf(13)} fontWeight="900" style={{ fontFamily: F.bold }}>₹</Text>
+                </View>
+                <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="900" style={{ fontFamily: F.extrabold, marginTop: rp(8) }}>
+                  {totalSpent >= 1000 ? `${(totalSpent / 1000).toFixed(1)}k` : totalSpent}
+                </Text>
+                <Text color="rgba(255,255,255,0.4)" fontSize={rf(9)} fontWeight="700" style={{ fontFamily: F.semibold, marginTop: rp(2), letterSpacing: 0.8, textTransform: 'uppercase' }}>
+                  Spent
+                </Text>
+              </View>
+            )}
           </View>
         )}
 
-        {/* ── Content ── */}
+        {/* ─── Loading / Empty / Content ─── */}
         {loading && sessions.length === 0 ? (
           <View style={S.loadingWrap}>
-            <View style={S.loadingCircle}>
-              <Spinner size="large" color="#FF9F43" />
-            </View>
-            <Text color="rgba(255,255,255,0.6)" fontSize={rf(13)} marginTop={rp(16)} style={{ fontFamily: F.medium }}>Loading sessions...</Text>
+            <Spinner size="large" color="#FF9F43" />
+            <Text color="rgba(255,255,255,0.5)" fontSize={rf(12)} style={{ fontFamily: F.medium, marginTop: rp(14) }}>
+              Loading your sessions...
+            </Text>
           </View>
         ) : filteredSessions.length === 0 ? (
           <View style={S.emptyWrap}>
             <View style={S.emptyIcon}>
-              <Timer size={rs(40)} color="rgba(255,255,255,0.4)" />
+              <Wine size={rs(40)} color="rgba(255,159,67,0.6)" />
             </View>
-            <Text color="#FFFFFF" fontSize={rf(18)} fontWeight="700" style={{ fontFamily: F.bold, marginTop: rp(16) }}>
+            <Text color="#FFFFFF" fontSize={rf(18)} fontWeight="800" style={{ fontFamily: F.bold, marginTop: rp(20) }}>
               {sessions.length > 0 ? 'No sessions found' : 'No sessions yet'}
             </Text>
-            <Text color="rgba(255,255,255,0.6)" fontSize={rf(13)} textAlign="center" style={{ fontFamily: F.regular, paddingHorizontal: rp(40), marginTop: rp(8) }}>
-              {sessions.length > 0 ? 'Try selecting a different time period' : 'Your drinking sessions will appear here'}
+            <Text color="rgba(255,255,255,0.45)" fontSize={rf(13)} style={{ fontFamily: F.regular, paddingHorizontal: rp(40), marginTop: rp(8), textAlign: 'center', lineHeight: rf(20) }}>
+              {sessions.length > 0
+                ? 'Try a different month or year filter.'
+                : 'Start tracking your drinking sessions and they\'ll appear here.'}
             </Text>
             {sessions.length > 0 && filterMonth !== null && (
-              <TouchableOpacity onPress={() => setFilterMonth(null)} style={{ marginTop: rp(16) }}>
-                <View style={S.clearFilterBtn}>
-                  <X size={rs(13)} color="#FFFFFF" />
-                  <Text color="#FFFFFF" fontSize={rf(13)} fontWeight="600" style={{ fontFamily: F.semibold }}>Show all sessions</Text>
-                </View>
+              <TouchableOpacity onPress={() => setFilterMonth(null)} style={S.clearBtn}>
+                <X size={rs(13)} color="#FF9F43" />
+                <Text color="#FF9F43" fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>
+                  Clear filter
+                </Text>
               </TouchableOpacity>
             )}
           </View>
         ) : (
           <>
             {grouped.map(([month, items]) => (
-              <View key={month} style={{ marginBottom: rp(24) }}>
-                {/* Month header */}
-                <View style={S.monthHeader}>
+              <View key={month} style={{ marginBottom: rp(20) }}>
+                {/* Month header — minimal divider style */}
+                <View style={S.monthHeaderRow}>
                   <View style={S.monthHeaderLine} />
                   <View style={S.monthHeaderLabel}>
-                    <Text color="#FFFFFF" fontSize={rf(13)} fontWeight="700" letterSpacing={0.5}
-                      style={{ fontFamily: F.bold, textTransform: 'uppercase' }}>{month}</Text>
+                    <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="800" style={{ fontFamily: F.bold, letterSpacing: 1.5, textTransform: 'uppercase' }}>
+                      {month}
+                    </Text>
                     <View style={S.monthCountBadge}>
-                      <Text color="#FF9F43" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.bold }}>{items.length}</Text>
+                      <Text color="#FF9F43" fontSize={rf(10)} fontWeight="900" style={{ fontFamily: F.bold }}>
+                        {items.length}
+                      </Text>
                     </View>
                   </View>
                   <View style={S.monthHeaderLine} />
                 </View>
 
-                {/* Session cards */}
-                <View style={{ gap: rp(12) }}>
+                {/* Cards */}
+                <View style={{ gap: rp(10) }}>
                   {items.map((s, i) => (
                     <SessionCard
-                      key={s._id || i} session={s} index={i}
-                      color={colors[i % colors.length]}
+                      key={s._id || i}
+                      session={s}
+                      index={i}
                       onPress={() => setSelectedSession(s)}
                       isFaved={!!favedDrinks[s.alcoholName || s.alcoholType]}
                       onToggleFav={() => toggleDrinkFav(s)}
@@ -478,296 +541,196 @@ export default function SessionHistoryScreen({ onBack }) {
 
             {/* Load more */}
             {hasMore && (
-              <TouchableOpacity activeOpacity={0.6} onPress={loadMore} disabled={loading}>
-                <View style={S.loadMoreBtn}>
-                  {loading ? <Spinner size="small" color="#FF9F43" /> : (
-                    <>
-                      <View style={S.loadMoreIconWrap}>
-                        <ChevronDown size={rs(14)} color="#FF9F43" />
-                      </View>
-                      <Text color="#FF9F43" fontSize={rf(13)} fontWeight="700" style={{ fontFamily: F.semibold }}>Load more sessions</Text>
-                    </>
-                  )}
-                </View>
+              <TouchableOpacity activeOpacity={0.7} onPress={loadMore} disabled={loading} style={S.loadMoreBtn}>
+                {loading ? (
+                  <Spinner size="small" color="#FF9F43" />
+                ) : (
+                  <>
+                    <ChevronDown size={rs(14)} color="#FF9F43" />
+                    <Text color="#FF9F43" fontSize={rf(12)} fontWeight="800" style={{ fontFamily: F.bold }}>
+                      Load more
+                    </Text>
+                  </>
+                )}
               </TouchableOpacity>
             )}
           </>
         )}
+
+        <View style={{ height: rp(40) }} />
       </ScrollView>
-      </View>
     </View>
   );
 }
 
 const S = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: '#1A1D29',
-    paddingTop: safeTop,
-  },
+  root: { flex: 1, backgroundColor: '#0F1118' },
 
-  /* Header - Minimalistic */
+  // Header
   header: {
-    height: rs(64),
-    paddingHorizontal: rp(20),
     flexDirection: 'row',
     alignItems: 'center',
+    paddingTop: safeTop + rp(8),
+    paddingHorizontal: rp(20),
+    paddingBottom: rp(12),
     gap: rp(12),
-    backgroundColor: '#1A1D29',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
-  },
-  headerCenter: {
-    flex: 1,
-    gap: rp(2),
   },
   backBtn: {
-    width: rs(40),
-    height: rs(40),
-    borderRadius: rs(12),
+    width: rs(42),
+    height: rs(42),
+    borderRadius: rs(13),
     backgroundColor: 'rgba(255,255,255,0.05)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  filterIconBtn: {
-    width: rs(40),
-    height: rs(40),
-    borderRadius: rs(12),
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  filterIconBtnActive: {
-    backgroundColor: 'rgba(255,159,67,0.12)',
     borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  filterBtn: {
+    width: rs(42),
+    height: rs(42),
+    borderRadius: rs(13),
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  filterBtnActive: {
+    backgroundColor: 'rgba(255,159,67,0.12)',
     borderColor: 'rgba(255,159,67,0.3)',
   },
   filterDot: {
     position: 'absolute',
-    top: rp(6),
-    right: rp(6),
-    width: rs(6),
-    height: rs(6),
-    borderRadius: rs(3),
+    top: rs(8),
+    right: rs(8),
+    width: rs(8),
+    height: rs(8),
+    borderRadius: rs(4),
     backgroundColor: '#FF9F43',
-    zIndex: 1,
+    borderWidth: 1.5,
+    borderColor: '#0F1118',
+    zIndex: 2,
   },
 
-  /* Tabs - Minimalistic */
-  tabContainer: {
-    backgroundColor: '#1A1D29',
-    paddingVertical: rp(12),
-    paddingHorizontal: rp(20),
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
-  },
-  tabRow: {
-    flexDirection: 'row',
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: rs(12),
-    padding: rp(2),
-  },
-  tab: {
-    paddingVertical: rp(10),
-    alignItems: 'center',
-    borderRadius: rs(10),
-  },
-  tabActive: {
-    backgroundColor: 'rgba(255,159,67,0.15)',
-  },
-
-  /* Filter Panel - Minimalistic */
+  // Filter panel
   filterPanel: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    marginHorizontal: rp(20),
-    marginTop: rp(12),
-    borderRadius: rs(16),
-    paddingHorizontal: rp(16),
-    paddingVertical: rp(16),
-    gap: rp(14),
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    overflow: 'hidden',
+    paddingHorizontal: rp(20),
   },
   yearRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: rp(8),
+  },
+  yearArrow: {
+    width: rs(36),
+    height: rs(36),
+    borderRadius: rs(12),
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
+    alignItems: 'center',
     justifyContent: 'center',
-    gap: rp(16),
   },
   yearBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(8),
-  },
-  yearArrow: {
-    width: rs(36),
-    height: rs(36),
-    borderRadius: rs(10),
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: 'rgba(255,159,67,0.1)',
+    paddingHorizontal: rp(16),
+    paddingVertical: rp(8),
+    borderRadius: rs(12),
+    borderWidth: 1,
+    borderColor: 'rgba(255,159,67,0.25)',
   },
   monthGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: rp(6),
     justifyContent: 'center',
+    paddingTop: rp(8),
   },
   monthChip: {
-    width: wp(16),
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: rp(8),
-    borderRadius: rs(8),
-    backgroundColor: 'rgba(255,255,255,0.05)',
-  },
-  monthChipActive: {
-    backgroundColor: 'rgba(255,159,67,0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.3)',
-  },
-  clearMonthRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rp(4),
-  },
-
-  /* Stats Card - Minimalistic */
-  statsCard: {
-    flexDirection: 'row',
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: rs(16),
-    paddingVertical: rp(20),
-    marginBottom: rp(20),
-    alignItems: 'center',
+    paddingHorizontal: rp(12),
+    paddingVertical: rp(6),
+    borderRadius: rs(10),
+    backgroundColor: 'rgba(255,255,255,0.04)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.06)',
   },
-  statItem: {
-    flex: 1,
-    alignItems: 'center',
-    gap: rp(4),
-  },
-  statIconWrap: {
-    width: rs(36),
-    height: rs(36),
-    borderRadius: rs(10),
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: rp(4),
-  },
-  statDivider: {
-    width: 1,
-    height: rs(40),
-    backgroundColor: 'rgba(255,255,255,0.06)',
+  monthChipActive: {
+    backgroundColor: 'rgba(255,159,67,0.12)',
+    borderColor: 'rgba(255,159,67,0.4)',
   },
 
-  /* Session Card - Minimalistic */
-  sessionCard: {
+  scrollContent: {
+    paddingHorizontal: rp(20),
+    paddingTop: rp(8),
+  },
+
+  // Stats summary
+  statsRow: {
+    flexDirection: 'row',
+    gap: rp(10),
+    marginBottom: rp(20),
+  },
+  statTile: {
+    flex: 1,
+    alignItems: 'center',
     backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: rs(16),
-    flexDirection: 'row',
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-  },
-  cardAccent: {
-    width: rs(3),
-  },
-  cardBody: {
-    flex: 1,
-    padding: rp(16),
-    gap: rp(10),
-  },
-  cardTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  cardDrinkBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rp(8),
-  },
-  cardDrinkIcon: {
-    width: rs(32),
-    height: rs(32),
-    borderRadius: rs(10),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardTimeBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rp(4),
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderRadius: rs(14),
+    paddingVertical: rp(14),
     paddingHorizontal: rp(8),
-    paddingVertical: rp(4),
-    borderRadius: rs(8),
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.05)',
   },
-  cardChipsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rp(8),
-    flexWrap: 'wrap',
-  },
-  cardChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rp(4),
-    paddingHorizontal: rp(10),
-    paddingVertical: rp(5),
-    borderRadius: rs(8),
-  },
-  cardBarRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rp(6),
-  },
-  cardBarDot: {
-    width: rs(4),
-    height: rs(4),
-    borderRadius: rs(2),
-    backgroundColor: '#FF9F43',
-  },
-  cardExtras: {
-    marginTop: rp(6),
-    gap: rp(4),
-    paddingTop: rp(6),
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.04)',
-  },
-  cardExtraRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rp(6),
-  },
-  cardBottomRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: rp(4),
-  },
-  cardStars: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rp(3),
-  },
-  cardFavBtn: {
-    width: rs(36),
-    height: rs(36),
-    borderRadius: rs(10),
-    backgroundColor: 'rgba(255,255,255,0.08)',
+  statIcon: {
+    width: rs(34),
+    height: rs(34),
+    borderRadius: rs(11),
     alignItems: 'center',
     justifyContent: 'center',
   },
 
-  /* Month Header - Minimalistic */
-  monthHeader: {
+  // Loading / Empty
+  loadingWrap: {
+    alignItems: 'center',
+    paddingVertical: rp(80),
+  },
+  emptyWrap: {
+    alignItems: 'center',
+    paddingVertical: rp(60),
+  },
+  emptyIcon: {
+    width: rs(96),
+    height: rs(96),
+    borderRadius: rs(48),
+    backgroundColor: 'rgba(255,159,67,0.08)',
+    borderWidth: 2,
+    borderColor: 'rgba(255,159,67,0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clearBtn: {
+    marginTop: rp(20),
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: rp(14),
+    gap: rp(6),
+    backgroundColor: 'rgba(255,159,67,0.12)',
+    paddingHorizontal: rp(16),
+    paddingVertical: rp(10),
+    borderRadius: rs(12),
+    borderWidth: 1,
+    borderColor: 'rgba(255,159,67,0.3)',
+  },
+
+  // Month group header
+  monthHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: rp(10),
+    marginBottom: rp(12),
   },
   monthHeaderLine: {
     flex: 1,
@@ -783,69 +746,107 @@ const S = StyleSheet.create({
     backgroundColor: 'rgba(255,159,67,0.12)',
     paddingHorizontal: rp(8),
     paddingVertical: rp(2),
-    borderRadius: rs(6),
+    borderRadius: rs(8),
+    borderWidth: 1,
+    borderColor: 'rgba(255,159,67,0.25)',
+    minWidth: rs(22),
+    alignItems: 'center',
   },
 
-  /* Loading - Minimalistic */
-  loadingWrap: {
-    alignItems: 'center',
-    paddingVertical: rp(80),
-  },
-  loadingCircle: {
-    width: rs(60),
-    height: rs(60),
-    borderRadius: rs(30),
-    backgroundColor: 'rgba(255,159,67,0.08)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  /* Empty - Minimalistic */
-  emptyWrap: {
-    alignItems: 'center',
-    paddingVertical: rp(60),
-  },
-  emptyIcon: {
-    width: rs(80),
-    height: rs(80),
-    borderRadius: rs(16),
+  // ── SESSION CARD ──
+  card: {
+    flexDirection: 'row',
     backgroundColor: 'rgba(255,255,255,0.03)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderRadius: rs(16),
+    overflow: 'hidden',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.06)',
   },
-  clearFilterBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rp(8),
-    backgroundColor: 'rgba(255,159,67,0.15)',
-    borderRadius: rs(12),
-    paddingHorizontal: rp(20),
-    paddingVertical: rp(12),
-    borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.3)',
+  cardAccent: {
+    width: rs(4),
+  },
+  cardBody: {
+    flex: 1,
+    padding: rp(14),
+  },
+  cardChevron: {
+    paddingHorizontal: rp(10),
+    justifyContent: 'center',
   },
 
-  /* Load More - Minimalistic */
+  cardTopRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: rp(10),
+  },
+  cardSubRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(6),
+    marginTop: rp(3),
+  },
+
+  favBtn: {
+    width: rs(32),
+    height: rs(32),
+    borderRadius: rs(10),
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  cardStats: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: rp(6),
+    marginTop: rp(10),
+  },
+  statPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(4),
+    paddingHorizontal: rp(10),
+    paddingVertical: rp(5),
+    borderRadius: rs(10),
+    borderWidth: 1,
+  },
+  statPillNeutral: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(4),
+    paddingHorizontal: rp(10),
+    paddingVertical: rp(5),
+    borderRadius: rs(10),
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
+  },
+
+  extras: {
+    marginTop: rp(10),
+    paddingTop: rp(10),
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.04)',
+    gap: rp(4),
+  },
+  extraRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(6),
+  },
+
   loadMoreBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: rp(8),
-    height: rs(48),
-    borderRadius: rs(12),
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    marginTop: rp(8),
+    gap: rp(6),
+    paddingVertical: rp(14),
+    borderRadius: rs(14),
+    backgroundColor: 'rgba(255,159,67,0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-  },
-  loadMoreIconWrap: {
-    width: rs(24),
-    height: rs(24),
-    borderRadius: rs(8),
-    backgroundColor: 'rgba(255,159,67,0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: 'rgba(255,159,67,0.2)',
+    marginTop: rp(8),
   },
 });
