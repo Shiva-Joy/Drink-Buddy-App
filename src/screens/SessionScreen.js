@@ -566,121 +566,88 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
   const doneRot = doneRotA.interpolate({ inputRange: [0, 1], outputRange: ['-60deg', '0deg'] });
 
   // ════════════════════════════════════
-  // PHASE: SETUP — Modern minimalist
+  // PHASE: SETUP — Simple stacked layout (no overlap)
   // ════════════════════════════════════
   if (phase === 'setup') return (
-    <View style={S.root}>
-      <LinearGradient colors={['#0F1118', '#141720', '#0A0A0F']} style={StyleSheet.absoluteFill} />
-      <View style={S.container}>
-        {/* Clean header — solid bg so content doesn't show through */}
-        <View style={[S.hdr, { backgroundColor: '#0F1118' }]}>
-          <TouchableOpacity onPress={onBack} style={S.hdrBtn}><ArrowLeft size={rs(20)} color="#FFF" /></TouchableOpacity>
-          <View style={{ flex: 1 }} />
-        </View>
+    <View style={{ flex: 1, backgroundColor: '#0F1118' }}>
+      {/* Header */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingTop: safeTop + rp(10), paddingHorizontal: rp(16), paddingBottom: rp(12), backgroundColor: '#0F1118' }}>
+        <TouchableOpacity onPress={onBack} style={S.hdrBtn}><ArrowLeft size={rs(20)} color="#FFF" /></TouchableOpacity>
+        <Text color="#FFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold, marginLeft: rp(12) }}>New Session</Text>
+      </View>
 
-        <ScrollView
-          contentContainerStyle={{ paddingHorizontal: rp(20), paddingBottom: safeBottom + rp(80) }}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
+      {/* Scrollable content */}
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: rp(20), paddingBottom: rp(120) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
-          {/* ── Hero: drink name + type ── */}
-          <View style={{ marginTop: rp(8), marginBottom: rp(28) }}>
-            <Text color="rgba(255,255,255,0.35)" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 2, textTransform: 'uppercase' }}>
-              NEW SESSION
-            </Text>
-            <Text color="#FFF" fontSize={rf(28)} fontWeight="900" style={{ fontFamily: F.bold, marginTop: rp(6), letterSpacing: -0.5 }}>
-              {brand || drinkType || 'Your Drink'}
-            </Text>
-            {drinkType ? (
-              <Text color="rgba(255,255,255,0.4)" fontSize={rf(13)} style={{ fontFamily: F.regular, marginTop: rp(4) }}>{drinkType}</Text>
-            ) : null}
-          </View>
+        {/* Drink name */}
+        <Text color="#FFF" fontSize={rf(26)} fontWeight="900" style={{ fontFamily: F.bold, marginBottom: rp(4) }}>
+          {brand || drinkType || 'Your Drink'}
+        </Text>
+        {drinkType ? <Text color="rgba(255,255,255,0.4)" fontSize={rf(13)} style={{ fontFamily: F.regular, marginBottom: rp(24) }}>{drinkType}</Text> : <View style={{ height: rp(24) }} />}
 
-          {/* ── Session Name ── */}
-          <View style={S.setupField}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1, textTransform: 'uppercase' }}>Session Name</Text>
-              <TouchableOpacity onPress={() => setSessionName(autoName())} activeOpacity={0.7}>
-                <Text color={themeObj.accent} fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>↻ Generate</Text>
-              </TouchableOpacity>
-            </View>
-            <Text color="#FFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold, marginTop: rp(8) }}>{sessionName}</Text>
-          </View>
-
-          {/* ── Theme Picker ── */}
-          <View style={S.setupField}>
-            <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1, textTransform: 'uppercase', marginBottom: rp(10) }}>Theme</Text>
-            <View style={S.themeRow}>
-              {THEME_LIST.map(t => {
-                const sel = theme === t.id;
-                return (
-                  <TouchableOpacity key={t.id} onPress={() => setTheme(t.id)} activeOpacity={0.8}
-                    style={[S.themeChip, sel && { borderColor: t.accent, backgroundColor: `${t.accent}12` }]}>
-                    <Text style={{ fontSize: rf(20) }}>{t.icon}</Text>
-                    <Text color={sel ? '#FFF' : 'rgba(255,255,255,0.4)'} fontSize={rf(10)} fontWeight={sel ? '800' : '600'}
-                      style={{ fontFamily: sel ? F.bold : F.medium, marginTop: rp(4) }}>{t.label}</Text>
-                    {sel && <View style={[S.themeDot, { backgroundColor: t.accent }]} />}
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-
-          {/* ── Budget + Limit row ── */}
-          <View style={{ flexDirection: 'row', gap: rp(10) }}>
-            {/* Budget */}
-            <View style={[S.setupField, { flex: 1 }]}>
-              <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1, textTransform: 'uppercase', marginBottom: rp(8) }}>Budget</Text>
-              <View style={S.budgetRow}>
-                <Text color={themeObj.accent} fontSize={rf(18)} fontWeight="900" style={{ fontFamily: F.bold }}>₹</Text>
-                <TextInput
-                  value={budget}
-                  onChangeText={(t) => setBudget(t.replace(/[^0-9]/g, ''))}
-                  placeholder="0"
-                  placeholderTextColor="rgba(255,255,255,0.15)"
-                  keyboardType="number-pad"
-                  style={S.budgetInput}
-                  selectionColor={themeObj.accent}
-                />
-              </View>
-              <View style={S.budgetChips}>
-                {[500, 1000, 2000].map(v => (
-                  <TouchableOpacity key={v} onPress={() => setBudget(String(v))}
-                    style={[S.miniChip, budget === String(v) && { borderColor: themeObj.accent, backgroundColor: `${themeObj.accent}12` }]}>
-                    <Text color={budget === String(v) ? themeObj.accent : 'rgba(255,255,255,0.35)'} fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold }}>₹{v}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-
-            {/* Drink Limit */}
-            <View style={[S.setupField, { flex: 1 }]}>
-              <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1, textTransform: 'uppercase', marginBottom: rp(8) }}>Limit</Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: rp(6) }}>
-                {[{ v: 0, l: '∞' }, { v: 3, l: '3' }, { v: 4, l: '4' }, { v: 6, l: '6' }, { v: 8, l: '8' }].map(({ v, l }) => {
-                  const sel = (v === 0 && !customLim) || customLim === String(v);
-                  return (
-                    <TouchableOpacity key={v} onPress={() => setCustomLim(v === 0 ? '' : String(v))}
-                      style={[S.limitChip, sel && { borderColor: themeObj.accent, backgroundColor: `${themeObj.accent}12` }]}>
-                      <Text color={sel ? themeObj.accent : 'rgba(255,255,255,0.35)'} fontSize={rf(14)} fontWeight="800" style={{ fontFamily: F.bold }}>{l}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-          </View>
-        </ScrollView>
-
-        {/* ── Start button ── */}
-        <View style={S.foot}>
-          <TouchableOpacity onPress={doStart} disabled={loading} activeOpacity={0.9}
-            style={[S.mainBtn, { backgroundColor: themeObj.accent, shadowColor: themeObj.accent }]}>
-            {loading ? <Spinner size="small" color="#0F1118" /> : (
-              <Text color="#0F1118" fontSize={rf(16)} fontWeight="900" style={{ fontFamily: F.bold, letterSpacing: 0.5 }}>Start Session</Text>
-            )}
+        {/* Session Name */}
+        <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1.5, marginBottom: rp(8) }}>SESSION NAME</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: rs(12), padding: rp(14), borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: rp(16) }}>
+          <Text color="#FFF" fontSize={rf(16)} fontWeight="800" style={{ fontFamily: F.bold, flex: 1 }}>{sessionName}</Text>
+          <TouchableOpacity onPress={() => setSessionName(autoName())} activeOpacity={0.7} style={{ backgroundColor: `${themeObj.accent}15`, paddingHorizontal: rp(10), paddingVertical: rp(5), borderRadius: rs(8) }}>
+            <Text color={themeObj.accent} fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>↻ New</Text>
           </TouchableOpacity>
         </View>
+
+        {/* Theme */}
+        <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1.5, marginBottom: rp(8) }}>THEME</Text>
+        <View style={{ flexDirection: 'row', gap: rp(8), marginBottom: rp(16) }}>
+          {THEME_LIST.map(t => {
+            const sel = theme === t.id;
+            return (
+              <TouchableOpacity key={t.id} onPress={() => setTheme(t.id)} activeOpacity={0.8}
+                style={{ flex: 1, alignItems: 'center', paddingVertical: rp(12), backgroundColor: sel ? `${t.accent}15` : 'rgba(255,255,255,0.03)', borderRadius: rs(12), borderWidth: 1.5, borderColor: sel ? t.accent : 'rgba(255,255,255,0.06)' }}>
+                <Text style={{ fontSize: rf(22) }}>{t.icon}</Text>
+                <Text color={sel ? '#FFF' : 'rgba(255,255,255,0.4)'} fontSize={rf(10)} fontWeight={sel ? '800' : '600'} style={{ fontFamily: sel ? F.bold : F.medium, marginTop: rp(4) }}>{t.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        {/* Budget */}
+        <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1.5, marginBottom: rp(8) }}>BUDGET (OPTIONAL)</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: rs(12), paddingHorizontal: rp(14), paddingVertical: rp(10), borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: rp(8) }}>
+          <Text color={themeObj.accent} fontSize={rf(20)} fontWeight="900" style={{ fontFamily: F.bold }}>₹</Text>
+          <TextInput value={budget} onChangeText={t => setBudget(t.replace(/\D/g, ''))} placeholder="0" placeholderTextColor="rgba(255,255,255,0.15)" keyboardType="number-pad" selectionColor={themeObj.accent}
+            style={{ flex: 1, color: '#FFF', fontSize: rf(20), fontWeight: '900', fontFamily: F.bold, padding: 0, marginLeft: rp(6) }} />
+        </View>
+        <View style={{ flexDirection: 'row', gap: rp(8), marginBottom: rp(16) }}>
+          {[500, 1000, 1500, 2500].map(v => (
+            <TouchableOpacity key={v} onPress={() => setBudget(String(v))} style={{ paddingHorizontal: rp(12), paddingVertical: rp(6), borderRadius: rs(8), borderWidth: 1, borderColor: budget === String(v) ? themeObj.accent : 'rgba(255,255,255,0.06)', backgroundColor: budget === String(v) ? `${themeObj.accent}12` : 'rgba(255,255,255,0.03)' }}>
+              <Text color={budget === String(v) ? themeObj.accent : 'rgba(255,255,255,0.35)'} fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>₹{v}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {/* Drink Limit */}
+        <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1.5, marginBottom: rp(8) }}>DRINK LIMIT (OPTIONAL)</Text>
+        <View style={{ flexDirection: 'row', gap: rp(8), marginBottom: rp(16) }}>
+          {[{ v: 0, l: 'No limit' }, { v: 3, l: '3' }, { v: 4, l: '4' }, { v: 6, l: '6' }, { v: 8, l: '8' }].map(({ v, l }) => {
+            const sel = (v === 0 && !customLim) || customLim === String(v);
+            return (
+              <TouchableOpacity key={v} onPress={() => setCustomLim(v === 0 ? '' : String(v))}
+                style={{ paddingHorizontal: v === 0 ? rp(14) : rp(12), paddingVertical: rp(10), borderRadius: rs(10), borderWidth: 1.5, borderColor: sel ? themeObj.accent : 'rgba(255,255,255,0.06)', backgroundColor: sel ? `${themeObj.accent}12` : 'rgba(255,255,255,0.03)' }}>
+                <Text color={sel ? themeObj.accent : 'rgba(255,255,255,0.35)'} fontSize={rf(13)} fontWeight="800" style={{ fontFamily: F.bold }}>{l}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+      </ScrollView>
+
+      {/* Fixed Start button at bottom */}
+      <View style={{ paddingHorizontal: rp(20), paddingBottom: safeBottom + rp(14), paddingTop: rp(12), backgroundColor: '#0F1118', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' }}>
+        <TouchableOpacity onPress={doStart} disabled={loading} activeOpacity={0.9}
+          style={{ backgroundColor: themeObj.accent, borderRadius: rs(16), paddingVertical: rp(16), alignItems: 'center', shadowColor: themeObj.accent, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 12, elevation: 8 }}>
+          {loading ? <Spinner size="small" color="#0F1118" /> : (
+            <Text color="#0F1118" fontSize={rf(16)} fontWeight="900" style={{ fontFamily: F.bold }}>Start Session</Text>
+          )}
+        </TouchableOpacity>
       </View>
     </View>
   );
