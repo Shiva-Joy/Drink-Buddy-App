@@ -295,31 +295,101 @@ export const DRINK_KNOWLEDGE = [
     answer: 'During an active session, swipe RIGHT on the big circle (orb) to add a drink. Swipe LEFT to remove one (with confirmation). There\'s a 2-minute cooldown between drinks to encourage pacing. You\'ll see mood text and zone colors change as you add more! 🍺' },
 ];
 
+// ── Common typo corrections ──
+const TYPO_MAP = {
+  // Drink names
+  'whskey': 'whiskey', 'whisky': 'whiskey', 'wiskey': 'whiskey', 'whiskie': 'whiskey',
+  'vodca': 'vodka', 'votka': 'vodka', 'vokda': 'vodka',
+  'tequlia': 'tequila', 'tekila': 'tequila', 'tequla': 'tequila',
+  'cocktial': 'cocktail', 'coctail': 'cocktail', 'cockatil': 'cocktail',
+  'martni': 'martini', 'martnii': 'martini',
+  'mojto': 'mojito', 'mohito': 'mojito',
+  'margarita': 'margarita', 'margerita': 'margarita', 'margrita': 'margarita',
+  'bier': 'beer', 'ber': 'beer', 'bere': 'beer',
+  'wne': 'wine', 'wyne': 'wine', 'vine': 'wine',
+  'ginn': 'gin', 'jinn': 'gin',
+  'rumm': 'rum',
+  // Health
+  'hangver': 'hangover', 'hanover': 'hangover', 'hangvr': 'hangover',
+  'calorie': 'calories', 'calori': 'calories', 'caloris': 'calories',
+  'livr': 'liver', 'lver': 'liver',
+  'helth': 'health', 'healt': 'health', 'helath': 'health',
+  'dehydraton': 'dehydration', 'dehyration': 'dehydration',
+  // App
+  'sesion': 'session', 'sesson': 'session', 'sessoin': 'session',
+  'frend': 'friend', 'freind': 'friend', 'frind': 'friend',
+  'profle': 'profile', 'profiel': 'profile',
+  'notfication': 'notification', 'notificaton': 'notification',
+  'pasword': 'password', 'passwrd': 'password', 'pasword': 'password',
+  // Conversation
+  'helo': 'hello', 'hllo': 'hello', 'helllo': 'hello',
+  'thanx': 'thanks', 'thnx': 'thanks', 'thnks': 'thanks',
+  'goodby': 'goodbye', 'gudbye': 'goodbye',
+  'reicpe': 'recipe', 'recepie': 'recipe', 'recipie': 'recipe',
+};
+
+// ── Simple fuzzy match: is word close to keyword? ──
+function isFuzzyMatch(word, keyword) {
+  // Exact or substring
+  if (keyword.includes(word) || word.includes(keyword)) return true;
+  // Both must be 3+ chars for fuzzy
+  if (word.length < 3 || keyword.length < 3) return false;
+  // Allow 1 char difference for short words, 2 for longer
+  const maxDist = Math.max(word.length, keyword.length) <= 5 ? 1 : 2;
+  return levenshtein(word, keyword) <= maxDist;
+}
+
+function levenshtein(a, b) {
+  if (a.length === 0) return b.length;
+  if (b.length === 0) return a.length;
+  const matrix = [];
+  for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+  for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+  for (let i = 1; i <= b.length; i++) {
+    for (let j = 1; j <= a.length; j++) {
+      const cost = b[i - 1] === a[j - 1] ? 0 : 1;
+      matrix[i][j] = Math.min(
+        matrix[i - 1][j] + 1,
+        matrix[i][j - 1] + 1,
+        matrix[i - 1][j - 1] + cost
+      );
+    }
+  }
+  return matrix[b.length][a.length];
+}
+
 /**
  * Search the knowledge base for the best matching answer.
- * Returns the top match if >= 2 meaningful keyword hits, or null.
+ * Handles typos, fuzzy matching, and smart thresholds.
  */
 export function searchKnowledge(userInput) {
   if (!userInput || typeof userInput !== 'string') return null;
 
-  const words = userInput
+  // Step 1: normalize + auto-correct known typos
+  let correctedAny = false;
+  let words = userInput
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, '')
     .split(/\s+/)
-    .filter(w => w.length > 1 && !STOP_WORDS.has(w));
+    .filter(w => w.length > 1 && !STOP_WORDS.has(w))
+    .map(w => {
+      if (TYPO_MAP[w]) { correctedAny = true; return TYPO_MAP[w]; }
+      return w;
+    });
 
   if (words.length === 0) return null;
 
   let bestMatch = null;
   let bestScore = 0;
 
+  // Step 2: score each entry with fuzzy matching
   for (const entry of DRINK_KNOWLEDGE) {
     let score = 0;
     for (const word of words) {
       for (const keyword of entry.keywords) {
-        if (keyword.includes(word) || word.includes(keyword)) {
+        if (isFuzzyMatch(word, keyword)) {
           score++;
-          break; // count each user word at most once per entry
+          break;
         }
       }
     }
@@ -329,11 +399,12 @@ export function searchKnowledge(userInput) {
     }
   }
 
-  // Conversation and app_help entries need only 1 keyword match (greetings are single words)
-  // Knowledge entries need 2+ matches for confidence
+  // Step 3: apply smart threshold
+  // When user had a typo that was corrected, be more lenient (threshold=1)
+  // because the user clearly intended to ask about that topic
   if (!bestMatch) return null;
   const isConversational = bestMatch.category === 'conversation' || bestMatch.category === 'app_help';
-  const threshold = isConversational ? 1 : 2;
+  const threshold = (isConversational || correctedAny) ? 1 : 2;
   return bestScore >= threshold ? bestMatch : null;
 }
 

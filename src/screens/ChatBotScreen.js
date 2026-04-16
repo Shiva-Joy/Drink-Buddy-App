@@ -139,30 +139,54 @@ export default function ChatBotScreen({ onBack }) {
     setTyping(true);
     scrollToEnd();
 
-    // Smart local fallback — used when API is unavailable or errors
+    // Smart local fallback — used when API is unavailable or errors.
+    // Handles typos, casual chat, and always gives a useful response.
     const localFallback = (userText) => {
-      const lower = userText.toLowerCase();
-      if (/^(hi|hey|hello|yo|sup)/i.test(lower))
-        return "Hey there! 👋 I'm DrinkBot. Ask me about drinks, cocktails, health, safety, or the app!";
-      if (/thank|thx/i.test(lower))
-        return "You're welcome! 😊 Anything else I can help with?";
-      if (/bye|goodbye|later/i.test(lower))
+      const lower = userText.toLowerCase().trim();
+      // Greetings
+      if (/^(hi+|hey+|hello+|yo+|sup|howdy|hola)/i.test(lower))
+        return "Hey there! 👋 I'm DrinkBot, your drink advisor. Ask me about cocktails, health tips, safety, or the Drink Buddy app!";
+      // Thanks
+      if (/thank|thx|thnx|appreciate/i.test(lower))
+        return "You're welcome! 😊 Happy to help. Ask me anything else anytime!";
+      // Bye
+      if (/bye|goodbye|later|cya|see ya/i.test(lower))
         return "See you later! 👋 Stay safe and drink responsibly. Cheers! 🥂";
-      if (/ok|okay|done|got|sure|fine|nice|cool|great|awesome/i.test(lower))
-        return "Great! 👍 Let me know if you have any other questions about drinks, health, or the app!";
-      if (/yes|yeah|yep|yup/i.test(lower))
-        return "Awesome! 🎉 Need anything else? I'm here to help!";
-      if (/no|nope|nah|nothing/i.test(lower))
-        return "No problem! 😊 I'm here whenever you need me. Just ask anytime!";
-      if (/drunk|wasted|tipsy/i.test(lower))
-        return "Take it easy! 🛑 Stop drinking, have water, eat something, and DON'T drive. Call a cab or friend. Stay safe! ❤️";
-      if (/help|what.*can|feature/i.test(lower))
-        return "I can help with:\n\n🍷 Drink types & cocktail recipes\n💪 Health effects & BAC info\n🛡️ Safety tips\n📱 App features\n💬 General conversation\n\nJust ask anything!";
-      if (/recipe|make|mix|cocktail/i.test(lower))
-        return "I know recipes for Martini, Margarita, Old Fashioned, Mojito, Cosmopolitan and more! Try asking 'How do I make a Martini?' for step-by-step instructions 🍸";
-      if (/session|friend|room|call|profile|story|chat/i.test(lower))
-        return "Great app question! 📱 Try being more specific, like 'How do I start a session?' or 'How do I add friends?' and I'll give you step-by-step instructions!";
-      return "I'm not sure about that one 🤔 But I can help with:\n\n🍷 Drink types & recipes\n💪 Health & safety tips\n📱 How to use the app\n💬 Casual chat\n\nTry asking something specific!";
+      // Confirmations
+      if (/^(ok+|okay|done|got|sure|fine|nice|cool|great|awesome|perfect|alright|right)\b/i.test(lower))
+        return "Great! 👍 Ask me anything else — drinks, recipes, health, or app help!";
+      // Yes
+      if (/^(yes|yeah|yep|yup|yea|correct)\b/i.test(lower))
+        return "Awesome! 🎉 What else would you like to know?";
+      // No
+      if (/^(no+|nope|nah|nothing|never)\b/i.test(lower))
+        return "No worries! 😊 I'm here whenever you need me.";
+      // Name questions
+      if (/your.*name|who.*are|about.*you|introduce/i.test(lower))
+        return "I'm DrinkBot! 🤖 Your AI drink advisor inside Drink Buddy. I know about 65+ drink topics, cocktail recipes, health effects, safety tips, and all the app features. Ask me anything!";
+      // My name
+      if (/my.*name|call.*me|i.*am/i.test(lower))
+        return "Nice to meet you! 😊 I'm DrinkBot. How can I help you today? Ask me about drinks, recipes, or the app!";
+      // Age
+      if (/how.*old|your.*age/i.test(lower))
+        return "I'm as old as the latest app update! 😄 But I know thousands of years of drink history. What would you like to know?";
+      // Drunk/safety
+      if (/drunk|wasted|tipsy|hammered|buzzed/i.test(lower))
+        return "Hey, take it easy! 🛑\n\n1. Stop drinking NOW\n2. Drink water\n3. Eat something\n4. DON'T drive — call a cab\n5. Rest somewhere safe\n\nStay safe! ❤️";
+      // Help
+      if (/help|what.*can|feature|option/i.test(lower))
+        return "I can help with:\n\n🍷 Drink types & cocktail recipes\n💪 Health effects & BAC info\n🛡️ Safety tips & responsible drinking\n📱 App features (sessions, friends, rooms)\n💬 General conversation\n\nJust ask!";
+      // Recipes
+      if (/recipe|make|mix|cocktail|drink.*make/i.test(lower))
+        return "I have recipes for:\n🍸 Martini\n🍹 Margarita\n🥃 Old Fashioned\n🌿 Mojito\n🍷 Cosmopolitan\n\nAsk for any one like 'How to make a Mojito?'";
+      // App
+      if (/session|friend|room|call|profile|story|chat|notif|budget|theme/i.test(lower))
+        return "Great app question! 📱 Try asking:\n• 'How to start a session?'\n• 'How to add friends?'\n• 'How do rooms work?'\n• 'How to edit profile?'\n\nBe specific and I'll guide you step by step!";
+      // Health
+      if (/health|liver|calor|heart|sleep|medic|pregnan/i.test(lower))
+        return "Health is important! 💪 Ask me about:\n• Alcohol & liver effects\n• Calories in drinks\n• Alcohol & sleep\n• Medication interactions\n• BAC levels\n\nWhat specifically concerns you?";
+      // Random/unrecognized
+      return "Hmm, I didn't quite get that 🤔 Try asking about:\n\n🍷 'What is whiskey?'\n🍸 'Martini recipe'\n💪 'How does alcohol affect the liver?'\n📱 'How to start a session?'\n\nOr just say hi! 👋";
     };
 
     try {
