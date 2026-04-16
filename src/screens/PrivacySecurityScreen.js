@@ -6,8 +6,9 @@ import {
   UserX, Trash2, Download, Fingerprint, KeyRound,
   MapPin, Phone, Image as ImgIcon, MessageCircle,
   ChevronRight, AlertTriangle, CheckCircle, Clock,
-  X, Check, Smartphone, LogOut, User,
+  X, Check, Smartphone, LogOut, User, Sparkles,
 } from '@tamagui/lucide-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/Toast';
@@ -300,6 +301,20 @@ export default function PrivacySecurityScreen({ onBack }) {
 
   const [readReceipts, setReadReceipts] = useState(true);
   const [locationSharing, setLocationSharing] = useState(false);
+  const [chatBotEnabled, setChatBotEnabled] = useState(true);
+
+  // Load chatbot toggle from local storage
+  useEffect(() => {
+    AsyncStorage.getItem('drinkbot_enabled').then(val => {
+      if (val !== null) setChatBotEnabled(val === 'true');
+    }).catch(() => {});
+  }, []);
+
+  const handleChatBotToggle = async (val) => {
+    setChatBotEnabled(val);
+    await AsyncStorage.setItem('drinkbot_enabled', String(val)).catch(() => {});
+    showToast(val ? 'DrinkBot enabled on home screen' : 'DrinkBot hidden from home screen', 'success');
+  };
   const [loadingToggles, setLoadingToggles] = useState({});
   const [pwModal, setPwModal] = useState(false);
   const [sessionsModal, setSessionsModal] = useState(false);
@@ -494,6 +509,16 @@ export default function PrivacySecurityScreen({ onBack }) {
             value={readReceipts} onToggle={(v) => handleToggle('readReceipts', v, setReadReceipts)} loading={loadingToggles.readReceipts} />
           <ToggleRow label="Location Sharing" desc="Allow sharing location in chats" Icon={MapPin} color="#FF9F43"
             value={locationSharing} onToggle={(v) => handleToggle('locationSharing', v, setLocationSharing)} loading={loadingToggles.locationSharing} />
+        </View>
+
+        {/* DRINKBOT AI */}
+        <View style={S.sectionHeader}>
+          <View style={[S.sectionDot, { backgroundColor: '#FF9F43' }]} />
+          <Text style={S.sectionTitle}>DRINKBOT AI</Text>
+        </View>
+        <View style={S.sectionCard}>
+          <ToggleRow label="Show DrinkBot" desc="Display AI chatbot button on home screen" Icon={Sparkles} color="#FF9F43"
+            value={chatBotEnabled} onToggle={handleChatBotToggle} loading={false} />
         </View>
 
         {/* SECURITY */}

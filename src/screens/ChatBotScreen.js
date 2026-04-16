@@ -1,10 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   View, StyleSheet, TouchableOpacity, FlatList, TextInput,
-  KeyboardAvoidingView, Platform, Animated, Easing,
+  KeyboardAvoidingView, Platform, Animated, Easing, ScrollView,
 } from 'react-native';
 import { Text, Spinner } from 'tamagui';
-import { ArrowLeft, Send, Sparkles, Bot, BookOpen, Zap } from '@tamagui/lucide-icons';
+import { ArrowLeft, Send, Sparkles, Trash2 } from '@tamagui/lucide-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import api from '../services/api';
@@ -12,76 +12,77 @@ import { searchKnowledge, QUICK_QUESTIONS } from '../constants/drinkKnowledge';
 import { F } from '../utils/fonts';
 import { rs, rf, rp, wp, safeTop, safeBottom } from '../utils/responsive';
 
-const SOURCE_LABELS = {
-  knowledge_base: { label: 'Knowledge Base', color: '#FF9F43', icon: '📚' },
-  ai: { label: 'AI Powered', color: '#3B82F6', icon: '🤖' },
-  fallback: { label: 'Offline', color: 'rgba(255,255,255,0.4)', icon: '📖' },
-  welcome: { label: '', color: 'transparent', icon: '' },
+const SOURCE_CONFIG = {
+  knowledge_base: { label: 'Instant Answer', color: '#10B981', icon: '📚' },
+  ai: { label: 'AI Powered', color: '#3B82F6', icon: '🧠' },
+  fallback: { label: 'Quick Reply', color: '#F59E0B', icon: '💡' },
 };
 
-// ── Typing dots animation ──
+// ── Typing indicator ──
 function TypingDots() {
-  const d1 = useRef(new Animated.Value(0)).current;
-  const d2 = useRef(new Animated.Value(0)).current;
-  const d3 = useRef(new Animated.Value(0)).current;
-
+  const dots = [useRef(new Animated.Value(0)).current, useRef(new Animated.Value(0)).current, useRef(new Animated.Value(0)).current];
   useEffect(() => {
-    const make = (anim, delay) =>
-      Animated.loop(
-        Animated.sequence([
-          Animated.delay(delay),
-          Animated.timing(anim, { toValue: 1, duration: 300, useNativeDriver: true }),
-          Animated.timing(anim, { toValue: 0, duration: 300, useNativeDriver: true }),
-          Animated.delay(600 - delay),
-        ])
-      );
-    const loops = [make(d1, 0), make(d2, 150), make(d3, 300)];
+    const loops = dots.map((d, i) =>
+      Animated.loop(Animated.sequence([
+        Animated.delay(i * 200),
+        Animated.timing(d, { toValue: 1, duration: 350, useNativeDriver: true }),
+        Animated.timing(d, { toValue: 0, duration: 350, useNativeDriver: true }),
+        Animated.delay(400),
+      ]))
+    );
     loops.forEach(l => l.start());
     return () => loops.forEach(l => l.stop());
   }, []);
 
   return (
-    <View style={S.typingWrap}>
-      <View style={S.botAvatar}><Text style={{ fontSize: rf(16) }}>🍷</Text></View>
+    <View style={S.typingRow}>
+      <View style={S.botBubbleAvatar}><Text style={{ fontSize: rf(14) }}>🤖</Text></View>
       <View style={S.typingBubble}>
-        {[d1, d2, d3].map((d, i) => (
-          <Animated.View key={i} style={[S.typingDot, { opacity: d.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }), transform: [{ scale: d.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.2] }) }] }]} />
+        {dots.map((d, i) => (
+          <Animated.View key={i} style={[S.typingDot, {
+            opacity: d.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }),
+            transform: [{ translateY: d.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }],
+          }]} />
         ))}
       </View>
     </View>
   );
 }
 
-// ── Message Bubble ──
-function MessageBubble({ msg }) {
-  const fromMe = msg.fromMe;
-  const srcInfo = SOURCE_LABELS[msg.source] || SOURCE_LABELS.fallback;
+// ── Single message bubble ──
+function Bubble({ msg }) {
+  const me = msg.fromMe;
+  const src = SOURCE_CONFIG[msg.source];
+  const fadeIn = useRef(new Animated.Value(0)).current;
+  const slideIn = useRef(new Animated.Value(me ? 20 : -20)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeIn, { toValue: 1, duration: 300, useNativeDriver: true }),
+      Animated.spring(slideIn, { toValue: 0, tension: 80, friction: 10, useNativeDriver: true }),
+    ]).start();
+  }, []);
 
   return (
-    <View style={[S.msgRow, fromMe && S.msgRowMe]}>
-      {!fromMe && <View style={S.botAvatar}><Text style={{ fontSize: rf(16) }}>🍷</Text></View>}
-      <View style={{ maxWidth: wp(75) }}>
-        <View style={[S.bubble, fromMe ? S.bubbleMe : S.bubbleBot]}>
-          <Text color={fromMe ? '#FFFFFF' : '#F0F0F0'} fontSize={rf(14)} lineHeight={rf(21)} style={{ fontFamily: F.regular }}>
+    <Animated.View style={[S.msgRow, me && S.msgRowMe, { opacity: fadeIn, transform: [{ translateX: slideIn }] }]}>
+      {!me && <View style={S.botBubbleAvatar}><Text style={{ fontSize: rf(14) }}>🤖</Text></View>}
+      <View style={{ maxWidth: wp(78) }}>
+        <View style={[S.bubble, me ? S.bubbleMe : S.bubbleBot]}>
+          <Text color={me ? '#FFFFFF' : '#EEEEEE'} fontSize={rf(14)} lineHeight={rf(22)} style={{ fontFamily: F.regular }}>
             {msg.text}
           </Text>
         </View>
-        {/* Source badge + time */}
-        <View style={[S.metaRow, fromMe && { justifyContent: 'flex-end' }]}>
-          {!fromMe && msg.source !== 'welcome' && (
-            <View style={S.sourceBadge}>
-              <Text style={{ fontSize: rf(9) }}>{srcInfo.icon}</Text>
-              <Text color={srcInfo.color} fontSize={rf(9)} fontWeight="700" style={{ fontFamily: F.semibold }}>
-                {srcInfo.label}
-              </Text>
+        <View style={[S.metaRow, me && { justifyContent: 'flex-end' }]}>
+          {!me && src && (
+            <View style={[S.srcBadge, { backgroundColor: `${src.color}15`, borderColor: `${src.color}30` }]}>
+              <Text style={{ fontSize: rf(8) }}>{src.icon}</Text>
+              <Text color={src.color} fontSize={rf(9)} fontWeight="700" style={{ fontFamily: F.semibold }}>{src.label}</Text>
             </View>
           )}
-          <Text color="rgba(255,255,255,0.3)" fontSize={rf(9)} style={{ fontFamily: F.regular }}>
-            {msg.time}
-          </Text>
+          <Text color="rgba(255,255,255,0.25)" fontSize={rf(9)} style={{ fontFamily: F.regular }}>{msg.time}</Text>
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -89,165 +90,190 @@ function MessageBubble({ msg }) {
 export default function ChatBotScreen({ onBack }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
-  const [conversationHistory, setConversationHistory] = useState([]);
-  const scrollRef = useRef(null);
-  const fadeIn = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    Animated.timing(fadeIn, { toValue: 1, duration: 500, useNativeDriver: true }).start();
-  }, []);
+  const [typing, setTyping] = useState(false);
+  const [history, setHistory] = useState([]); // conversation turns for AI context
+  const listRef = useRef(null);
+  const inputRef = useRef(null);
 
   const timeNow = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-  const addMessage = (text, fromMe, source = 'user') => {
+  const pushMsg = useCallback((text, fromMe, source = 'user') => {
     const msg = {
-      id: `${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-      text, fromMe, source,
-      time: timeNow(),
+      id: `${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      text, fromMe, source, time: timeNow(),
     };
     setMessages(prev => [...prev, msg]);
     return msg;
-  };
+  }, []);
 
-  const handleSend = async (overrideText) => {
+  const scrollToEnd = useCallback(() => {
+    setTimeout(() => listRef.current?.scrollToEnd?.({ animated: true }), 120);
+  }, []);
+
+  // ── Send handler ──
+  const handleSend = useCallback(async (overrideText) => {
     const text = (overrideText || input).trim();
-    if (!text || isTyping) return;
+    if (!text || typing) return;
     setInput('');
 
-    // Add user message
-    addMessage(text, true, 'user');
-    setConversationHistory(prev => [...prev, { role: 'user', content: text }]);
+    // 1) Show user message immediately
+    pushMsg(text, true, 'user');
+    setHistory(prev => [...prev, { role: 'user', content: text }]);
+    scrollToEnd();
 
-    // 1. Try local knowledge base first
+    // 2) Try local knowledge base FIRST (instant, free, offline)
     const match = searchKnowledge(text);
     if (match) {
-      // Small delay to feel natural
-      setIsTyping(true);
-      setTimeout(() => {
-        addMessage(match.answer, false, 'knowledge_base');
-        setConversationHistory(prev => [...prev, { role: 'assistant', content: match.answer }]);
-        setIsTyping(false);
-        setTimeout(() => scrollRef.current?.scrollToEnd?.({ animated: true }), 100);
-      }, 600 + Math.random() * 400);
+      setTyping(true);
+      scrollToEnd();
+      // Natural delay (feels like the bot is "reading" the question)
+      await new Promise(r => setTimeout(r, 500 + Math.random() * 500));
+      pushMsg(match.answer, false, 'knowledge_base');
+      setHistory(prev => [...prev, { role: 'assistant', content: match.answer }]);
+      setTyping(false);
+      scrollToEnd();
       return;
     }
 
-    // 2. No local match → call backend AI
-    setIsTyping(true);
+    // 3) No local match → call backend (OpenAI or smart fallback)
+    setTyping(true);
+    scrollToEnd();
     try {
-      const result = await api.askChatBot(text, conversationHistory);
-      const answer = result?.answer || "I couldn't think of an answer. Try rephrasing!";
+      const result = await api.askChatBot(text, history);
+      const answer = result?.answer || "I'm not sure about that. Try asking about drinks, cocktails, health tips, or the app!";
       const source = result?.source || 'fallback';
-      addMessage(answer, false, source);
-      setConversationHistory(prev => [...prev, { role: 'assistant', content: answer }]);
+      pushMsg(answer, false, source);
+      setHistory(prev => [...prev, { role: 'assistant', content: answer }]);
     } catch (err) {
-      addMessage("Oops! Something went wrong. Try a simpler question about drinks, health, or safety.", false, 'fallback');
+      // Even if API fails, give a useful response
+      pushMsg(
+        "I'm having connection trouble right now 😅\n\nBut you can try asking about:\n🍷 Drink types & recipes\n💪 Health & safety\n📱 App features\n\nI have 55+ built-in answers!",
+        false, 'fallback'
+      );
     } finally {
-      setIsTyping(false);
-      setTimeout(() => scrollRef.current?.scrollToEnd?.({ animated: true }), 100);
+      setTyping(false);
+      scrollToEnd();
     }
+  }, [input, typing, history, pushMsg, scrollToEnd]);
+
+  const clearChat = () => {
+    setMessages([]);
+    setHistory([]);
   };
 
-  // Auto scroll when new messages arrive
-  useEffect(() => {
-    if (messages.length > 0) {
-      setTimeout(() => scrollRef.current?.scrollToEnd?.({ animated: true }), 150);
-    }
-  }, [messages.length]);
-
-  const showWelcome = messages.length === 0;
+  const showWelcome = messages.length === 0 && !typing;
 
   return (
     <View style={S.root}>
       <LinearGradient colors={['#1A1D29', '#13151E', '#0A0A0F']} style={StyleSheet.absoluteFill} />
 
-      {/* Header */}
-      <Animated.View style={[S.header, { opacity: fadeIn }]}>
+      {/* ─── Header ─── */}
+      <View style={S.header}>
         <TouchableOpacity activeOpacity={0.7} onPress={onBack} style={S.backBtn}>
-          <ArrowLeft size={rs(20)} color="#FFFFFF" />
+          <ArrowLeft size={rs(20)} color="#FFF" />
         </TouchableOpacity>
-        <View style={S.headerAvatar}>
-          <LinearGradient colors={['#FF9F43', '#FF6B35']} style={StyleSheet.absoluteFill} />
-          <Sparkles size={rs(18)} color="#FFFFFF" />
+        <View style={S.headerAvatarWrap}>
+          <LinearGradient colors={['#FF9F43', '#FF6B35']} style={[StyleSheet.absoluteFill, { borderRadius: rs(20) }]} />
+          <Text style={{ fontSize: rf(20) }}>🤖</Text>
         </View>
         <View style={{ flex: 1 }}>
-          <Text color="#FFFFFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold }}>DrinkBot</Text>
-          <Text color="rgba(255,255,255,0.45)" fontSize={rf(11)} style={{ fontFamily: F.regular }}>Your drink advisor</Text>
+          <Text color="#FFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold }}>DrinkBot AI</Text>
+          <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)} style={{ fontFamily: F.regular }}>55+ answers · AI powered</Text>
         </View>
-        <View style={S.headerBadge}>
-          <View style={[S.statusDot, { backgroundColor: '#10B981' }]} />
-          <Text color="#10B981" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold }}>Online</Text>
-        </View>
-      </Animated.View>
+        {messages.length > 0 && (
+          <TouchableOpacity activeOpacity={0.7} onPress={clearChat} style={S.clearBtn}>
+            <Trash2 size={rs(16)} color="rgba(255,255,255,0.5)" />
+          </TouchableOpacity>
+        )}
+      </View>
 
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }} keyboardVerticalOffset={0}>
-        {/* Messages or Welcome */}
         {showWelcome ? (
-          <Animated.View style={[S.welcomeWrap, { opacity: fadeIn }]}>
-            <View style={S.welcomeIcon}>
-              <LinearGradient colors={['rgba(255,159,67,0.2)', 'rgba(255,107,53,0.1)']} style={[StyleSheet.absoluteFill, { borderRadius: rs(40) }]} />
-              <Text style={{ fontSize: rf(48) }}>🍷</Text>
-            </View>
-            <Text color="#FFFFFF" fontSize={rf(22)} fontWeight="900" style={{ fontFamily: F.bold, marginTop: rp(20) }}>
-              Hey! I'm DrinkBot
-            </Text>
-            <Text color="rgba(255,255,255,0.5)" fontSize={rf(13)} style={{ fontFamily: F.regular, marginTop: rp(8), textAlign: 'center', paddingHorizontal: rp(30), lineHeight: rf(20) }}>
-              Ask me anything about drinks, cocktails, health effects, safety tips, or BAC info.
-            </Text>
+          /* ─── WELCOME STATE ─── */
+          <ScrollView contentContainerStyle={S.welcomeScroll} showsVerticalScrollIndicator={false}>
+            <View style={S.welcomeCenter}>
+              {/* Big avatar */}
+              <View style={S.welcomeAvatar}>
+                <LinearGradient colors={['rgba(255,159,67,0.2)', 'rgba(255,107,53,0.08)']} style={[StyleSheet.absoluteFill, { borderRadius: rs(50) }]} />
+                <Text style={{ fontSize: rf(56) }}>🤖</Text>
+              </View>
 
-            {/* Quick action chips */}
-            <View style={S.chipsWrap}>
-              <Text color="rgba(255,255,255,0.3)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: rp(10) }}>
-                Try asking
+              <Text color="#FFF" fontSize={rf(24)} fontWeight="900" style={{ fontFamily: F.bold, marginTop: rp(20) }}>Hey! I'm DrinkBot</Text>
+              <Text color="rgba(255,255,255,0.5)" fontSize={rf(13)} style={{ fontFamily: F.regular, marginTop: rp(8), textAlign: 'center', lineHeight: rf(20), paddingHorizontal: rp(20) }}>
+                Ask me anything about drinks, health, cocktails, safety tips, or the Drink Buddy app. I have 55+ instant answers + AI backup!
+              </Text>
+
+              {/* Category badges */}
+              <View style={S.catRow}>
+                {[
+                  { emoji: '🍷', label: 'Drinks' },
+                  { emoji: '💪', label: 'Health' },
+                  { emoji: '🍸', label: 'Recipes' },
+                  { emoji: '📱', label: 'App Help' },
+                  { emoji: '🛡️', label: 'Safety' },
+                  { emoji: '💬', label: 'Chat' },
+                ].map((c, i) => (
+                  <View key={i} style={S.catBadge}>
+                    <Text style={{ fontSize: rf(16) }}>{c.emoji}</Text>
+                    <Text color="rgba(255,255,255,0.6)" fontSize={rf(10)} fontWeight="600" style={{ fontFamily: F.medium }}>{c.label}</Text>
+                  </View>
+                ))}
+              </View>
+
+              {/* Quick chips */}
+              <Text color="rgba(255,255,255,0.3)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1.5, textTransform: 'uppercase', marginTop: rp(24), marginBottom: rp(10) }}>
+                Quick questions
               </Text>
               <View style={S.chipsList}>
                 {QUICK_QUESTIONS.map((q, i) => (
-                  <TouchableOpacity key={i} activeOpacity={0.7} onPress={() => handleSend(q)}>
+                  <TouchableOpacity key={i} activeOpacity={0.8} onPress={() => handleSend(q)}>
                     <View style={S.chip}>
-                      <Text color="#FF9F43" fontSize={rf(12)} fontWeight="600" style={{ fontFamily: F.medium }}>
-                        {q}
-                      </Text>
+                      <Text color="#FF9F43" fontSize={rf(12)} fontWeight="600" style={{ fontFamily: F.medium }}>{q}</Text>
                     </View>
                   </TouchableOpacity>
                 ))}
               </View>
             </View>
-          </Animated.View>
+          </ScrollView>
         ) : (
+          /* ─── MESSAGE LIST ─── */
           <FlatList
-            ref={scrollRef}
+            ref={listRef}
             data={messages}
-            renderItem={({ item }) => <MessageBubble msg={item} />}
+            renderItem={({ item }) => <Bubble msg={item} />}
             keyExtractor={item => item.id}
             contentContainerStyle={S.msgList}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
-            ListFooterComponent={isTyping ? <TypingDots /> : null}
+            ListFooterComponent={typing ? <TypingDots /> : null}
+            onContentSizeChange={scrollToEnd}
           />
         )}
 
-        {/* Input bar */}
+        {/* ─── INPUT BAR ─── */}
         <View style={S.inputBar}>
           <View style={S.inputWrap}>
             <TextInput
+              ref={inputRef}
               style={S.inputField}
               value={input}
               onChangeText={setInput}
-              placeholder="Ask about drinks, health, recipes..."
+              placeholder="Ask me anything..."
               placeholderTextColor="rgba(255,255,255,0.25)"
               onSubmitEditing={() => handleSend()}
               returnKeyType="send"
-              editable={!isTyping}
+              editable={!typing}
               multiline={false}
+              selectionColor="#FF9F43"
             />
           </View>
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={() => handleSend()}
-            disabled={!input.trim() || isTyping}
-            style={[S.sendBtn, { opacity: input.trim() && !isTyping ? 1 : 0.4 }]}
+            disabled={!input.trim() || typing}
+            style={[S.sendBtn, { opacity: input.trim() && !typing ? 1 : 0.35 }]}
           >
+            <LinearGradient colors={['#FF9F43', '#FF6B35']} style={[StyleSheet.absoluteFill, { borderRadius: rs(24) }]} />
             <Send size={rs(18)} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
@@ -259,111 +285,86 @@ export default function ChatBotScreen({ onBack }) {
 const S = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0F1118' },
 
-  // Header
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rp(12),
-    paddingTop: safeTop + rp(10),
-    paddingBottom: rp(14),
-    paddingHorizontal: rp(16),
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.04)',
+    flexDirection: 'row', alignItems: 'center', gap: rp(12),
+    paddingTop: safeTop + rp(10), paddingBottom: rp(14), paddingHorizontal: rp(16),
+    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.04)',
   },
   backBtn: {
     width: rs(42), height: rs(42), borderRadius: rs(13),
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     alignItems: 'center', justifyContent: 'center',
   },
-  headerAvatar: {
+  headerAvatarWrap: {
     width: rs(40), height: rs(40), borderRadius: rs(20),
     alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
   },
-  headerBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: rp(4),
-    backgroundColor: 'rgba(16,185,129,0.1)',
-    borderRadius: rs(8), paddingHorizontal: rp(8), paddingVertical: rp(4),
-    borderWidth: 1, borderColor: 'rgba(16,185,129,0.2)',
+  clearBtn: {
+    width: rs(36), height: rs(36), borderRadius: rs(12),
+    backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+    alignItems: 'center', justifyContent: 'center',
   },
-  statusDot: { width: rs(6), height: rs(6), borderRadius: rs(3) },
 
   // Welcome
-  welcomeWrap: {
-    flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: rp(20),
-  },
-  welcomeIcon: {
-    width: rs(96), height: rs(96), borderRadius: rs(48),
+  welcomeScroll: { flexGrow: 1, justifyContent: 'center', paddingBottom: rp(20) },
+  welcomeCenter: { alignItems: 'center', paddingHorizontal: rp(20) },
+  welcomeAvatar: {
+    width: rs(100), height: rs(100), borderRadius: rs(50),
     alignItems: 'center', justifyContent: 'center',
-    borderWidth: 2, borderColor: 'rgba(255,159,67,0.2)',
-    overflow: 'hidden',
+    borderWidth: 2, borderColor: 'rgba(255,159,67,0.25)', overflow: 'hidden',
   },
-  chipsWrap: { marginTop: rp(32), alignItems: 'center', width: '100%' },
+  catRow: {
+    flexDirection: 'row', flexWrap: 'wrap', gap: rp(8), justifyContent: 'center', marginTop: rp(20),
+  },
+  catBadge: {
+    alignItems: 'center', gap: rp(4),
+    backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: rs(12),
+    paddingHorizontal: rp(12), paddingVertical: rp(8),
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+  },
   chipsList: { flexDirection: 'row', flexWrap: 'wrap', gap: rp(8), justifyContent: 'center', paddingHorizontal: rp(10) },
   chip: {
-    backgroundColor: 'rgba(255,159,67,0.1)',
-    borderWidth: 1, borderColor: 'rgba(255,159,67,0.25)',
-    borderRadius: rs(16), paddingHorizontal: rp(14), paddingVertical: rp(8),
+    backgroundColor: 'rgba(255,159,67,0.08)', borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)',
+    borderRadius: rs(18), paddingHorizontal: rp(14), paddingVertical: rp(8),
   },
 
   // Messages
-  msgList: {
-    paddingHorizontal: rp(16), paddingTop: rp(16), paddingBottom: rp(12),
-  },
-  msgRow: {
-    flexDirection: 'row', marginBottom: rp(14), alignItems: 'flex-end', gap: rp(8),
-  },
-  msgRowMe: {
-    flexDirection: 'row-reverse',
-  },
-  botAvatar: {
-    width: rs(32), height: rs(32), borderRadius: rs(16),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+  msgList: { paddingHorizontal: rp(14), paddingTop: rp(14), paddingBottom: rp(8) },
+  msgRow: { flexDirection: 'row', marginBottom: rp(12), alignItems: 'flex-end', gap: rp(8) },
+  msgRowMe: { flexDirection: 'row-reverse' },
+  botBubbleAvatar: {
+    width: rs(30), height: rs(30), borderRadius: rs(15),
+    backgroundColor: 'rgba(255,159,67,0.12)', borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)',
     alignItems: 'center', justifyContent: 'center',
-    borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)',
   },
-  bubble: {
-    borderRadius: rs(18), paddingHorizontal: rp(14), paddingVertical: rp(10),
-  },
-  bubbleMe: {
-    backgroundColor: '#FF9F43',
-    borderBottomRightRadius: rs(6),
-  },
+  bubble: { borderRadius: rs(18), paddingHorizontal: rp(14), paddingVertical: rp(10) },
+  bubbleMe: { backgroundColor: '#FF9F43', borderBottomRightRadius: rs(6) },
   bubbleBot: {
     backgroundColor: 'rgba(255,255,255,0.06)',
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     borderBottomLeftRadius: rs(6),
   },
-  metaRow: {
-    flexDirection: 'row', alignItems: 'center', gap: rp(8),
-    marginTop: rp(4), paddingHorizontal: rp(4),
-  },
-  sourceBadge: {
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: rp(8), marginTop: rp(4), paddingHorizontal: rp(4) },
+  srcBadge: {
     flexDirection: 'row', alignItems: 'center', gap: rp(3),
+    paddingHorizontal: rp(6), paddingVertical: rp(2),
+    borderRadius: rs(6), borderWidth: 1,
   },
 
-  // Typing indicator
-  typingWrap: {
-    flexDirection: 'row', alignItems: 'flex-end', gap: rp(8),
-    marginBottom: rp(14),
-  },
+  // Typing
+  typingRow: { flexDirection: 'row', alignItems: 'flex-end', gap: rp(8), marginBottom: rp(12) },
   typingBubble: {
     flexDirection: 'row', gap: rp(5),
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     borderRadius: rs(18), borderBottomLeftRadius: rs(6),
-    paddingHorizontal: rp(16), paddingVertical: rp(12),
+    paddingHorizontal: rp(16), paddingVertical: rp(14),
   },
-  typingDot: {
-    width: rs(8), height: rs(8), borderRadius: rs(4),
-    backgroundColor: '#FF9F43',
-  },
+  typingDot: { width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: '#FF9F43' },
 
-  // Input bar
+  // Input
   inputBar: {
     flexDirection: 'row', alignItems: 'center', gap: rp(10),
-    paddingHorizontal: rp(16), paddingTop: rp(10),
-    paddingBottom: safeBottom + rp(10),
+    paddingHorizontal: rp(14), paddingTop: rp(10), paddingBottom: safeBottom + rp(10),
     borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.04)',
   },
   inputWrap: {
@@ -371,13 +372,9 @@ const S = StyleSheet.create({
     borderRadius: rs(24), borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     paddingHorizontal: rp(16), height: rs(48), justifyContent: 'center',
   },
-  inputField: {
-    color: '#FFFFFF', fontSize: rf(14), fontFamily: F.regular, padding: 0,
-  },
+  inputField: { color: '#FFFFFF', fontSize: rf(14), fontFamily: F.regular, padding: 0 },
   sendBtn: {
-    width: rs(46), height: rs(46), borderRadius: rs(23),
-    backgroundColor: '#FF9F43', alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#FF9F43', shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3, shadowRadius: 8, elevation: 6,
+    width: rs(48), height: rs(48), borderRadius: rs(24),
+    alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
   },
 });

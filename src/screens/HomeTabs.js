@@ -22,6 +22,7 @@ import { safeTop, safeBottom, rs, rf, rp, wp, hp, isSmallDevice, isTablet, tabBa
 import SessionScreen from './SessionScreen';
 import CallScreen from './CallScreen';
 import ChatBotScreen from './ChatBotScreen';
+import { LinearGradient } from 'expo-linear-gradient';
 import BarsScreen from './BarsScreen';
 import BarsDetailsScreen from './BarsDetailsScreen';
 import RoomCreateScreen from './RoomCreateScreen';
@@ -214,6 +215,28 @@ export default function HomeTabs({ onLogout }) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [chatBotOpen, setChatBotOpen] = useState(false);
+  const [chatBotFabVisible, setChatBotFabVisible] = useState(true);
+
+  // Read chatbot toggle from AsyncStorage on mount
+  useEffect(() => {
+    (async () => {
+      try {
+        const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+        const val = await AsyncStorage.getItem('drinkbot_enabled');
+        if (val !== null) setChatBotFabVisible(val === 'true');
+      } catch {}
+    })();
+  }, []);
+  // Also re-check when returning from settings
+  const refreshChatBotToggle = () => {
+    (async () => {
+      try {
+        const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+        const val = await AsyncStorage.getItem('drinkbot_enabled');
+        if (val !== null) setChatBotFabVisible(val === 'true');
+      } catch {}
+    })();
+  };
   const [achievementsOpen, setAchievementsOpen] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
   const [storyViewer, setStoryViewer] = useState(null);
@@ -505,7 +528,7 @@ export default function HomeTabs({ onLogout }) {
   // their state and don't unmount during the call.
 
   // ── Full-screen sub-screens ──
-  if (chatBotOpen) return <ChatBotScreen onBack={() => setChatBotOpen(false)} />;
+  if (chatBotOpen) return <ChatBotScreen onBack={() => { setChatBotOpen(false); refreshChatBotToggle(); }} />;
   if (notifOpen) return <NotificationScreen onBack={() => { setNotifOpen(false); loadNotifCount(); }} onCountChange={setNotifCount} onOpenSessionHistory={() => { setNotifOpen(false); setHistoryOpen(true); }} />;
   if (allStoriesOpen) return <AllStoriesScreen onBack={() => { setAllStoriesOpen(false); refreshHomeData(); }} />;
   if (storyViewer) {
@@ -849,8 +872,8 @@ export default function HomeTabs({ onLogout }) {
         {renderContent()}
       </View>
 
-      {/* ── DrinkBot FAB (floating bottom-right) ── */}
-      {showFab && (
+      {/* ── DrinkBot AI FAB (floating bottom-right, toggleable from Settings) ── */}
+      {showFab && chatBotFabVisible && (
         <TouchableOpacity
           activeOpacity={0.85}
           onPress={() => setChatBotOpen(true)}
@@ -859,22 +882,26 @@ export default function HomeTabs({ onLogout }) {
             bottom: safeBottom + rs(85),
             right: rp(16),
             zIndex: 50,
-            width: rs(52),
-            height: rs(52),
-            borderRadius: rs(26),
-            backgroundColor: '#FF9F43',
+          }}
+        >
+          <View style={{
+            width: rs(56),
+            height: rs(56),
+            borderRadius: rs(28),
             alignItems: 'center',
             justifyContent: 'center',
             shadowColor: '#FF9F43',
             shadowOffset: { width: 0, height: 6 },
-            shadowOpacity: 0.4,
-            shadowRadius: 12,
-            elevation: 8,
-            borderWidth: 2,
-            borderColor: 'rgba(255,255,255,0.2)',
-          }}
-        >
-          <Sparkles size={rs(24)} color="#FFFFFF" strokeWidth={2.5} />
+            shadowOpacity: 0.45,
+            shadowRadius: 14,
+            elevation: 10,
+            borderWidth: 2.5,
+            borderColor: 'rgba(255,255,255,0.15)',
+            overflow: 'hidden',
+          }}>
+            <LinearGradient colors={['#FF9F43', '#FF6B35']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+            <Text style={{ fontSize: rf(26) }}>🤖</Text>
+          </View>
         </TouchableOpacity>
       )}
 
