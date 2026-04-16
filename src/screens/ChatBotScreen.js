@@ -138,18 +138,52 @@ export default function ChatBotScreen({ onBack }) {
     // 3) No local match → call backend (OpenAI or smart fallback)
     setTyping(true);
     scrollToEnd();
+
+    // Smart local fallback — used when API is unavailable or errors
+    const localFallback = (userText) => {
+      const lower = userText.toLowerCase();
+      if (/^(hi|hey|hello|yo|sup)/i.test(lower))
+        return "Hey there! 👋 I'm DrinkBot. Ask me about drinks, cocktails, health, safety, or the app!";
+      if (/thank|thx/i.test(lower))
+        return "You're welcome! 😊 Anything else I can help with?";
+      if (/bye|goodbye|later/i.test(lower))
+        return "See you later! 👋 Stay safe and drink responsibly. Cheers! 🥂";
+      if (/ok|okay|done|got|sure|fine|nice|cool|great|awesome/i.test(lower))
+        return "Great! 👍 Let me know if you have any other questions about drinks, health, or the app!";
+      if (/yes|yeah|yep|yup/i.test(lower))
+        return "Awesome! 🎉 Need anything else? I'm here to help!";
+      if (/no|nope|nah|nothing/i.test(lower))
+        return "No problem! 😊 I'm here whenever you need me. Just ask anytime!";
+      if (/drunk|wasted|tipsy/i.test(lower))
+        return "Take it easy! 🛑 Stop drinking, have water, eat something, and DON'T drive. Call a cab or friend. Stay safe! ❤️";
+      if (/help|what.*can|feature/i.test(lower))
+        return "I can help with:\n\n🍷 Drink types & cocktail recipes\n💪 Health effects & BAC info\n🛡️ Safety tips\n📱 App features\n💬 General conversation\n\nJust ask anything!";
+      if (/recipe|make|mix|cocktail/i.test(lower))
+        return "I know recipes for Martini, Margarita, Old Fashioned, Mojito, Cosmopolitan and more! Try asking 'How do I make a Martini?' for step-by-step instructions 🍸";
+      if (/session|friend|room|call|profile|story|chat/i.test(lower))
+        return "Great app question! 📱 Try being more specific, like 'How do I start a session?' or 'How do I add friends?' and I'll give you step-by-step instructions!";
+      return "I'm not sure about that one 🤔 But I can help with:\n\n🍷 Drink types & recipes\n💪 Health & safety tips\n📱 How to use the app\n💬 Casual chat\n\nTry asking something specific!";
+    };
+
     try {
       const result = await api.askChatBot(text, history);
-      const answer = result?.answer || "I'm not sure about that. Try asking about drinks, cocktails, health tips, or the app!";
+      const answer = result?.answer;
       const source = result?.source || 'fallback';
-      pushMsg(answer, false, source);
-      setHistory(prev => [...prev, { role: 'assistant', content: answer }]);
+
+      if (answer && answer.length > 10 && !answer.includes('ran into an issue')) {
+        pushMsg(answer, false, source);
+        setHistory(prev => [...prev, { role: 'assistant', content: answer }]);
+      } else {
+        // API returned but with a weak/error answer → use local fallback
+        const fb = localFallback(text);
+        pushMsg(fb, false, 'knowledge_base');
+        setHistory(prev => [...prev, { role: 'assistant', content: fb }]);
+      }
     } catch (err) {
-      // Even if API fails, give a useful response
-      pushMsg(
-        "I'm having connection trouble right now 😅\n\nBut you can try asking about:\n🍷 Drink types & recipes\n💪 Health & safety\n📱 App features\n\nI have 55+ built-in answers!",
-        false, 'fallback'
-      );
+      // API completely failed → use smart local fallback (never show a scary error)
+      const fb = localFallback(text);
+      pushMsg(fb, false, 'knowledge_base');
+      setHistory(prev => [...prev, { role: 'assistant', content: fb }]);
     } finally {
       setTyping(false);
       scrollToEnd();

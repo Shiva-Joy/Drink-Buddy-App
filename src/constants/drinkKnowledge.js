@@ -209,6 +209,38 @@ export const DRINK_KNOWLEDGE = [
     question: 'I love this app!',
     answer: 'That means a lot! 🧡 We built Drink Buddy to help you track sessions, connect with friends, and stay safe. If you have any suggestions, feel free to share. Cheers!' },
 
+  { category: 'conversation', keywords: ['ok', 'okay', 'done', 'got', 'understood', 'alright', 'sure', 'fine', 'nice'],
+    question: 'Ok / Done / Got it',
+    answer: 'Great! 👍 Let me know if you need anything else. I\'m here to help with drinks, recipes, health tips, or anything about the app!' },
+
+  { category: 'conversation', keywords: ['yes', 'yeah', 'yep', 'yup', 'correct', 'right', 'true'],
+    question: 'Yes / Agreement',
+    answer: 'Awesome! 🎉 Is there anything else you\'d like to know? I can help with cocktail recipes, health info, safety tips, or app features.' },
+
+  { category: 'conversation', keywords: ['no', 'nope', 'nah', 'not', 'nothing', 'nevermind'],
+    question: 'No / Nevermind',
+    answer: 'No worries at all! 😊 I\'m here whenever you need me. Just type a question anytime about drinks, health, or the app. Cheers! 🍷' },
+
+  { category: 'conversation', keywords: ['help', 'what', 'can', 'do', 'features', 'options'],
+    question: 'What can you do?',
+    answer: 'I can help with:\n\n🍷 Drink types (wine, beer, whiskey, vodka, etc.)\n🍸 Cocktail recipes (Martini, Mojito, Old Fashioned...)\n💪 Health effects & BAC info\n🛡️ Safety tips & responsible drinking\n📱 App features (sessions, friends, rooms, calls)\n💬 Normal conversation!\n\nJust ask anything!' },
+
+  { category: 'conversation', keywords: ['wow', 'omg', 'damn', 'crazy', 'seriously', 'really'],
+    question: 'Wow / Surprise',
+    answer: 'Right?! 😄 There\'s a lot to learn about drinks and staying safe. Got a specific question? Fire away!' },
+
+  { category: 'conversation', keywords: ['bored', 'boring', 'nothing', 'entertain'],
+    question: 'I\'m bored',
+    answer: 'Let me spice things up! 🎉 How about I teach you a cocktail recipe? Try asking "How do I make a Mojito?" or "Old Fashioned recipe" — you might discover your next favorite drink!' },
+
+  { category: 'conversation', keywords: ['sad', 'upset', 'depressed', 'bad', 'feeling', 'down'],
+    question: 'Feeling down',
+    answer: 'I\'m sorry to hear that 💙 Remember, alcohol isn\'t a healthy way to cope with difficult feelings. Consider talking to a friend, family member, or professional. You matter! If you need immediate help, please reach out to a helpline. Take care of yourself.' },
+
+  { category: 'conversation', keywords: ['drunk', 'wasted', 'tipsy', 'hammered', 'buzzed'],
+    question: 'I\'m drunk',
+    answer: 'Hey, take it easy! 🛑 Here\'s what to do:\n\n1. Stop drinking alcohol NOW\n2. Drink water or electrolytes\n3. Eat something if you can\n4. DON\'T drive — call a cab or friend\n5. Rest in a safe place\n\nIf you feel really sick, call someone you trust. Stay safe! ❤️' },
+
   // ═══ APP-RELATED QUESTIONS ═══
   { category: 'app_help', keywords: ['session', 'start', 'create', 'new', 'begin', 'track'],
     question: 'How do I start a session?',
