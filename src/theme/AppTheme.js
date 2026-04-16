@@ -27,7 +27,7 @@ export const T = {
   bgElevated: '#2E2248',
   bgGlass: 'rgba(35,26,56,0.7)',
   bgGlassBorder: 'rgba(192,132,252,0.12)',
-  bgInput: 'rgba(255,255,255,0.04)',
+  bgInput: 'rgba(192,132,252,0.05)',
   bgInputBorder: 'rgba(255,255,255,0.08)',
 
   // Gradients
@@ -47,7 +47,7 @@ export const T = {
   textDisabled: 'rgba(255,255,255,0.15)',
 
   // Borders
-  border: 'rgba(255,255,255,0.06)',
+  border: 'rgba(192,132,252,0.07)',
   borderLight: 'rgba(255,255,255,0.1)',
   borderAccent: 'rgba(192,132,252,0.25)',
 
@@ -79,7 +79,7 @@ export const T = {
     backgroundColor: '#1E1630',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: 'rgba(192,132,252,0.07)',
   },
 
   // Button styles
@@ -112,7 +112,7 @@ export function glassStyle(opacity = 0.65, borderOpacity = 0.12) {
 // ── Helper: primary-tinted chip/badge ──
 export function chipStyle(selected = false) {
   return {
-    backgroundColor: selected ? T.primaryMuted : 'rgba(255,255,255,0.03)',
+    backgroundColor: selected ? T.primaryMuted : 'rgba(192,132,252,0.04)',
     borderWidth: 1.5,
     borderColor: selected ? T.primaryBorder : T.border,
     borderRadius: 10,

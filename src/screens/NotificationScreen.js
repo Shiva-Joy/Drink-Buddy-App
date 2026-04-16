@@ -500,7 +500,7 @@ const S = StyleSheet.create({
   /* Particles */
   particle1: { position: 'absolute', top: hp(10), left: wp(10), width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: 'rgba(192,132,252,0.2)' },
   particle2: { position: 'absolute', top: hp(30), right: wp(15), width: rs(4), height: rs(4), borderRadius: rs(2), backgroundColor: 'rgba(168,85,247,0.15)' },
-  particle3: { position: 'absolute', bottom: hp(20), left: wp(20), width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: 'rgba(255,255,255,0.05)' },
+  particle3: { position: 'absolute', bottom: hp(20), left: wp(20), width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: 'rgba(192,132,252,0.06)' },
 
   /* Header */
   header: {
@@ -509,7 +509,7 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(20),
     backgroundColor: '#231A38',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.05)',
+    borderBottomColor: 'rgba(192,132,252,0.06)',
   },
   headerInner: {
     flexDirection: 'row',
@@ -520,7 +520,7 @@ const S = StyleSheet.create({
     width: rs(40),
     height: rs(40),
     borderRadius: rs(12),
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: 'rgba(192,132,252,0.06)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -572,7 +572,7 @@ const S = StyleSheet.create({
   groupDividerTop: {
     flex: 1,
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: 'rgba(192,132,252,0.06)',
   },
   groupHeaderText: {
     fontSize: rf(10),

@@ -325,16 +325,16 @@ const S = StyleSheet.create({
   header: {
     flexDirection: 'row', alignItems: 'center', gap: rp(12),
     paddingTop: safeTop + rp(10), paddingBottom: rp(12), paddingHorizontal: rp(16),
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.04)',
+    borderBottomWidth: 1, borderBottomColor: 'rgba(192,132,252,0.05)',
   },
   backBtn: {
     width: rs(40), height: rs(40), borderRadius: rs(12),
-    backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: 'rgba(192,132,252,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     alignItems: 'center', justifyContent: 'center',
   },
   clearBtn: {
     width: rs(34), height: rs(34), borderRadius: rs(10),
-    backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: 'rgba(192,132,252,0.05)', borderWidth: 1, borderColor: 'rgba(192,132,252,0.07)',
     alignItems: 'center', justifyContent: 'center',
   },
 
@@ -359,7 +359,7 @@ const S = StyleSheet.create({
   bubble: { borderRadius: rs(18), paddingHorizontal: rp(14), paddingVertical: rp(10) },
   bubbleMe: { backgroundColor: '#C084FC', borderBottomRightRadius: rs(6) },
   bubbleBot: {
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: 'rgba(192,132,252,0.07)',
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     borderBottomLeftRadius: rs(6),
   },
@@ -374,7 +374,7 @@ const S = StyleSheet.create({
   typingRow: { flexDirection: 'row', alignItems: 'flex-end', gap: rp(8), marginBottom: rp(12) },
   typingBubble: {
     flexDirection: 'row', gap: rp(5),
-    backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: 'rgba(192,132,252,0.07)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     borderRadius: rs(18), borderBottomLeftRadius: rs(6),
     paddingHorizontal: rp(16), paddingVertical: rp(14),
   },
@@ -384,10 +384,10 @@ const S = StyleSheet.create({
   inputBar: {
     flexDirection: 'row', alignItems: 'center', gap: rp(10),
     paddingHorizontal: rp(14), paddingTop: rp(10), paddingBottom: safeBottom + rp(10),
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.04)',
+    borderTopWidth: 1, borderTopColor: 'rgba(192,132,252,0.05)',
   },
   inputWrap: {
-    flex: 1, backgroundColor: 'rgba(255,255,255,0.05)',
+    flex: 1, backgroundColor: 'rgba(192,132,252,0.06)',
     borderRadius: rs(24), borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     paddingHorizontal: rp(16), height: rs(48), justifyContent: 'center',
   },

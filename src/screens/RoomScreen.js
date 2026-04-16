@@ -2187,7 +2187,7 @@ const S = StyleSheet.create({
     borderRadius: rs(14),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: 'rgba(192,132,252,0.06)',
     borderWidth: 1.5,
     borderColor: 'rgba(255,255,255,0.1)',
     borderStyle: 'dashed',

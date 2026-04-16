@@ -33,7 +33,7 @@ function Field({ label, icon: Icon, value, onChangeText, placeholder, multiline,
     inputRange: [0, 1], outputRange: ['rgba(255,255,255,0.12)', 'rgba(192,132,252,0.45)'],
   });
   const bg = glowAnim.interpolate({
-    inputRange: [0, 1], outputRange: ['rgba(255,255,255,0.06)', 'rgba(192,132,252,0.06)'],
+    inputRange: [0, 1], outputRange: ['rgba(192,132,252,0.07)', 'rgba(192,132,252,0.06)'],
   });
 
   return (
@@ -745,7 +745,7 @@ const ES = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: rp(5),
     paddingHorizontal: rp(14), paddingVertical: rp(9),
     borderRadius: rs(18), borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.04)',
+    borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(192,132,252,0.05)',
   },
   tagChipSelected: {
     borderColor: 'rgba(192,132,252,0.5)',

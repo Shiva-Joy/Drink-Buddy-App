@@ -89,7 +89,7 @@ export const colors = {
   },
 
   border: {
-    light: 'rgba(255,255,255,0.06)',
+    light: 'rgba(192,132,252,0.07)',
     medium: 'rgba(255,255,255,0.1)',
     strong: 'rgba(192,132,252,0.40)',
     premium: 'rgba(192,132,252,0.25)',

@@ -536,7 +536,7 @@ const S = StyleSheet.create({
     paddingVertical: rp(16),
     paddingHorizontal: rp(8),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: 'rgba(192,132,252,0.07)',
     overflow: 'hidden',
     ...Platform.select({
       ios: {

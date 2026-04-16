@@ -552,7 +552,7 @@ const S = StyleSheet.create({
     width: rs(42),
     height: rs(42),
     borderRadius: rs(13),
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: 'rgba(192,132,252,0.06)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
     alignItems: 'center',
@@ -562,7 +562,7 @@ const S = StyleSheet.create({
     width: rs(42),
     height: rs(42),
     borderRadius: rs(13),
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: 'rgba(192,132,252,0.06)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
     alignItems: 'center',
@@ -600,9 +600,9 @@ const S = StyleSheet.create({
     width: rs(36),
     height: rs(36),
     borderRadius: rs(12),
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: 'rgba(192,132,252,0.05)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: 'rgba(192,132,252,0.07)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -628,9 +628,9 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(12),
     paddingVertical: rp(6),
     borderRadius: rs(10),
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: 'rgba(192,132,252,0.05)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: 'rgba(192,132,252,0.07)',
   },
   monthChipActive: {
     backgroundColor: 'rgba(192,132,252,0.12)',
@@ -651,12 +651,12 @@ const S = StyleSheet.create({
   statTile: {
     flex: 1,
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: 'rgba(192,132,252,0.04)',
     borderRadius: rs(14),
     paddingVertical: rp(14),
     paddingHorizontal: rp(8),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.05)',
+    borderColor: 'rgba(192,132,252,0.06)',
   },
   statIcon: {
     width: rs(34),
@@ -708,7 +708,7 @@ const S = StyleSheet.create({
   monthHeaderLine: {
     flex: 1,
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: 'rgba(192,132,252,0.07)',
   },
   monthHeaderLabel: {
     flexDirection: 'row',
@@ -728,11 +728,11 @@ const S = StyleSheet.create({
 
   // ── SESSION CARD — premium design ──
   card: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: 'rgba(192,132,252,0.04)',
     borderRadius: rs(18),
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: 'rgba(192,132,252,0.07)',
   },
   cardTop: {
     flexDirection: 'row',
@@ -756,7 +756,7 @@ const S = StyleSheet.create({
     paddingVertical: rp(12),
     marginHorizontal: rp(12),
     borderRadius: rs(12),
-    backgroundColor: 'rgba(255,255,255,0.025)',
+    backgroundColor: 'rgba(192,132,252,0.035)',
   },
   cardStatItem: {
     flex: 1,
@@ -765,7 +765,7 @@ const S = StyleSheet.create({
   cardStatDivider: {
     width: 1,
     height: rs(28),
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: 'rgba(192,132,252,0.07)',
   },
 
   cardTagsRow: {

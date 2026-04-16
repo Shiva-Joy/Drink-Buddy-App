@@ -250,7 +250,7 @@ function AttachmentMenu({ visible, onClose, onSelectPhoto, onSelectVideo, onSele
               style={{ 
                 marginHorizontal: rp(24),
                 marginTop: rp(20),
-                backgroundColor: 'rgba(255,255,255,0.05)',
+                backgroundColor: 'rgba(192,132,252,0.06)',
                 borderRadius: rs(16),
                 paddingVertical: rp(16),
                 alignItems: 'center',
@@ -1074,15 +1074,15 @@ const S = StyleSheet.create({
 
   particle1: { position: 'absolute', top: hp(15), left: wp(10), width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: 'rgba(192,132,252,0.2)', zIndex: 0 },
   particle2: { position: 'absolute', top: hp(40), right: wp(15), width: rs(4), height: rs(4), borderRadius: rs(2), backgroundColor: 'rgba(168,85,247,0.15)', zIndex: 0 },
-  particle3: { position: 'absolute', bottom: hp(30), left: wp(20), width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: 'rgba(255,255,255,0.05)', zIndex: 0 },
+  particle3: { position: 'absolute', bottom: hp(30), left: wp(20), width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: 'rgba(192,132,252,0.06)', zIndex: 0 },
 
-  header: { height: rs(56), paddingHorizontal: rp(16), flexDirection: 'row', alignItems: 'center', gap: rp(12), borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)', backgroundColor: '#231A38', zIndex: 1 },
-  backBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  iconBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  header: { height: rs(56), paddingHorizontal: rp(16), flexDirection: 'row', alignItems: 'center', gap: rp(12), borderBottomWidth: 1, borderBottomColor: 'rgba(192,132,252,0.06)', backgroundColor: '#231A38', zIndex: 1 },
+  backBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(192,132,252,0.06)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  iconBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(192,132,252,0.06)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
 
   loadingState: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   emptyState: { alignItems: 'center', paddingTop: rp(80) },
-  emptyIcon: { width: rs(80), height: rs(80), borderRadius: rs(16), backgroundColor: 'rgba(255,255,255,0.03)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  emptyIcon: { width: rs(80), height: rs(80), borderRadius: rs(16), backgroundColor: 'rgba(192,132,252,0.04)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(192,132,252,0.06)' },
 
   msgRow: { flexDirection: 'row', alignItems: 'flex-end', gap: rp(8), marginBottom: rp(12), maxWidth: '85%' },
   msgRowMe: { alignSelf: 'flex-end', flexDirection: 'row-reverse' },
@@ -1096,9 +1096,9 @@ const S = StyleSheet.create({
   mediaImage: { width: wp(65), height: wp(65), borderRadius: rs(12) },
   mediaCaption: { padding: rp(12), backgroundColor: 'rgba(0,0,0,0.3)' },
 
-  inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: rp(10), paddingHorizontal: rp(16), paddingTop: rp(12), paddingBottom: Math.max(safeBottom, rp(12)), borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)', backgroundColor: '#231A38' },
+  inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: rp(10), paddingHorizontal: rp(16), paddingTop: rp(12), paddingBottom: Math.max(safeBottom, rp(12)), borderTopWidth: 1, borderTopColor: 'rgba(192,132,252,0.06)', backgroundColor: '#231A38' },
   attachBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(192,132,252,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)' },
-  inputWrap: { flex: 1, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: rs(12), paddingHorizontal: rp(14), paddingVertical: rp(10), minHeight: rs(40), maxHeight: rs(100), borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', justifyContent: 'center' },
+  inputWrap: { flex: 1, backgroundColor: 'rgba(192,132,252,0.06)', borderRadius: rs(12), paddingHorizontal: rp(14), paddingVertical: rp(10), minHeight: rs(40), maxHeight: rs(100), borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', justifyContent: 'center' },
   input: { color: '#FFFFFF', fontSize: rf(14), fontFamily: F.regular, minHeight: rs(20), maxHeight: rs(80), paddingVertical: 0, textAlignVertical: 'center', ...(Platform.OS === 'web' ? { outlineStyle: 'none' } : {}) },
   sendBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: '#C084FC', alignItems: 'center', justifyContent: 'center' },
   sendBtnDisabled: { backgroundColor: 'rgba(192,132,252,0.3)' },

@@ -376,7 +376,7 @@ const S = StyleSheet.create({
     width: rs(42),
     height: rs(42),
     borderRadius: rs(14),
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: 'rgba(192,132,252,0.06)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
     alignItems: 'center',

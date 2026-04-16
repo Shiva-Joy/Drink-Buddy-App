@@ -587,7 +587,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
 
         {/* Session Name */}
         <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1.5, marginBottom: rp(8) }}>SESSION NAME</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: rs(12), padding: rp(14), borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: rp(16) }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(192,132,252,0.05)', borderRadius: rs(12), padding: rp(14), borderWidth: 1, borderColor: 'rgba(192,132,252,0.07)', marginBottom: rp(16) }}>
           <Text color="#FFF" fontSize={rf(16)} fontWeight="800" style={{ fontFamily: F.bold, flex: 1 }}>{sessionName}</Text>
           <TouchableOpacity onPress={() => setSessionName(autoName())} activeOpacity={0.7} style={{ backgroundColor: `${themeObj.accent}15`, paddingHorizontal: rp(10), paddingVertical: rp(5), borderRadius: rs(8) }}>
             <Text color={themeObj.accent} fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>↻ New</Text>
@@ -601,7 +601,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
             const sel = theme === t.id;
             return (
               <TouchableOpacity key={t.id} onPress={() => setTheme(t.id)} activeOpacity={0.8}
-                style={{ flex: 1, alignItems: 'center', paddingVertical: rp(12), backgroundColor: sel ? `${t.accent}15` : 'rgba(255,255,255,0.03)', borderRadius: rs(12), borderWidth: 1.5, borderColor: sel ? t.accent : 'rgba(255,255,255,0.06)' }}>
+                style={{ flex: 1, alignItems: 'center', paddingVertical: rp(12), backgroundColor: sel ? `${t.accent}15` : 'rgba(192,132,252,0.04)', borderRadius: rs(12), borderWidth: 1.5, borderColor: sel ? t.accent : 'rgba(192,132,252,0.07)' }}>
                 <Text style={{ fontSize: rf(22) }}>{t.icon}</Text>
                 <Text color={sel ? '#FFF' : 'rgba(255,255,255,0.4)'} fontSize={rf(10)} fontWeight={sel ? '800' : '600'} style={{ fontFamily: sel ? F.bold : F.medium, marginTop: rp(4) }}>{t.label}</Text>
               </TouchableOpacity>
@@ -611,14 +611,14 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
 
         {/* Budget */}
         <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1.5, marginBottom: rp(8) }}>BUDGET (OPTIONAL)</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: rs(12), paddingHorizontal: rp(14), paddingVertical: rp(10), borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: rp(8) }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(192,132,252,0.05)', borderRadius: rs(12), paddingHorizontal: rp(14), paddingVertical: rp(10), borderWidth: 1, borderColor: 'rgba(192,132,252,0.07)', marginBottom: rp(8) }}>
           <Text color={themeObj.accent} fontSize={rf(20)} fontWeight="900" style={{ fontFamily: F.bold }}>₹</Text>
           <TextInput value={budget} onChangeText={t => setBudget(t.replace(/\D/g, ''))} placeholder="0" placeholderTextColor="rgba(255,255,255,0.15)" keyboardType="number-pad" selectionColor={themeObj.accent}
             style={{ flex: 1, color: '#FFF', fontSize: rf(20), fontWeight: '900', fontFamily: F.bold, padding: 0, marginLeft: rp(6) }} />
         </View>
         <View style={{ flexDirection: 'row', gap: rp(8), marginBottom: rp(16) }}>
           {[500, 1000, 1500, 2500].map(v => (
-            <TouchableOpacity key={v} onPress={() => setBudget(String(v))} style={{ paddingHorizontal: rp(12), paddingVertical: rp(6), borderRadius: rs(8), borderWidth: 1, borderColor: budget === String(v) ? themeObj.accent : 'rgba(255,255,255,0.06)', backgroundColor: budget === String(v) ? `${themeObj.accent}12` : 'rgba(255,255,255,0.03)' }}>
+            <TouchableOpacity key={v} onPress={() => setBudget(String(v))} style={{ paddingHorizontal: rp(12), paddingVertical: rp(6), borderRadius: rs(8), borderWidth: 1, borderColor: budget === String(v) ? themeObj.accent : 'rgba(192,132,252,0.07)', backgroundColor: budget === String(v) ? `${themeObj.accent}12` : 'rgba(192,132,252,0.04)' }}>
               <Text color={budget === String(v) ? themeObj.accent : 'rgba(255,255,255,0.35)'} fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>₹{v}</Text>
             </TouchableOpacity>
           ))}
@@ -631,7 +631,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
             const sel = (v === 0 && !customLim) || customLim === String(v);
             return (
               <TouchableOpacity key={v} onPress={() => setCustomLim(v === 0 ? '' : String(v))}
-                style={{ paddingHorizontal: v === 0 ? rp(14) : rp(12), paddingVertical: rp(10), borderRadius: rs(10), borderWidth: 1.5, borderColor: sel ? themeObj.accent : 'rgba(255,255,255,0.06)', backgroundColor: sel ? `${themeObj.accent}12` : 'rgba(255,255,255,0.03)' }}>
+                style={{ paddingHorizontal: v === 0 ? rp(14) : rp(12), paddingVertical: rp(10), borderRadius: rs(10), borderWidth: 1.5, borderColor: sel ? themeObj.accent : 'rgba(192,132,252,0.07)', backgroundColor: sel ? `${themeObj.accent}12` : 'rgba(192,132,252,0.04)' }}>
                 <Text color={sel ? themeObj.accent : 'rgba(255,255,255,0.35)'} fontSize={rf(13)} fontWeight="800" style={{ fontFamily: F.bold }}>{l}</Text>
               </TouchableOpacity>
             );
@@ -641,7 +641,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
       </ScrollView>
 
       {/* Fixed Start button at bottom */}
-      <View style={{ paddingHorizontal: rp(20), paddingBottom: safeBottom + rp(14), paddingTop: rp(12), backgroundColor: '#1A1028', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' }}>
+      <View style={{ paddingHorizontal: rp(20), paddingBottom: safeBottom + rp(14), paddingTop: rp(12), backgroundColor: '#1A1028', borderTopWidth: 1, borderTopColor: 'rgba(192,132,252,0.06)' }}>
         <TouchableOpacity onPress={doStart} disabled={loading} activeOpacity={0.9}
           style={{ backgroundColor: themeObj.accent, borderRadius: rs(16), paddingVertical: rp(16), alignItems: 'center', shadowColor: themeObj.accent, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 12, elevation: 8 }}>
           {loading ? <Spinner size="small" color="#1A1028" /> : (
@@ -807,7 +807,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
             <Text color="#6EE7B7" fontSize={rf(18)} fontWeight="900" style={{ fontFamily: F.extrabold, marginTop: rp(3) }}>{pad(hrs)}:{pad(mins)}:{pad(secs)}</Text>
             <Text color="rgba(255,255,255,0.25)" fontSize={rf(8)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1.5 }}>ELAPSED</Text>
           </View>
-          <View style={{ width: 1, height: rs(40), backgroundColor: 'rgba(255,255,255,0.05)' }} />
+          <View style={{ width: 1, height: rs(40), backgroundColor: 'rgba(192,132,252,0.06)' }} />
           <View style={S.statCard}>
             <Shield size={rs(14)} color="#3B82F6" />
             <Text color="#3B82F6" fontSize={rf(18)} fontWeight="900" style={{ fontFamily: F.extrabold, marginTop: rp(3) }}>
@@ -817,7 +817,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
           </View>
           {budget && parseInt(budget) > 0 && (
             <>
-              <View style={{ width: 1, height: rs(40), backgroundColor: 'rgba(255,255,255,0.05)' }} />
+              <View style={{ width: 1, height: rs(40), backgroundColor: 'rgba(192,132,252,0.06)' }} />
               <View style={S.statCard}>
                 <DollarSign size={rs(14)} color={themeObj.accent} />
                 <Text color={themeObj.accent} fontSize={rf(18)} fontWeight="900" style={{ fontFamily: F.extrabold, marginTop: rp(3) }}>₹{budget}</Text>
@@ -927,7 +927,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
                   <Text color="#FFF" fontSize={rf(36)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{count}</Text>
                   <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)} style={{ fontFamily: F.medium }}>drinks</Text>
                 </View>
-                <View style={{ width: 1, height: rs(70), backgroundColor: 'rgba(255,255,255,0.06)' }} />
+                <View style={{ width: 1, height: rs(70), backgroundColor: 'rgba(192,132,252,0.07)' }} />
                 <View style={S.statBlock}>
                   <View style={S.lockRow}><Timer size={rs(18)} color="#6EE7B7" /><Lock size={rs(10)} color="rgba(255,255,255,0.2)" /></View>
                   <Text color="#FFF" fontSize={rf(36)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{pad(hrs)}:{pad(mins)}</Text>
@@ -957,7 +957,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
                 <View style={{ flexDirection: 'row', gap: rp(8) }}>
                   {[1, 2, 3, 4, 5].map(s => (
                     <TouchableOpacity key={s} onPress={() => setRating(s)} activeOpacity={0.7}
-                      style={[S.starBtn, { backgroundColor: rating >= s ? `${themeObj.accent}15` : 'rgba(255,255,255,0.03)', borderColor: rating >= s ? `${themeObj.accent}40` : 'rgba(255,255,255,0.06)' }]}>
+                      style={[S.starBtn, { backgroundColor: rating >= s ? `${themeObj.accent}15` : 'rgba(192,132,252,0.04)', borderColor: rating >= s ? `${themeObj.accent}40` : 'rgba(192,132,252,0.07)' }]}>
                       <Star size={rs(22)} color={rating >= s ? themeObj.accent : 'rgba(255,255,255,0.2)'} fill={rating >= s ? themeObj.accent : 'transparent'} />
                     </TouchableOpacity>
                   ))}
@@ -974,10 +974,10 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
                   <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1 }}>NOTES</Text>
                 </View>
                 <Input
-                  backgroundColor="rgba(255,255,255,0.04)"
+                  backgroundColor="rgba(192,132,252,0.05)"
                   borderRadius={rs(12)}
                   borderWidth={1}
-                  borderColor="rgba(255,255,255,0.06)"
+                  borderColor="rgba(192,132,252,0.07)"
                   color="#FFF"
                   fontSize={rf(13)}
                   placeholder="Describe your night..."
@@ -1099,11 +1099,11 @@ const S = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: rp(20) },
 
   hdr: { flexDirection: 'row', alignItems: 'center', paddingTop: safeTop + rp(8), paddingHorizontal: rp(16), paddingBottom: rp(8) },
-  hdrBtn: { width: rs(42), height: rs(42), borderRadius: rs(13), backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  hdrBtn: { width: rs(42), height: rs(42), borderRadius: rs(13), backgroundColor: 'rgba(192,132,252,0.06)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
   badge: { flexDirection: 'row', alignItems: 'center', gap: rp(6), paddingHorizontal: rp(12), paddingVertical: rp(5), borderRadius: rs(10), borderWidth: 1.5 },
   dot: { width: rs(6), height: rs(6), borderRadius: rs(3) },
 
-  progOuter: { height: rs(3), backgroundColor: 'rgba(255,255,255,0.04)' },
+  progOuter: { height: rs(3), backgroundColor: 'rgba(192,132,252,0.05)' },
   progInner: { height: '100%', borderRadius: 2 },
   progMark: { position: 'absolute', right: 0, top: -1, width: 2, height: rs(5), backgroundColor: 'rgba(255,255,255,0.3)', borderRadius: 1 },
 
@@ -1173,7 +1173,7 @@ const S = StyleSheet.create({
   },
 
   coolOverlay: { alignItems: 'center', justifyContent: 'center' },
-  coolRingBg: { width: rs(120), height: rs(3), backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 2, marginTop: rp(8), overflow: 'hidden' },
+  coolRingBg: { width: rs(120), height: rs(3), backgroundColor: 'rgba(192,132,252,0.06)', borderRadius: 2, marginTop: rp(8), overflow: 'hidden' },
   coolRingFill: { height: '100%', borderRadius: 2 },
 
   // ── Hint arrows ──
@@ -1184,7 +1184,7 @@ const S = StyleSheet.create({
     borderRadius: rs(20),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: 'rgba(192,132,252,0.05)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
   },
@@ -1196,7 +1196,7 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(8),
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: 'rgba(192,132,252,0.05)',
     borderRadius: rs(20),
     paddingHorizontal: rp(16),
     paddingVertical: rp(8),
@@ -1226,27 +1226,27 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(20),
     paddingBottom: safeBottom + rp(14),
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.04)',
+    borderTopColor: 'rgba(192,132,252,0.05)',
   },
   statCard: { flex: 1, alignItems: 'center' },
 
   // ── Setup — modern minimalist fields ──
   setupField: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: 'rgba(192,132,252,0.04)',
     borderRadius: rs(14),
     padding: rp(16),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.05)',
+    borderColor: 'rgba(192,132,252,0.06)',
     marginBottom: rp(10),
   },
 
   themeRow: { flexDirection: 'row', gap: rp(8) },
   themeChip: {
     flex: 1,
-    backgroundColor: 'rgba(255,255,255,0.025)',
+    backgroundColor: 'rgba(192,132,252,0.035)',
     borderRadius: rs(12),
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: 'rgba(192,132,252,0.07)',
     paddingVertical: rp(10),
     alignItems: 'center',
   },
@@ -1271,21 +1271,21 @@ const S = StyleSheet.create({
     paddingVertical: rp(5),
     borderRadius: rs(8),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    backgroundColor: 'rgba(255,255,255,0.025)',
+    borderColor: 'rgba(192,132,252,0.07)',
+    backgroundColor: 'rgba(192,132,252,0.035)',
   },
   limitChip: {
     width: rs(38),
     height: rs(38),
     borderRadius: rs(12),
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.06)',
-    backgroundColor: 'rgba(255,255,255,0.025)',
+    borderColor: 'rgba(192,132,252,0.07)',
+    backgroundColor: 'rgba(192,132,252,0.035)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   // Legacy card style (used in other phases)
-  card: { backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: rs(16), padding: rp(16), borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  card: { backgroundColor: 'rgba(192,132,252,0.04)', borderRadius: rs(16), padding: rp(16), borderWidth: 1, borderColor: 'rgba(192,132,252,0.06)' },
 
   // ── Review ──
   statsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: rp(4) },
@@ -1301,10 +1301,10 @@ const S = StyleSheet.create({
     borderRadius: rs(14),
     borderWidth: 1.5,
     borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: 'rgba(192,132,252,0.04)',
   },
 
-  foot: { paddingHorizontal: rp(20), paddingBottom: safeBottom + rp(14), paddingTop: rp(12), backgroundColor: '#1A1028', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.04)' },
+  foot: { paddingHorizontal: rp(20), paddingBottom: safeBottom + rp(14), paddingTop: rp(12), backgroundColor: '#1A1028', borderTopWidth: 1, borderTopColor: 'rgba(192,132,252,0.05)' },
   mainBtn: { borderRadius: rs(16), paddingVertical: rp(15), alignItems: 'center', justifyContent: 'center', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 12, elevation: 8 },
 
   // ── Done ──
@@ -1321,7 +1321,7 @@ const S = StyleSheet.create({
     alignItems: 'center',
     gap: rp(20),
     marginTop: rp(24),
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: 'rgba(192,132,252,0.05)',
     paddingHorizontal: rp(24),
     paddingVertical: rp(16),
     borderRadius: rs(20),
@@ -1340,8 +1340,8 @@ const S = StyleSheet.create({
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', alignItems: 'center', paddingHorizontal: rp(28) },
   modalCard: { width: '100%', borderRadius: rs(24), padding: rp(28), alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
   modalIcon: { width: rs(64), height: rs(64), borderRadius: rs(20), backgroundColor: 'rgba(239,68,68,0.12)', borderWidth: 1.5, borderColor: 'rgba(239,68,68,0.2)', alignItems: 'center', justifyContent: 'center' },
-  modalChip: { flexDirection: 'row', alignItems: 'center', gap: rp(6), backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: rs(12), paddingHorizontal: rp(16), paddingVertical: rp(10), marginTop: rp(16), borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
+  modalChip: { flexDirection: 'row', alignItems: 'center', gap: rp(6), backgroundColor: 'rgba(192,132,252,0.05)', borderRadius: rs(12), paddingHorizontal: rp(16), paddingVertical: rp(10), marginTop: rp(16), borderWidth: 1, borderColor: 'rgba(192,132,252,0.07)' },
   modalBtns: { flexDirection: 'row', gap: rp(10), marginTop: rp(24), width: '100%' },
-  modalBtnCancel: { flex: 1, paddingVertical: rp(14), borderRadius: rs(14), backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
+  modalBtnCancel: { flex: 1, paddingVertical: rp(14), borderRadius: rs(14), backgroundColor: 'rgba(192,132,252,0.07)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
   modalBtnEnd: { flex: 1, paddingVertical: rp(14), borderRadius: rs(14), backgroundColor: '#EF4444', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', shadowColor: '#EF4444', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 6 },
 });

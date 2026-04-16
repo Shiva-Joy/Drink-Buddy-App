@@ -229,7 +229,7 @@ const S = StyleSheet.create({
   },
   backBtn: {
     width: rs(44), height: rs(44), borderRadius: rs(14),
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: 'rgba(192,132,252,0.06)',
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     alignItems: 'center', justifyContent: 'center',
   },
@@ -240,7 +240,7 @@ const S = StyleSheet.create({
   searchBox: {
     flexDirection: 'row', alignItems: 'center', gap: rp(10),
     marginHorizontal: rp(20), marginBottom: rp(16),
-    backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: rs(14),
+    backgroundColor: 'rgba(192,132,252,0.06)', borderRadius: rs(14),
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     paddingHorizontal: rp(14), height: rs(46),
   },
@@ -313,7 +313,7 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(20), paddingTop: rp(16),
     paddingBottom: safeBottom + rp(16),
     backgroundColor: 'rgba(15,17,24,0.95)',
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)',
+    borderTopWidth: 1, borderTopColor: 'rgba(192,132,252,0.07)',
     flexDirection: 'row', alignItems: 'center', gap: rp(12),
   },
   selectedPreview: {

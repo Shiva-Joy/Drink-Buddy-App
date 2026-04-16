@@ -492,22 +492,22 @@ const D = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: '#231A38',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.05)',
+    borderBottomColor: 'rgba(192,132,252,0.06)',
   },
   backBtn: {
     width: rs(40), height: rs(40), borderRadius: rs(12),
-    backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(192,132,252,0.06)', alignItems: 'center', justifyContent: 'center',
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
   },
   statusPill: {
     flexDirection: 'row', alignItems: 'center', gap: rp(4),
     paddingHorizontal: rp(8), paddingVertical: rp(3), borderRadius: rs(8),
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: 'rgba(192,132,252,0.04)',
   },
   statusDotSm: { width: rs(5), height: rs(5), borderRadius: rs(3) },
   statusDone: { backgroundColor: 'rgba(192,132,252,0.1)' },
   statusLive: { backgroundColor: 'rgba(192,132,252,0.1)' },
-  statusPend: { backgroundColor: 'rgba(255,255,255,0.05)' },
+  statusPend: { backgroundColor: 'rgba(192,132,252,0.06)' },
   codePill: {
     flexDirection: 'row', alignItems: 'center', gap: rp(6),
     backgroundColor: 'rgba(192,132,252,0.1)', borderRadius: rs(10),
@@ -519,14 +519,14 @@ const D = StyleSheet.create({
   detailTabs: {
     flexDirection: 'row', paddingHorizontal: rp(20), paddingVertical: rp(12),
     backgroundColor: '#231A38',
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)',
+    borderBottomWidth: 1, borderBottomColor: 'rgba(192,132,252,0.06)',
     gap: rp(12),
   },
   detailTabItem: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: rp(6),
     paddingHorizontal: rp(16), paddingVertical: rp(10),
     borderRadius: rs(10),
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: 'rgba(192,132,252,0.04)',
   },
   detailTabOn: {
     backgroundColor: 'rgba(192,132,252,0.1)',
@@ -557,12 +557,12 @@ const D = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: 'rgba(192,132,252,0.04)',
     borderRadius: rs(16),
     padding: rp(16),
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.05)',
+    borderColor: 'rgba(192,132,252,0.06)',
   },
   statIcon: {
     width: rs(40), height: rs(40), borderRadius: rs(12),
@@ -571,13 +571,13 @@ const D = StyleSheet.create({
 
   // Cards
   card: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: 'rgba(192,132,252,0.04)',
     borderRadius: rs(16),
     marginHorizontal: rp(20),
     marginBottom: rp(12),
     padding: rp(16),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.05)',
+    borderColor: 'rgba(192,132,252,0.06)',
   },
   cardHeader: {
     flexDirection: 'row',
@@ -601,7 +601,7 @@ const D = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: rp(12),
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.05)',
+    borderBottomColor: 'rgba(192,132,252,0.06)',
   },
 
   // Timeline
@@ -615,9 +615,9 @@ const D = StyleSheet.create({
   drinkGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: rp(8) },
   drinkChip: {
     flexDirection: 'row', alignItems: 'center', gap: rp(8),
-    backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: rs(10),
+    backgroundColor: 'rgba(192,132,252,0.04)', borderRadius: rs(10),
     paddingHorizontal: rp(12), paddingVertical: rp(8),
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)',
+    borderWidth: 1, borderColor: 'rgba(192,132,252,0.06)',
   },
   drinkQty: {
     backgroundColor: 'rgba(192,132,252,0.1)',
@@ -653,13 +653,13 @@ const D = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(12),
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: 'rgba(192,132,252,0.04)',
     borderRadius: rs(12),
     marginHorizontal: rp(20),
     marginBottom: rp(8),
     padding: rp(14),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.05)',
+    borderColor: 'rgba(192,132,252,0.06)',
   },
   memAvatar: {
     width: rs(44), height: rs(44), borderRadius: rs(22),
@@ -688,7 +688,7 @@ const D = StyleSheet.create({
   },
   memStatus: {
     width: rs(32), height: rs(32), borderRadius: rs(16),
-    backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(192,132,252,0.06)', alignItems: 'center', justifyContent: 'center',
   },
   memStatusReady: { backgroundColor: 'rgba(192,132,252,0.1)' },
 
@@ -733,7 +733,7 @@ const D = StyleSheet.create({
     borderColor: 'rgba(192,132,252,0.2)',
   },
   chatBubbleOther: {
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: 'rgba(192,132,252,0.06)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
   },
@@ -1597,7 +1597,7 @@ const S = StyleSheet.create({
   emptyState: { alignItems: 'center', paddingVertical: rp(40), paddingHorizontal: rp(18) },
   emptyCircle: {
     width: rs(72), height: rs(72), borderRadius: rs(18),
-    backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(192,132,252,0.07)', alignItems: 'center', justifyContent: 'center',
   },
   emptyCreateBtn: {
     flexDirection: 'row', alignItems: 'center', gap: rp(8),
@@ -1607,7 +1607,7 @@ const S = StyleSheet.create({
   emptyMini: { alignItems: 'center', paddingVertical: rp(32), gap: rp(6), paddingHorizontal: rp(18) },
   emptyMiniIcon: {
     width: rs(52), height: rs(52), borderRadius: rs(16),
-    backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center', marginBottom: rp(4),
+    backgroundColor: 'rgba(192,132,252,0.07)', alignItems: 'center', justifyContent: 'center', marginBottom: rp(4),
   },
 
   infoCard: {
@@ -1698,7 +1698,7 @@ const S = StyleSheet.create({
   },
   histArrow: {
     width: rs(22), height: rs(22), borderRadius: rs(8),
-    backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(192,132,252,0.06)', alignItems: 'center', justifyContent: 'center',
   },
 
   /* History Tab */

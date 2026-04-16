@@ -34,7 +34,7 @@ export const DS_COLORS = {
   // Borders
   border: {
     primary: 'rgba(255,255,255,0.08)',
-    secondary: 'rgba(255,255,255,0.06)',
+    secondary: 'rgba(192,132,252,0.07)',
     accent: 'rgba(192,132,252,0.3)',
   },
 

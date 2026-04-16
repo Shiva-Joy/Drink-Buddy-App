@@ -37,7 +37,7 @@ function EditableSection({
   }, [isEditing]);
 
   return (
-    <View style={[ST.sectionCard, isEditing && { borderColor: `${iconColor}25`, backgroundColor: 'rgba(255,255,255,0.04)' }]} onLayout={onLayout}>
+    <View style={[ST.sectionCard, isEditing && { borderColor: `${iconColor}25`, backgroundColor: 'rgba(192,132,252,0.05)' }]} onLayout={onLayout}>
       {/* Color accent line on left */}
       <View style={[ST.sectionAccent, { backgroundColor: iconColor }]} />
 
@@ -464,13 +464,13 @@ const ST = StyleSheet.create({
     alignItems: 'center',
     gap: rp(12),
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.04)',
+    borderBottomColor: 'rgba(192,132,252,0.05)',
   },
   backBtn: {
     width: rs(42),
     height: rs(42),
     borderRadius: rs(13),
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: 'rgba(192,132,252,0.06)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
     alignItems: 'center',
@@ -486,11 +486,11 @@ const ST = StyleSheet.create({
 
   // ─── Hero card ───
   heroCard: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: 'rgba(192,132,252,0.04)',
     borderRadius: rs(20),
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: 'rgba(192,132,252,0.07)',
     marginBottom: rp(14),
   },
   heroAccent: {
@@ -524,7 +524,7 @@ const ST = StyleSheet.create({
     marginTop: rp(20),
     paddingTop: rp(16),
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
+    borderTopColor: 'rgba(192,132,252,0.07)',
   },
   heroCounter: {
     flex: 1,
@@ -533,7 +533,7 @@ const ST = StyleSheet.create({
   heroDivider: {
     width: 1,
     height: rs(40),
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: 'rgba(192,132,252,0.07)',
   },
 
   // ─── Section dividers ───
@@ -547,7 +547,7 @@ const ST = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: 'rgba(192,132,252,0.07)',
   },
 
   // ─── Locked grid ───
@@ -558,11 +558,11 @@ const ST = StyleSheet.create({
   },
   lockedCard: {
     width: (wp(100) - rp(40) - rp(10)) / 2,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: 'rgba(192,132,252,0.04)',
     borderRadius: rs(14),
     padding: rp(14),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: 'rgba(192,132,252,0.07)',
   },
   lockedIconBg: {
     width: rs(36),
@@ -575,11 +575,11 @@ const ST = StyleSheet.create({
   // ─── Editable section card — new left-accent design ───
   sectionCard: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(255,255,255,0.025)',
+    backgroundColor: 'rgba(192,132,252,0.035)',
     borderRadius: rs(14),
     marginBottom: rp(10),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.05)',
+    borderColor: 'rgba(192,132,252,0.06)',
     overflow: 'hidden',
   },
   sectionAccent: {
@@ -613,7 +613,7 @@ const ST = StyleSheet.create({
   editInputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: 'rgba(192,132,252,0.05)',
     borderRadius: rs(12),
     borderWidth: 1.5,
     paddingHorizontal: rp(14),

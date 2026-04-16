@@ -426,31 +426,31 @@ const S = StyleSheet.create({
 
   particle1: { position: 'absolute', top: hp(10), left: wp(10), width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: 'rgba(192,132,252,0.2)' },
   particle2: { position: 'absolute', top: hp(30), right: wp(15), width: rs(4), height: rs(4), borderRadius: rs(2), backgroundColor: 'rgba(168,85,247,0.15)' },
-  particle3: { position: 'absolute', top: hp(60), left: wp(20), width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: 'rgba(255,255,255,0.05)' },
+  particle3: { position: 'absolute', top: hp(60), left: wp(20), width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: 'rgba(192,132,252,0.06)' },
   particle4: { position: 'absolute', bottom: hp(20), right: wp(10), width: rs(5), height: rs(5), borderRadius: rs(2.5), backgroundColor: 'rgba(192,132,252,0.15)' },
 
-  header: { height: rs(56), paddingHorizontal: rp(20), flexDirection: 'row', alignItems: 'center', gap: rp(12), borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
-  backBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  header: { height: rs(56), paddingHorizontal: rp(20), flexDirection: 'row', alignItems: 'center', gap: rp(12), borderBottomWidth: 1, borderBottomColor: 'rgba(192,132,252,0.06)' },
+  backBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(192,132,252,0.06)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
   countBadge: { flexDirection: 'row', alignItems: 'center', gap: rp(6), backgroundColor: 'rgba(192,132,252,0.1)', paddingHorizontal: rp(12), paddingVertical: rp(6), borderRadius: rs(12), borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)' },
 
   tabsContainer: { flexDirection: 'row', gap: rp(8), paddingHorizontal: rp(20), paddingTop: rp(16), paddingBottom: rp(4) },
-  tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: rp(8), paddingVertical: rp(10), borderRadius: rs(12), backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: rp(8), paddingVertical: rp(10), borderRadius: rs(12), backgroundColor: 'rgba(192,132,252,0.04)', borderWidth: 1, borderColor: 'rgba(192,132,252,0.06)' },
   tabActive: { backgroundColor: 'rgba(192,132,252,0.15)', borderColor: 'rgba(192,132,252,0.3)' },
-  tabCount: { backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: rs(8), paddingHorizontal: rp(8), paddingVertical: rp(2), minWidth: rs(24), alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  tabCount: { backgroundColor: 'rgba(192,132,252,0.06)', borderRadius: rs(8), paddingHorizontal: rp(8), paddingVertical: rp(2), minWidth: rs(24), alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
   tabCountActive: { backgroundColor: 'rgba(255,255,255,0.1)', borderColor: 'rgba(192,132,252,0.3)' },
 
-  card: { backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: rs(12), padding: rp(14), borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  card: { backgroundColor: 'rgba(192,132,252,0.04)', borderRadius: rs(12), padding: rp(14), borderWidth: 1, borderColor: 'rgba(192,132,252,0.06)' },
 
   iconCircle: { width: rs(48), height: rs(48), borderRadius: rs(12), backgroundColor: 'rgba(192,132,252,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)' },
 
-  typePill: { backgroundColor: 'rgba(255,255,255,0.05)', paddingHorizontal: rp(8), paddingVertical: rp(3), borderRadius: rs(6), borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  typePill: { backgroundColor: 'rgba(192,132,252,0.06)', paddingHorizontal: rp(8), paddingVertical: rp(3), borderRadius: rs(6), borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
 
   ratingBadge: { flexDirection: 'row', alignItems: 'center', gap: rp(4), backgroundColor: 'rgba(192,132,252,0.1)', paddingHorizontal: rp(8), paddingVertical: rp(4), borderRadius: rs(8), borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)' },
 
   removeBtn: { width: rs(32), height: rs(32), borderRadius: rs(10), backgroundColor: 'rgba(192,132,252,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)' },
 
-  notesBox: { marginTop: rp(8), backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: rs(8), padding: rp(10), borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', borderLeftWidth: rs(2), borderLeftColor: '#C084FC' },
+  notesBox: { marginTop: rp(8), backgroundColor: 'rgba(192,132,252,0.04)', borderRadius: rs(8), padding: rp(10), borderWidth: 1, borderColor: 'rgba(192,132,252,0.06)', borderLeftWidth: rs(2), borderLeftColor: '#C084FC' },
 
   emptyState: { alignItems: 'center', paddingVertical: rp(60) },
-  emptyIcon: { width: rs(80), height: rs(80), borderRadius: rs(16), backgroundColor: 'rgba(255,255,255,0.03)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  emptyIcon: { width: rs(80), height: rs(80), borderRadius: rs(16), backgroundColor: 'rgba(192,132,252,0.04)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(192,132,252,0.06)' },
 });

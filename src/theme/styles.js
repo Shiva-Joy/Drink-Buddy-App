@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
   stepDot: { alignItems: 'center' },
   stepDotInner: {
     width: 28, height: 28, borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: 'rgba(192,132,252,0.07)',
     borderWidth: 2, borderColor: 'rgba(255,255,255,0.1)',
   },
   stepDotActive: {
