@@ -185,7 +185,7 @@ export default function VerifyEmailScreen({ email, prefilledOtp, onVerified, onG
 
   return (
     <View style={S.root}>
-      <LiquidWave height={hp(35)} color1="#FF9F43" color2="#FF8C1A" waveColor="#1A1A1A" />
+      <LiquidWave height={hp(35)} color1="#C084FC" color2="#A855F7" waveColor="#1A1A1A" />
 
       <View style={S.patternOverlay}>
         <View style={[S.patternShape, { top: hp(8), left: '15%' }]} />
@@ -207,7 +207,7 @@ export default function VerifyEmailScreen({ email, prefilledOtp, onVerified, onG
                 {verified ? (
                   <Check size={rs(40)} color="#10B981" />
                 ) : (
-                  <Mail size={rs(36)} color="#FF9F43" />
+                  <Mail size={rs(36)} color="#C084FC" />
                 )}
               </Animated.View>
             </View>
@@ -247,7 +247,7 @@ export default function VerifyEmailScreen({ email, prefilledOtp, onVerified, onG
                       keyboardType="number-pad"
                       maxLength={i === 0 ? OTP_LEN : 1}  // allow paste in first box
                       editable={!loading}
-                      selectionColor="#FF9F43"
+                      selectionColor="#C084FC"
                       textContentType="oneTimeCode"
                       autoComplete="sms-otp"
                     />
@@ -262,10 +262,10 @@ export default function VerifyEmailScreen({ email, prefilledOtp, onVerified, onG
                 {canResend ? (
                   <TouchableOpacity onPress={handleResend} disabled={resendLoading} activeOpacity={0.7} style={S.resendButton}>
                     {resendLoading ? (
-                      <Spinner size="small" color="#FF9F43" />
+                      <Spinner size="small" color="#C084FC" />
                     ) : (
                       <>
-                        <RefreshCw size={rs(15)} color="#FF9F43" />
+                        <RefreshCw size={rs(15)} color="#C084FC" />
                         <Text style={S.resendText}>Resend Code</Text>
                       </>
                     )}
@@ -327,8 +327,8 @@ const S = StyleSheet.create({
   iconContainer: { marginBottom: rp(20) },
   iconCircle: {
     width: rs(80), height: rs(80), borderRadius: rs(40),
-    backgroundColor: 'rgba(255,159,67,0.12)', alignItems: 'center', justifyContent: 'center',
-    borderWidth: rs(2), borderColor: 'rgba(255,159,67,0.3)',
+    backgroundColor: 'rgba(192,132,252,0.12)', alignItems: 'center', justifyContent: 'center',
+    borderWidth: rs(2), borderColor: 'rgba(192,132,252,0.3)',
   },
 
   contentTitle: { fontSize: rf(26), fontFamily: F.bold, color: '#FFFFFF', marginBottom: rp(8), textAlign: 'center' },
@@ -338,16 +338,16 @@ const S = StyleSheet.create({
   // ── Fallback OTP banner (shown when backend email delivery fails) ──
   fallbackBanner: {
     width: '100%',
-    backgroundColor: 'rgba(255,159,67,0.1)',
+    backgroundColor: 'rgba(192,132,252,0.1)',
     borderRadius: rs(16),
     borderWidth: 1.5,
-    borderColor: 'rgba(255,159,67,0.35)',
+    borderColor: 'rgba(192,132,252,0.35)',
     paddingVertical: rp(14),
     alignItems: 'center',
     marginBottom: rp(20),
   },
   fallbackBannerLabel: {
-    color: 'rgba(255,159,67,0.7)',
+    color: 'rgba(192,132,252,0.7)',
     fontSize: rf(10),
     fontWeight: '800',
     fontFamily: F.bold,
@@ -355,7 +355,7 @@ const S = StyleSheet.create({
     marginBottom: rp(6),
   },
   fallbackBannerCode: {
-    color: '#FF9F43',
+    color: '#C084FC',
     fontSize: rf(28),
     fontWeight: '900',
     fontFamily: F.extrabold,
@@ -368,7 +368,7 @@ const S = StyleSheet.create({
     borderWidth: rs(1.5), borderColor: '#3A3A3A',
     alignItems: 'center', justifyContent: 'center',
   },
-  otpBoxFilled: { borderColor: '#FF9F43', backgroundColor: 'rgba(255,159,67,0.08)' },
+  otpBoxFilled: { borderColor: '#C084FC', backgroundColor: 'rgba(192,132,252,0.08)' },
   otpBoxLoading: { opacity: 0.6 },
   otpInput: {
     width: '100%', height: '100%',
@@ -381,22 +381,22 @@ const S = StyleSheet.create({
   timerSection: { alignItems: 'center', marginBottom: rp(24), minHeight: rs(40), justifyContent: 'center' },
   timerRow: { flexDirection: 'row', alignItems: 'baseline' },
   timerText: { fontSize: rf(13), fontFamily: F.regular, color: '#888' },
-  timerCount: { fontSize: rf(14), fontFamily: F.bold, color: '#FF9F43' },
+  timerCount: { fontSize: rf(14), fontFamily: F.bold, color: '#C084FC' },
   resendButton: {
     flexDirection: 'row', alignItems: 'center', gap: rp(8),
-    backgroundColor: 'rgba(255,159,67,0.12)', borderRadius: rs(12),
+    backgroundColor: 'rgba(192,132,252,0.12)', borderRadius: rs(12),
     paddingHorizontal: rp(18), paddingVertical: rp(10),
-    borderWidth: rs(1), borderColor: 'rgba(255,159,67,0.3)',
+    borderWidth: rs(1), borderColor: 'rgba(192,132,252,0.3)',
   },
-  resendText: { fontSize: rf(13), fontFamily: F.semibold, color: '#FF9F43' },
+  resendText: { fontSize: rf(13), fontFamily: F.semibold, color: '#C084FC' },
 
   // ── Submit button ──
   submitBtn: {
-    width: '100%', height: rs(54), backgroundColor: '#FF9F43',
+    width: '100%', height: rs(54), backgroundColor: '#C084FC',
     borderRadius: rs(16), alignItems: 'center', justifyContent: 'center',
     marginBottom: rp(18),
     ...Platform.select({
-      ios: { shadowColor: '#FF9F43', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8 },
+      ios: { shadowColor: '#C084FC', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8 },
       android: { elevation: 4 },
     }),
   },
@@ -404,5 +404,5 @@ const S = StyleSheet.create({
 
   changeRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
   changeText: { fontSize: rf(13), fontFamily: F.regular, color: '#888' },
-  changeLink: { fontSize: rf(13), fontFamily: F.bold, color: '#FF9F43' },
+  changeLink: { fontSize: rf(13), fontFamily: F.bold, color: '#C084FC' },
 });

@@ -18,15 +18,15 @@ import { rs, rf, rp, wp, hp, safeTop, safeBottom } from '../utils/responsive';
 const useND = Platform.OS !== 'web';
 
 const TYPE_CONFIG = {
-  welcome:          { Icon: Gift,          color: '#FF9F43', bg: 'rgba(255,159,67,0.15)' },
+  welcome:          { Icon: Gift,          color: '#C084FC', bg: 'rgba(192,132,252,0.15)' },
   friend_request:   { Icon: UserPlus,      color: '#3B82F6', bg: 'rgba(59,130,246,0.15)' },
-  friend_accepted:  { Icon: UserCheck,     color: '#FF9F43', bg: 'rgba(34,197,94,0.15)' },
+  friend_accepted:  { Icon: UserCheck,     color: '#C084FC', bg: 'rgba(34,197,94,0.15)' },
   message:          { Icon: MessageCircle, color: '#A78BFA', bg: 'rgba(167,139,250,0.15)' },
   like:             { Icon: Heart,         color: '#EF4444', bg: 'rgba(255,107,107,0.15)' },
-  achievement:      { Icon: Trophy,        color: '#FF9F43', bg: 'rgba(255,159,67,0.15)' },
-  bar_trending:     { Icon: Wine,          color: '#FF9F43', bg: 'rgba(255,159,67,0.15)' },
-  session_reminder: { Icon: Clock,         color: '#FF9F43', bg: 'rgba(255,159,67,0.15)' },
-  session_complete: { Icon: Check,         color: '#FF9F43', bg: 'rgba(34,197,94,0.15)' },
+  achievement:      { Icon: Trophy,        color: '#C084FC', bg: 'rgba(192,132,252,0.15)' },
+  bar_trending:     { Icon: Wine,          color: '#C084FC', bg: 'rgba(192,132,252,0.15)' },
+  session_reminder: { Icon: Clock,         color: '#C084FC', bg: 'rgba(192,132,252,0.15)' },
+  session_complete: { Icon: Check,         color: '#C084FC', bg: 'rgba(34,197,94,0.15)' },
   story:            { Icon: Camera,        color: '#3B82F6', bg: 'rgba(59,130,246,0.15)' },
   system:           { Icon: AlertCircle,   color: '#9CA3AF', bg: 'rgba(156,163,175,0.15)' },
 };
@@ -429,8 +429,8 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor="#FF9F43"
-            colors={['#FF9F43']}
+            tintColor="#C084FC"
+            colors={['#C084FC']}
             progressBackgroundColor="#FFFFFF"
           />
         }
@@ -438,7 +438,7 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
         {loading ? (
           <YStack alignItems="center" paddingVertical={rp(80)}>
             <View style={S.loadingIconWrap}>
-              <Spinner size="large" color="#FF9F43" />
+              <Spinner size="large" color="#C084FC" />
             </View>
             <Text
               color="rgba(255,255,255,0.7)"
@@ -455,7 +455,7 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
             <View style={S.emptyIconOuter}>
               <View style={S.emptyIconMiddle}>
                 <View style={S.emptyIconInner}>
-                  <BellOff size={rs(96)} color="#FF9F43" />
+                  <BellOff size={rs(96)} color="#C084FC" />
                 </View>
               </View>
             </View>
@@ -498,8 +498,8 @@ const S = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#1A1D29' },
 
   /* Particles */
-  particle1: { position: 'absolute', top: hp(10), left: wp(10), width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: 'rgba(255,159,67,0.2)' },
-  particle2: { position: 'absolute', top: hp(30), right: wp(15), width: rs(4), height: rs(4), borderRadius: rs(2), backgroundColor: 'rgba(255,140,26,0.15)' },
+  particle1: { position: 'absolute', top: hp(10), left: wp(10), width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: 'rgba(192,132,252,0.2)' },
+  particle2: { position: 'absolute', top: hp(30), right: wp(15), width: rs(4), height: rs(4), borderRadius: rs(2), backgroundColor: 'rgba(168,85,247,0.15)' },
   particle3: { position: 'absolute', bottom: hp(20), left: wp(20), width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: 'rgba(255,255,255,0.05)' },
 
   /* Header */
@@ -527,7 +527,7 @@ const S = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.1)',
   },
   countBadge: {
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
     minWidth: rs(24),
     height: rs(24),
     borderRadius: rs(12),
@@ -550,12 +550,12 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(14),
     paddingVertical: rp(10),
     borderRadius: rs(12),
-    backgroundColor: 'rgba(255,159,67,0.1)',
+    backgroundColor: 'rgba(192,132,252,0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.2)',
+    borderColor: 'rgba(192,132,252,0.2)',
   },
   markAllText: {
-    color: '#FF9F43',
+    color: '#C084FC',
     fontSize: rf(12),
     fontWeight: '600',
     fontFamily: F.semibold,
@@ -585,14 +585,14 @@ const S = StyleSheet.create({
   groupCountText: {
     fontSize: rf(10),
     fontWeight: '700',
-    color: '#FF9F43',
+    color: '#C084FC',
     fontFamily: F.bold,
-    backgroundColor: 'rgba(255,159,67,0.1)',
+    backgroundColor: 'rgba(192,132,252,0.1)',
     paddingHorizontal: rp(6),
     paddingVertical: rp(2),
     borderRadius: rs(6),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.2)',
+    borderColor: 'rgba(192,132,252,0.2)',
   },
 
   /* Notification row - full width with dividers */
@@ -638,7 +638,7 @@ const S = StyleSheet.create({
     width: rs(24),
     height: rs(24),
     borderRadius: rs(20),
-    backgroundColor: 'rgba(255,159,67,0.2)',
+    backgroundColor: 'rgba(192,132,252,0.2)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -646,8 +646,8 @@ const S = StyleSheet.create({
     width: rs(10),
     height: rs(10),
     borderRadius: rs(5),
-    backgroundColor: '#FF9F43',
-    shadowColor: '#FF9F43',
+    backgroundColor: '#C084FC',
+    shadowColor: '#C084FC',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.8,
     shadowRadius: rs(6),
@@ -662,8 +662,8 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(20),
     paddingVertical: rp(18),
     borderRadius: rs(20),
-    backgroundColor: '#FF9F43',
-    shadowColor: '#FF9F43',
+    backgroundColor: '#C084FC',
+    shadowColor: '#C084FC',
     shadowOffset: { width: 0, height: rs(3) },
     shadowOpacity: 0.35,
     shadowRadius: rs(6),
@@ -678,7 +678,7 @@ const S = StyleSheet.create({
     borderRadius: rs(20),
     backgroundColor: 'rgba(37,41,54,0.7)',
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.2)',
+    borderColor: 'rgba(192,132,252,0.2)',
   },
 
   /* Delete button */
@@ -695,7 +695,7 @@ const S = StyleSheet.create({
     width: rs(80),
     height: rs(80),
     borderRadius: rs(24),
-    backgroundColor: 'rgba(255,159,67,0.15)',
+    backgroundColor: 'rgba(192,132,252,0.15)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -705,7 +705,7 @@ const S = StyleSheet.create({
     width: rs(160),
     height: rs(160),
     borderRadius: rs(80),
-    backgroundColor: 'rgba(255,159,67,0.08)',
+    backgroundColor: 'rgba(192,132,252,0.08)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -713,7 +713,7 @@ const S = StyleSheet.create({
     width: rs(116),
     height: rs(116),
     borderRadius: rs(58),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -721,7 +721,7 @@ const S = StyleSheet.create({
     width: rs(80),
     height: rs(80),
     borderRadius: rs(28),
-    backgroundColor: 'rgba(255,159,67,0.15)',
+    backgroundColor: 'rgba(192,132,252,0.15)',
     alignItems: 'center',
     justifyContent: 'center',
   },

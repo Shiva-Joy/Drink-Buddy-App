@@ -72,7 +72,7 @@ export default function LoginScreen({ onGoRegister, onGoForgotPassword, onLogin,
   return (
     <View style={S.root}>
       {/* Liquid Wave Background */}
-      <LiquidWave height={hp(45)} color1="#FF9F43" color2="#FF8C1A" waveColor="#1A1A1A" />
+      <LiquidWave height={hp(45)} color1="#C084FC" color2="#A855F7" waveColor="#1A1A1A" />
 
       {/* Decorative patterns */}
       <View style={S.patternOverlay}>
@@ -116,7 +116,7 @@ export default function LoginScreen({ onGoRegister, onGoForgotPassword, onLogin,
                   autoCapitalize="none"
                   autoCorrect={false}
                   editable={!loading}
-                  selectionColor="#FF9F43"
+                  selectionColor="#C084FC"
                 />
               </View>
             </View>
@@ -139,7 +139,7 @@ export default function LoginScreen({ onGoRegister, onGoForgotPassword, onLogin,
                   onChangeText={setPassword}
                   secureTextEntry={!showPassword}
                   editable={!loading}
-                  selectionColor="#FF9F43"
+                  selectionColor="#C084FC"
                 />
                 <TouchableOpacity
                   onPress={() => setShowPassword(!showPassword)}
@@ -235,7 +235,7 @@ const S = StyleSheet.create({
   titleUnderline: {
     width: rs(50),
     height: rs(3),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
     borderRadius: rs(2),
     marginBottom: rp(32),
   },
@@ -257,7 +257,7 @@ const S = StyleSheet.create({
   forgotLink: {
     fontSize: rf(13),
     fontFamily: F.medium,
-    color: '#FF9F43',
+    color: '#C084FC',
   },
   inputWrapper: {
     flexDirection: 'row',
@@ -293,12 +293,12 @@ const S = StyleSheet.create({
     height: rs(18),
     borderRadius: rs(4),
     borderWidth: rs(2),
-    borderColor: '#FF9F43',
+    borderColor: '#C084FC',
     marginRight: rp(10),
     backgroundColor: '#2A2A2A',
   },
   checkboxActive: {
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
   },
   rememberText: {
     fontSize: rf(14),
@@ -307,14 +307,14 @@ const S = StyleSheet.create({
   },
   loginButton: {
     height: rs(56),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
     borderRadius: rs(16),
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: rp(24),
     ...Platform.select({
       ios: {
-        shadowColor: '#FF9F43',
+        shadowColor: '#C084FC',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.3,
         shadowRadius: 8,
@@ -343,6 +343,6 @@ const S = StyleSheet.create({
   signupLink: {
     fontSize: rf(14),
     fontFamily: F.bold,
-    color: '#FF9F43',
+    color: '#C084FC',
   },
 });

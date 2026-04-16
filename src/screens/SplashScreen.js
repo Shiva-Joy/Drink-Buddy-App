@@ -105,7 +105,7 @@ export default function SplashScreen() {
             ]}
           >
             <LinearGradient
-              colors={['#FF9F43', '#FF6B35']}
+              colors={['#C084FC', '#EC4899']}
               style={styles.logoGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
     height: 160,
     borderRadius: 80,
     overflow: 'hidden',
-    shadowColor: '#FF9F43',
+    shadowColor: '#C084FC',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.5,
     shadowRadius: 30,
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
   },
   bottomText: {
     position: 'absolute',

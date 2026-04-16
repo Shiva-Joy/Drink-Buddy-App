@@ -13,16 +13,16 @@ import { colors } from '../theme/responsive';
 
 export default function AboutScreen({ onBack }) {
   const features = [
-    { Icon: Wine, label: 'Drink Tracking', desc: 'Track your sessions with smart warnings', color: '#FF9F43' },
+    { Icon: Wine, label: 'Drink Tracking', desc: 'Track your sessions with smart warnings', color: '#C084FC' },
     { Icon: MessageCircle, label: 'Real-time Chat', desc: 'Encrypted messaging with friends', color: '#3B82F6' },
-    { Icon: Sparkles, label: 'Stories', desc: 'Share moments that disappear in 24h', color: '#FF9F43' },
-    { Icon: Users, label: 'Social Rooms', desc: 'Join tasting rooms with friends', color: '#FF9F43' },
-    { Icon: Award, label: 'Achievements', desc: 'Earn badges and level up', color: '#FF9F43' },
+    { Icon: Sparkles, label: 'Stories', desc: 'Share moments that disappear in 24h', color: '#C084FC' },
+    { Icon: Users, label: 'Social Rooms', desc: 'Join tasting rooms with friends', color: '#C084FC' },
+    { Icon: Award, label: 'Achievements', desc: 'Earn badges and level up', color: '#C084FC' },
     { Icon: Shield, label: 'Privacy First', desc: 'End-to-end encrypted & secure', color: '#EF4444' },
   ];
 
   const team = [
-    { name: 'Drink Buddy Team', role: 'Design & Development', color: '#FF9F43' },
+    { name: 'Drink Buddy Team', role: 'Design & Development', color: '#C084FC' },
   ];
 
   const glowAnim = useRef(new Animated.Value(0)).current;
@@ -132,10 +132,10 @@ export default function AboutScreen({ onBack }) {
         </View>
         <View style={S.linksCard}>
           {[
-            { label: 'Privacy Policy', Icon: Shield, color: '#FF9F43', url: 'https://winewizard.app/privacy' },
+            { label: 'Privacy Policy', Icon: Shield, color: '#C084FC', url: 'https://winewizard.app/privacy' },
             { label: 'Terms of Service', Icon: Globe, color: '#3B82F6', url: 'https://winewizard.app/terms' },
-            { label: 'Rate Us', Icon: Star, color: '#FF9F43', url: 'https://winewizard.app' },
-            { label: 'Instagram', Icon: Instagram, color: '#FF9F43', url: 'https://instagram.com/winewizard' },
+            { label: 'Rate Us', Icon: Star, color: '#C084FC', url: 'https://winewizard.app' },
+            { label: 'Instagram', Icon: Instagram, color: '#C084FC', url: 'https://instagram.com/winewizard' },
             { label: 'Twitter / X', Icon: Twitter, color: '#3B82F6', url: 'https://twitter.com/winewizard' },
           ].map((link, i, arr) => (
             <TouchableOpacity
@@ -156,7 +156,7 @@ export default function AboutScreen({ onBack }) {
                 {link.label}
               </Text>
               <View style={S.linkArrow}>
-                <ExternalLink size={rs(13)} color="#FF9F43" />
+                <ExternalLink size={rs(13)} color="#C084FC" />
               </View>
             </TouchableOpacity>
           ))}
@@ -170,7 +170,7 @@ export default function AboutScreen({ onBack }) {
         <View style={S.techRow}>
           {['React Native', 'Expo', 'Node.js', 'MongoDB', 'Socket.IO', 'Cloudinary', 'Tamagui'].map((tech) => (
             <View key={tech} style={S.techChip}>
-              <Code size={rs(11)} color="#FF9F43" />
+              <Code size={rs(11)} color="#C084FC" />
               <Text color="#252936" fontSize={rf(12)} fontWeight="600" style={{ fontFamily: F.semibold }}>
                 {tech}
               </Text>
@@ -261,17 +261,17 @@ const S = StyleSheet.create({
     height: rs(110),
     borderRadius: rs(55),
     borderWidth: rs(2.5),
-    borderColor: '#FF9F43',
+    borderColor: '#C084FC',
     backgroundColor: 'transparent',
   },
   logoCircle: {
     width: rs(88),
     height: rs(88),
     borderRadius: rs(28),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#FF9F43',
+    shadowColor: '#C084FC',
     shadowOffset: { width: 0, height: rs(4) },
     shadowOpacity: 0.35,
     shadowRadius: rs(16),
@@ -291,7 +291,7 @@ const S = StyleSheet.create({
     width: rs(6),
     height: rs(6),
     borderRadius: rs(3),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
   },
 
   /* Section title */
@@ -305,7 +305,7 @@ const S = StyleSheet.create({
     width: rs(3),
     height: rs(14),
     borderRadius: rs(2),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
   },
   sectionTitle: {
     fontSize: rf(11),
@@ -384,7 +384,7 @@ const S = StyleSheet.create({
     width: rs(28),
     height: rs(28),
     borderRadius: rs(18),
-    backgroundColor: 'rgba(255,159,67,0.08)',
+    backgroundColor: 'rgba(192,132,252,0.08)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -405,8 +405,8 @@ const S = StyleSheet.create({
     paddingVertical: rp(8),
     gap: rp(6),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
-    shadowColor: '#FF9F43',
+    borderColor: 'rgba(192,132,252,0.15)',
+    shadowColor: '#C084FC',
     shadowOffset: { width: 0, height: rs(1) },
     shadowOpacity: 0.35,
     shadowRadius: rs(4),
@@ -423,7 +423,7 @@ const S = StyleSheet.create({
     width: rs(40),
     height: rs(3),
     borderRadius: rs(2),
-    backgroundColor: 'rgba(255,159,67,0.2)',
+    backgroundColor: 'rgba(192,132,252,0.2)',
     marginBottom: rp(16),
   },
   footerRow: {

@@ -15,11 +15,11 @@ const ICON_MAP = {
 };
 
 const ACCENT = [
-  { c: '#FF9F43', bg: 'rgba(255,159,67,0.12)', ring: 'rgba(255,159,67,0.25)' },
+  { c: '#C084FC', bg: 'rgba(192,132,252,0.12)', ring: 'rgba(192,132,252,0.25)' },
   { c: '#E67A30', bg: 'rgba(230,122,48,0.12)', ring: 'rgba(230,122,48,0.25)' },
   { c: '#3B82F6', bg: 'rgba(59,130,246,0.12)', ring: 'rgba(59,130,246,0.25)' },
-  { c: '#FF9F43', bg: 'rgba(34,197,94,0.12)', ring: 'rgba(34,197,94,0.25)' },
-  { c: '#FFB347', bg: 'rgba(255,179,71,0.12)', ring: 'rgba(255,179,71,0.25)' },
+  { c: '#C084FC', bg: 'rgba(34,197,94,0.12)', ring: 'rgba(34,197,94,0.25)' },
+  { c: '#D8B4FE', bg: 'rgba(216,180,254,0.12)', ring: 'rgba(216,180,254,0.25)' },
 ];
 
 const TAG_LABELS = {
@@ -41,7 +41,7 @@ function SectionDivider({ label, icon }) {
       <View style={S.sectionDividerLine} />
       <View style={S.sectionDividerLabel}>
         {icon}
-        <Text color="#FF9F43" fontSize={rf(11)} fontWeight="700"
+        <Text color="#C084FC" fontSize={rf(11)} fontWeight="700"
           letterSpacing={1} style={{ fontFamily: F.bold, textTransform: 'uppercase' }}>{label}</Text>
       </View>
       <View style={S.sectionDividerLine} />
@@ -137,8 +137,8 @@ function BarCard({ item, index, onPress, isFav, onToggleFav, savingFav }) {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(5) }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(2) }}>
                 {[1, 2, 3, 4, 5].map((s) => (
-                  <Star key={s} size={rs(12)} color={s <= Math.round(ratingNum) ? '#FF9F43' : 'rgba(255,255,255,0.2)'}
-                    fill={s <= Math.round(ratingNum) ? '#FF9F43' : 'transparent'} />
+                  <Star key={s} size={rs(12)} color={s <= Math.round(ratingNum) ? '#C084FC' : 'rgba(255,255,255,0.2)'}
+                    fill={s <= Math.round(ratingNum) ? '#C084FC' : 'transparent'} />
                 ))}
               </View>
               <Text color="#FFFFFF" fontSize={rf(12)} fontWeight="700"
@@ -151,8 +151,8 @@ function BarCard({ item, index, onPress, isFav, onToggleFav, savingFav }) {
               )}
               {!item.image && item.status && (
                 <View style={[S.statusBadgeInline, { backgroundColor: isOpen ? 'rgba(34,197,94,0.15)' : 'rgba(255,107,107,0.15)' }]}>
-                  <View style={{ width: rs(5), height: rs(5), borderRadius: rs(3), backgroundColor: isOpen ? '#FF9F43' : '#EF4444' }} />
-                  <Text color={isOpen ? '#FF9F43' : '#EF4444'} fontSize={rf(10)} fontWeight="700"
+                  <View style={{ width: rs(5), height: rs(5), borderRadius: rs(3), backgroundColor: isOpen ? '#C084FC' : '#EF4444' }} />
+                  <Text color={isOpen ? '#C084FC' : '#EF4444'} fontSize={rf(10)} fontWeight="700"
                     style={{ fontFamily: F.semibold }}>{item.status}</Text>
                 </View>
               )}
@@ -163,7 +163,7 @@ function BarCard({ item, index, onPress, isFav, onToggleFav, savingFav }) {
           <View style={{ flexDirection: 'row', gap: rp(5), marginTop: rp(8) }}>
             {tags.map((tag) => (
               <View key={tag} style={S.tag}>
-                <Text color="#FF9F43" fontSize={rf(10)} fontWeight="700"
+                <Text color="#C084FC" fontSize={rf(10)} fontWeight="700"
                   style={{ fontFamily: F.semibold }}>{tag}</Text>
               </View>
             ))}
@@ -262,7 +262,7 @@ export default function BarsScreen({ onSelectBar }) {
         <View style={S.header}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(10) }}>
             <View style={S.headerIcon}>
-              <MapPin size={rs(18)} color="#FF9F43" />
+              <MapPin size={rs(18)} color="#C084FC" />
             </View>
             <View>
               <Text color="rgba(255,255,255,0.6)" fontSize={rf(11)} fontWeight="500"
@@ -282,7 +282,7 @@ export default function BarsScreen({ onSelectBar }) {
         <View style={{ paddingHorizontal: rp(18), marginBottom: rp(16) }}>
           <View style={S.searchBar}>
             <View style={S.searchIconWrap}>
-              <Search size={rs(15)} color="#FF9F43" />
+              <Search size={rs(15)} color="#C084FC" />
             </View>
             <TextInput
               style={S.searchInput}
@@ -313,7 +313,7 @@ export default function BarsScreen({ onSelectBar }) {
             return (
               <TouchableOpacity key={c} activeOpacity={0.7} onPress={() => setActiveCategory(c)}>
                 <View style={[S.categoryPill, active && S.categoryPillActive]}>
-                  <Text color={active ? '#FF9F43' : 'rgba(255,255,255,0.5)'} fontSize={rf(12)} fontWeight={active ? '700' : '600'}
+                  <Text color={active ? '#C084FC' : 'rgba(255,255,255,0.5)'} fontSize={rf(12)} fontWeight={active ? '700' : '600'}
                     style={{ fontFamily: active ? F.semibold : F.regular }}>{c}</Text>
                 </View>
               </TouchableOpacity>
@@ -328,7 +328,7 @@ export default function BarsScreen({ onSelectBar }) {
               {/* Featured Section */}
               {featuredFiltered.length > 0 && (
                 <>
-                  <SectionDivider label="Featured" icon={<Flame size={rs(13)} color="#FF9F43" />} />
+                  <SectionDivider label="Featured" icon={<Flame size={rs(13)} color="#C084FC" />} />
                   {featuredFiltered.map((item, i) => (
                     <BarCard
                       key={item.name}
@@ -346,7 +346,7 @@ export default function BarsScreen({ onSelectBar }) {
               {/* Near Me Section */}
               {nearMeFiltered.length > 0 && (
                 <>
-                  <SectionDivider label="Near Me" icon={<MapPin size={rs(13)} color="#FF9F43" />} />
+                  <SectionDivider label="Near Me" icon={<MapPin size={rs(13)} color="#C084FC" />} />
                   {nearMeFiltered.map((item, i) => (
                     <BarCard
                       key={item.name}
@@ -364,7 +364,7 @@ export default function BarsScreen({ onSelectBar }) {
               {/* Top Picks Section */}
               {topPicksFiltered.length > 0 && (
                 <>
-                  <SectionDivider label="Top Picks" icon={<Star size={rs(13)} color="#FF9F43" />} />
+                  <SectionDivider label="Top Picks" icon={<Star size={rs(13)} color="#C084FC" />} />
                   {topPicksFiltered.map((item, i) => (
                     <BarCard
                       key={item.name}
@@ -382,7 +382,7 @@ export default function BarsScreen({ onSelectBar }) {
           ) : (
             <View style={S.emptyState}>
               <View style={S.emptyIconWrap}>
-                <Search size={rs(28)} color="#FF9F43" />
+                <Search size={rs(28)} color="#C084FC" />
               </View>
               <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="700"
                 style={{ fontFamily: F.bold, marginTop: rp(14) }}>No Results</Text>
@@ -421,11 +421,11 @@ const S = StyleSheet.create({
     width: rs(48),
     height: rs(48),
     borderRadius: rs(14),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
   filterIconBtn: {
     width: rs(48),
@@ -435,7 +435,7 @@ const S = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
 
   /* Search Bar - Modern Card Design */
@@ -449,13 +449,13 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(6),
     borderWidth: 1,
     borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
   searchIconWrap: {
     width: rs(38),
     height: rs(38),
     borderRadius: rs(12),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -478,11 +478,11 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     gap: rp(5),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
   filterPillActive: {
-    backgroundColor: '#FF9F43',
-    borderColor: 'rgba(255,159,67,0.3)',
+    backgroundColor: '#C084FC',
+    borderColor: 'rgba(192,132,252,0.3)',
   },
   filterPillDot: {
     width: rs(5),
@@ -505,11 +505,11 @@ const S = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
   categoryPillActive: {
-    borderColor: 'rgba(255,159,67,0.3)',
-    backgroundColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.3)',
+    backgroundColor: 'rgba(192,132,252,0.15)',
   },
 
   /* Section Divider - Cleaner Design */
@@ -532,7 +532,7 @@ const S = StyleSheet.create({
     gap: rp(5),
     paddingHorizontal: rp(12),
     paddingVertical: rp(6),
-    backgroundColor: 'rgba(255,159,67,0.1)',
+    backgroundColor: 'rgba(192,132,252,0.1)',
     borderRadius: rs(10),
   },
 
@@ -545,7 +545,7 @@ const S = StyleSheet.create({
     marginBottom: rp(12),
     borderWidth: 1,
     borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
   barDivider: {
     display: 'none',
@@ -644,8 +644,8 @@ const S = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.2)',
   },
   cardHeartActive: {
-    backgroundColor: '#FF9F43',
-    borderColor: 'rgba(255,159,67,0.3)',
+    backgroundColor: '#C084FC',
+    borderColor: 'rgba(192,132,252,0.3)',
   },
 
   /* Bar Body - Compact */
@@ -656,12 +656,12 @@ const S = StyleSheet.create({
 
   /* Tags - Modern Pills */
   tag: {
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
     borderRadius: rs(10),
     paddingHorizontal: rp(12),
     paddingVertical: rp(5),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.2)',
+    borderColor: 'rgba(192,132,252,0.2)',
   },
 
   /* Empty State - Modern */
@@ -672,13 +672,13 @@ const S = StyleSheet.create({
     alignItems: 'center',
     marginHorizontal: rp(18),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
   emptyIconWrap: {
     width: rs(72),
     height: rs(72),
     borderRadius: rs(18),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },

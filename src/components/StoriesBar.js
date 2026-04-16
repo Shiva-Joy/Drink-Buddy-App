@@ -10,17 +10,17 @@ import { useToast } from './Toast';
 import { rs, rf, rp } from '../utils/responsive';
 
 const RING_COLORS = [
-  ['#FF9F43', '#FF9F43'],
+  ['#C084FC', '#C084FC'],
   ['#3B82F6', '#47D4FF'],
-  ['#FF9F43', '#86EFAC'],
-  ['#FF9F43', '#FFA500'],
+  ['#C084FC', '#86EFAC'],
+  ['#C084FC', '#FFA500'],
   ['#EF4444', '#FF8C94'],
   ['#A78BFA', '#C4B5FD'],
 ];
 
 /* ── Story Avatar ── */
 function StoryAvatar({ name, color, size = 64, seen, profileImage, isAdd, uploading, storyCount, isOwn }) {
-  const ringColor = seen ? 'rgba(156,163,175,0.3)' : color || '#FF9F43';
+  const ringColor = seen ? 'rgba(156,163,175,0.3)' : color || '#C084FC';
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -59,7 +59,7 @@ function StoryAvatar({ name, color, size = 64, seen, profileImage, isAdd, upload
             width: rs(size),
             height: rs(size),
             borderRadius: rs(size / 2),
-            backgroundColor: isAdd ? 'rgba(255,159,67,0.04)' : `${color}08`,
+            backgroundColor: isAdd ? 'rgba(192,132,252,0.04)' : `${color}08`,
           },
         ]}>
           {profileImage ? (
@@ -67,7 +67,7 @@ function StoryAvatar({ name, color, size = 64, seen, profileImage, isAdd, upload
           ) : isAdd ? (
             <View style={SA.addCenter}>
               {uploading ? (
-                <Spinner size="small" color="#FF9F43" />
+                <Spinner size="small" color="#C084FC" />
               ) : (
                 <View style={SA.addIcon}>
                   <Plus size={rf(15)} color="#FFFFFF" strokeWidth={3} />
@@ -134,7 +134,7 @@ const SA = StyleSheet.create({
   ringOuter: {
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#FF9F43',
+    shadowColor: '#C084FC',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.35,
     shadowRadius: 14,
@@ -167,10 +167,10 @@ const SA = StyleSheet.create({
     width: rs(28),
     height: rs(28),
     borderRadius: rs(18),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#FF9F43',
+    shadowColor: '#C084FC',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
     shadowRadius: 14,
@@ -183,13 +183,13 @@ const SA = StyleSheet.create({
     minWidth: rs(18),
     height: rs(18),
     borderRadius: rs(9),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
     borderWidth: rs(2),
     borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: rs(3),
-    shadowColor: '#FF9F43',
+    shadowColor: '#C084FC',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.25,
     shadowRadius: 14,
@@ -202,12 +202,12 @@ const SA = StyleSheet.create({
     width: rs(20),
     height: rs(20),
     borderRadius: rs(10),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
     borderWidth: rs(2),
     borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#FF9F43',
+    shadowColor: '#C084FC',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.3,
     shadowRadius: 14,
@@ -326,14 +326,14 @@ const StoriesBar = forwardRef(function StoriesBar({ onViewStory }, ref) {
           {myStory ? (
             <StoryAvatar
               name="You"
-              color="#FF9F43"
+              color="#C084FC"
               seen={false}
               profileImage={user?.profileImage}
               storyCount={myStory.stories?.length || 1}
               isOwn
             />
           ) : (
-            <StoryAvatar isAdd uploading={uploading} color="#FF9F43" />
+            <StoryAvatar isAdd uploading={uploading} color="#C084FC" />
           )}
         </Pressable>
 

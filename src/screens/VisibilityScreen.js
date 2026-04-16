@@ -36,7 +36,7 @@ export default function VisibilityScreen({ onBack }) {
   };
 
   const getOptionColor = (val) => {
-    if (val === 'Everyone') return '#FF9F43';
+    if (val === 'Everyone') return '#C084FC';
     if (val === 'Friends Only') return '#3B82F6';
     return '#EF4444';
   };
@@ -93,7 +93,7 @@ export default function VisibilityScreen({ onBack }) {
           <View style={S.infoCardInner}>
             <View style={S.infoIconWrap}>
               <View style={S.infoIconRing}>
-                <Eye size={rs(26)} color="#FF9F43" />
+                <Eye size={rs(26)} color="#C084FC" />
               </View>
             </View>
             <Text style={S.infoTitle}>Control Your Visibility</Text>
@@ -119,14 +119,14 @@ export default function VisibilityScreen({ onBack }) {
         {/* PROFILE SECTION */}
         <View style={S.section}>
           <View style={S.sectionHeaderRow}>
-            <View style={[S.sectionAccent, { backgroundColor: '#FF9F43' }]} />
-            <UserCheck size={rs(15)} color="#FF9F43" />
-            <Text style={[S.sectionTitle, { color: '#FF9F43' }]}>PROFILE</Text>
+            <View style={[S.sectionAccent, { backgroundColor: '#C084FC' }]} />
+            <UserCheck size={rs(15)} color="#C084FC" />
+            <Text style={[S.sectionTitle, { color: '#C084FC' }]}>PROFILE</Text>
           </View>
           <View style={S.sectionItems}>
-            {renderItem('Profile Photo', 'Who can see your photo', ImgIcon, '#FF9F43', profilePhoto, setProfilePhoto)}
-            {renderItem('Bio', 'Who can see your bio', MessageCircle, '#FF9F43', bio, setBio)}
-            {renderItem('Online Status', 'Show when you are online', Activity, '#FF9F43', onlineStatus, setOnlineStatus)}
+            {renderItem('Profile Photo', 'Who can see your photo', ImgIcon, '#C084FC', profilePhoto, setProfilePhoto)}
+            {renderItem('Bio', 'Who can see your bio', MessageCircle, '#C084FC', bio, setBio)}
+            {renderItem('Online Status', 'Show when you are online', Activity, '#C084FC', onlineStatus, setOnlineStatus)}
             {renderItem('Last Seen', 'Your last active time', Clock, '#3B82F6', lastSeen, setLastSeen)}
           </View>
         </View>
@@ -134,15 +134,15 @@ export default function VisibilityScreen({ onBack }) {
         {/* ACTIVITY SECTION */}
         <View style={S.section}>
           <View style={S.sectionHeaderRow}>
-            <View style={[S.sectionAccent, { backgroundColor: '#FF9F43' }]} />
-            <Wine size={rs(15)} color="#FF9F43" />
-            <Text style={[S.sectionTitle, { color: '#FF9F43' }]}>ACTIVITY</Text>
+            <View style={[S.sectionAccent, { backgroundColor: '#C084FC' }]} />
+            <Wine size={rs(15)} color="#C084FC" />
+            <Text style={[S.sectionTitle, { color: '#C084FC' }]}>ACTIVITY</Text>
           </View>
           <View style={S.sectionItems}>
-            {renderItem('Stories', 'Who can view your stories', Eye, '#FF9F43', stories, setStories)}
-            {renderItem('Drink History', 'Who can see your sessions', Wine, '#FF9F43', drinkHistory, setDrinkHistory)}
+            {renderItem('Stories', 'Who can view your stories', Eye, '#C084FC', stories, setStories)}
+            {renderItem('Drink History', 'Who can see your sessions', Wine, '#C084FC', drinkHistory, setDrinkHistory)}
             {renderItem('Favorites', 'Your favorite bars & drinks', Heart, '#EF4444', favorites, setFavorites)}
-            {renderItem('Location', 'Share your location', MapPin, '#FF9F43', location, setLocation)}
+            {renderItem('Location', 'Share your location', MapPin, '#C084FC', location, setLocation)}
           </View>
         </View>
 
@@ -210,10 +210,10 @@ const S = StyleSheet.create({
     borderRadius: rs(22),
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.12)',
+    borderColor: 'rgba(192,132,252,0.12)',
     ...Platform.select({
       ios: {
-        shadowColor: '#FF9F43',
+        shadowColor: '#C084FC',
         shadowOffset: { width: 0, height: rs(6) },
         shadowOpacity: 0.35,
         shadowRadius: rs(16),
@@ -231,7 +231,7 @@ const S = StyleSheet.create({
     width: rs(64),
     height: rs(64),
     borderRadius: rs(22),
-    backgroundColor: 'rgba(255,159,67,0.06)',
+    backgroundColor: 'rgba(192,132,252,0.06)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: rp(16),
@@ -240,11 +240,11 @@ const S = StyleSheet.create({
     width: rs(48),
     height: rs(48),
     borderRadius: rs(20),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
   infoTitle: {
     color: '#252936',
@@ -320,7 +320,7 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(18),
     ...Platform.select({
       ios: {
-        shadowColor: '#FF9F43',
+        shadowColor: '#C084FC',
         shadowOffset: { width: 0, height: rs(2) },
         shadowOpacity: 0.04,
         shadowRadius: rs(8),

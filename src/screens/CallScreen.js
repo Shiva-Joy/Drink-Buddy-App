@@ -20,7 +20,7 @@ import socketService from '../services/socket';
 
 const { width: SW, height: SH } = Dimensions.get('window');
 
-function CallAvatar({ name, size = 110, color = '#FF9F43' }) {
+function CallAvatar({ name, size = 110, color = '#C084FC' }) {
   return (
     <View style={[styles.avatar, {
       width: rs(size),
@@ -47,7 +47,7 @@ export default function CallScreen({ callData, onEnd }) {
   const { callId, type, isIncoming, callerName, receiverName, receiverColor, callerId, receiverId, offer } = callData;
 
   const otherName = isIncoming ? callerName : receiverName;
-  const otherColor = receiverColor || '#FF9F43';
+  const otherColor = receiverColor || '#C084FC';
 
   // Check if user is online to show "Ringing..." vs "Calling..."
   const [status, setStatus] = useState(isIncoming ? 'incoming' : 'calling');
@@ -352,7 +352,7 @@ export default function CallScreen({ callData, onEnd }) {
         {/* Call type badge */}
         <View style={styles.typeBadge}>
           <View style={styles.typeBadgeIcon}>
-            {type === 'video' ? <Video size={rs(13)} color="#FF9F43" /> : <Phone size={rs(13)} color="#FF9F43" />}
+            {type === 'video' ? <Video size={rs(13)} color="#C084FC" /> : <Phone size={rs(13)} color="#C084FC" />}
           </View>
           <Text color="#6B7280" fontSize={rf(11)} fontWeight="700" letterSpacing={0.8} textTransform="uppercase">
             {type === 'video' ? 'Video Call' : 'Voice Call'}
@@ -393,7 +393,7 @@ export default function CallScreen({ callData, onEnd }) {
             </View>
           )}
           <Text
-            color={isActive ? '#FF9F43' : isEnded ? '#EF4444' : status === 'ringing' ? '#3B82F6' : '#9CA3AF'}
+            color={isActive ? '#C084FC' : isEnded ? '#EF4444' : status === 'ringing' ? '#3B82F6' : '#9CA3AF'}
             fontSize={rf(15)}
             fontWeight="700"
             letterSpacing={isActive ? 1.5 : 0.3}
@@ -406,7 +406,7 @@ export default function CallScreen({ callData, onEnd }) {
         {isActive && (
           <View style={styles.connectionBadge}>
             <View style={[styles.connectionDot, {
-              backgroundColor: connectionState === 'connected' ? '#FF9F43' : '#FF9F43',
+              backgroundColor: connectionState === 'connected' ? '#C084FC' : '#C084FC',
             }]} />
             <Text color="#9CA3AF" fontSize={rf(10)} fontWeight="600" letterSpacing={0.3}>
               {connectionState === 'connected' ? 'Stable connection' : connectionState === 'checking' ? 'Connecting...' : ''}
@@ -425,7 +425,7 @@ export default function CallScreen({ callData, onEnd }) {
               onPress={handleMute}
             />
             <ControlButton
-              icon={speakerOn ? <Volume2 size={rs(22)} color="#FF9F43" /> : <VolumeX size={rs(22)} color="#252936" />}
+              icon={speakerOn ? <Volume2 size={rs(22)} color="#C084FC" /> : <VolumeX size={rs(22)} color="#252936" />}
               label="Speaker"
               active={speakerOn}
               activeColor="#DCFCE7"
@@ -448,7 +448,7 @@ export default function CallScreen({ callData, onEnd }) {
           {status === 'incoming' ? (
             <View style={styles.incomingActions}>
               <ActionButton color="#EF4444" icon={<PhoneOff size={rs(26)} color="#fff" />} label="Decline" onPress={handleDecline} />
-              <ActionButton color="#FF9F43" icon={<Phone size={rs(26)} color="#FFFFFF" />} label="Accept" onPress={handleAccept} />
+              <ActionButton color="#C084FC" icon={<Phone size={rs(26)} color="#FFFFFF" />} label="Accept" onPress={handleAccept} />
             </View>
           ) : isEnded ? (
             <View style={styles.endedActions}>
@@ -498,7 +498,7 @@ function ControlButton({ icon, label, active, activeColor, onPress }) {
 }
 
 function ActionButton({ color, icon, label, onPress }) {
-  const isAccept = color === '#FF9F43';
+  const isAccept = color === '#C084FC';
   const isDecline = color === '#EF4444';
   const isNeutral = !isAccept && !isDecline;
 
@@ -570,7 +570,7 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: 'rgba(255,255,255,0.9)',
     zIndex: 10,
-    shadowColor: '#FF9F43',
+    shadowColor: '#C084FC',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 16,
@@ -583,7 +583,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.45)',
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.2)',
+    borderColor: 'rgba(192,132,252,0.2)',
   },
   content: {
     flex: 1, alignItems: 'center', justifyContent: 'center',
@@ -598,7 +598,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rs(8),
-    shadowColor: '#FF9F43',
+    shadowColor: '#C084FC',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.35,
     shadowRadius: 14,
@@ -641,7 +641,7 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#FF9F43',
+    shadowColor: '#C084FC',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 16,
@@ -674,7 +674,7 @@ const styles = StyleSheet.create({
     width: rs(8),
     height: rs(8),
     borderRadius: rs(4),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
   },
   connectionBadge: {
     flexDirection: 'row',
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(0,0,0,0.06)',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#FF9F43',
+    shadowColor: '#C084FC',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.35,
     shadowRadius: 14,
@@ -753,7 +753,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   actionBtnAccept: {
-    shadowColor: '#FF9F43',
+    shadowColor: '#C084FC',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 16,
@@ -767,7 +767,7 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   actionBtnNeutral: {
-    shadowColor: '#FF9F43',
+    shadowColor: '#C084FC',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.35,
     shadowRadius: 14,

@@ -265,7 +265,7 @@ export default function ChatBotScreen({ onBack }) {
                 {QUICK_QUESTIONS.map((q, i) => (
                   <TouchableOpacity key={i} activeOpacity={0.8} onPress={() => handleSend(q)}>
                     <View style={S.chip}>
-                      <Text color="#FF9F43" fontSize={rf(12)} fontWeight="600" style={{ fontFamily: F.medium }}>{q}</Text>
+                      <Text color="#C084FC" fontSize={rf(12)} fontWeight="600" style={{ fontFamily: F.medium }}>{q}</Text>
                     </View>
                   </TouchableOpacity>
                 ))}
@@ -301,7 +301,7 @@ export default function ChatBotScreen({ onBack }) {
               returnKeyType="send"
               editable={!typing}
               multiline={false}
-              selectionColor="#FF9F43"
+              selectionColor="#C084FC"
             />
           </View>
           <TouchableOpacity
@@ -310,7 +310,7 @@ export default function ChatBotScreen({ onBack }) {
             disabled={!input.trim() || typing}
             style={[S.sendBtn, { opacity: input.trim() && !typing ? 1 : 0.35 }]}
           >
-            <LinearGradient colors={['#FF9F43', '#FF6B35']} style={[StyleSheet.absoluteFill, { borderRadius: rs(24) }]} />
+            <LinearGradient colors={['#C084FC', '#EC4899']} style={[StyleSheet.absoluteFill, { borderRadius: rs(24) }]} />
             <Send size={rs(18)} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
@@ -343,7 +343,7 @@ const S = StyleSheet.create({
   welcomeChipsArea: { paddingHorizontal: rp(20), alignItems: 'center' },
   chipsList: { flexDirection: 'row', flexWrap: 'wrap', gap: rp(8), justifyContent: 'center' },
   chip: {
-    backgroundColor: 'rgba(255,159,67,0.08)', borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)',
+    backgroundColor: 'rgba(192,132,252,0.08)', borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)',
     borderRadius: rs(18), paddingHorizontal: rp(14), paddingVertical: rp(8),
   },
 
@@ -353,11 +353,11 @@ const S = StyleSheet.create({
   msgRowMe: { flexDirection: 'row-reverse' },
   botBubbleAvatar: {
     width: rs(30), height: rs(30), borderRadius: rs(15),
-    backgroundColor: 'rgba(255,159,67,0.12)', borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)',
+    backgroundColor: 'rgba(192,132,252,0.12)', borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)',
     alignItems: 'center', justifyContent: 'center',
   },
   bubble: { borderRadius: rs(18), paddingHorizontal: rp(14), paddingVertical: rp(10) },
-  bubbleMe: { backgroundColor: '#FF9F43', borderBottomRightRadius: rs(6) },
+  bubbleMe: { backgroundColor: '#C084FC', borderBottomRightRadius: rs(6) },
   bubbleBot: {
     backgroundColor: 'rgba(255,255,255,0.06)',
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
@@ -378,7 +378,7 @@ const S = StyleSheet.create({
     borderRadius: rs(18), borderBottomLeftRadius: rs(6),
     paddingHorizontal: rp(16), paddingVertical: rp(14),
   },
-  typingDot: { width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: '#FF9F43' },
+  typingDot: { width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: '#C084FC' },
 
   // Input
   inputBar: {

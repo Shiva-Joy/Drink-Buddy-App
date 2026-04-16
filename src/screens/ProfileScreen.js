@@ -88,12 +88,12 @@ export default function ProfileScreen({ onLogout }) {
   const tags = (user?.interestTags && user.interestTags.length > 0)
     ? user.interestTags
     : ['Wine', 'Beer', 'Social'];
-  const tagColors = ['#FF9F43', '#3B82F6', '#FFB347', '#10B981', '#8B5CF6', '#EF4444', '#F59E0B', '#FF9F43'];
+  const tagColors = ['#C084FC', '#3B82F6', '#D8B4FE', '#10B981', '#8B5CF6', '#EF4444', '#F59E0B', '#C084FC'];
 
   const menuItems = [
-    { Icon: Pen, t: 'Edit Profile', sub: null, c: '#FF9F43', bg: 'rgba(255,159,67,0.15)', a: () => setEditOpen(true) },
-    { Icon: Award, t: 'Achievements', sub: `${Math.min(st.sessions, 10)}/38 unlocked`, c: '#FFB347', bg: 'rgba(255,179,71,0.15)', a: () => showToast('Coming soon!', 'info') },
-    { Icon: BarChart3, t: 'Drinking Stats', sub: null, c: '#FF9F43', bg: 'rgba(34,197,94,0.15)', a: () => showToast('Coming soon!', 'info') },
+    { Icon: Pen, t: 'Edit Profile', sub: null, c: '#C084FC', bg: 'rgba(192,132,252,0.15)', a: () => setEditOpen(true) },
+    { Icon: Award, t: 'Achievements', sub: `${Math.min(st.sessions, 10)}/38 unlocked`, c: '#D8B4FE', bg: 'rgba(216,180,254,0.15)', a: () => showToast('Coming soon!', 'info') },
+    { Icon: BarChart3, t: 'Drinking Stats', sub: null, c: '#C084FC', bg: 'rgba(34,197,94,0.15)', a: () => showToast('Coming soon!', 'info') },
     { Icon: Users, t: 'Friends', sub: `${st.friends} friends`, c: '#3B82F6', bg: 'rgba(59,130,246,0.15)', a: () => showToast('Coming soon!', 'info') },
     { Icon: Settings, t: 'Settings', sub: null, c: '#8A8595', bg: 'rgba(255,255,255,0.08)', a: () => setPrivacyOpen(true) },
   ];
@@ -108,13 +108,13 @@ export default function ProfileScreen({ onLogout }) {
   };
 
   const statItems = [
-    { value: formatCount(st.sessions), label: 'Sessions', Icon: Wine, c: '#FF9F43', bg: 'rgba(255,159,67,0.15)' },
-    { value: formatCount(st.drinks), label: 'Drinks', Icon: Activity, c: '#FFB347', bg: 'rgba(255,179,71,0.15)' },
+    { value: formatCount(st.sessions), label: 'Sessions', Icon: Wine, c: '#C084FC', bg: 'rgba(192,132,252,0.15)' },
+    { value: formatCount(st.drinks), label: 'Drinks', Icon: Activity, c: '#D8B4FE', bg: 'rgba(216,180,254,0.15)' },
     { value: `Level ${u.level}`, label: 'Progress', Icon: Calendar, c: '#3B82F6', bg: 'rgba(59,130,246,0.15)' },
   ];
 
   // Use the user's avatar color as a hero accent, otherwise fall back to orange
-  const heroColor = hasAvatar ? user.avatarColor : '#FF9F43';
+  const heroColor = hasAvatar ? user.avatarColor : '#C084FC';
   // Darker shade for gradient bottom
   const heroColorDark = hasAvatar ? user.avatarColor : '#E88A2E';
 
@@ -182,7 +182,7 @@ export default function ProfileScreen({ onLogout }) {
               )}
               {st.rating > 0 && (
                 <View style={S.ratingBadge}>
-                  <Star size={rs(12)} color="#FFFFFF" fill="#FFB347" />
+                  <Star size={rs(12)} color="#FFFFFF" fill="#D8B4FE" />
                   <Text style={S.ratingText}>{st.rating.toFixed(1)}</Text>
                 </View>
               )}
@@ -235,7 +235,7 @@ export default function ProfileScreen({ onLogout }) {
               </Text>
             </View>
             <TouchableOpacity activeOpacity={0.7} onPress={() => setEditOpen(true)}>
-              <Text color="#FF9F43" fontSize={rf(12)} fontWeight="600" style={{ fontFamily: F.semibold }}>
+              <Text color="#C084FC" fontSize={rf(12)} fontWeight="600" style={{ fontFamily: F.semibold }}>
                 Edit
               </Text>
             </TouchableOpacity>
@@ -441,7 +441,7 @@ const S = StyleSheet.create({
   avatarFallback: {
     width: '100%',
     height: '100%',
-    backgroundColor: 'rgba(255,159,67,0.15)',
+    backgroundColor: 'rgba(192,132,252,0.15)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -466,7 +466,7 @@ const S = StyleSheet.create({
     width: rs(34),
     height: rs(34),
     borderRadius: rs(17),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: rs(3),
@@ -566,8 +566,8 @@ const S = StyleSheet.create({
     borderWidth: 1,
     borderLeftWidth: 3,
     borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.2)',
-    borderLeftColor: '#FF9F43',
+    borderColor: 'rgba(192,132,252,0.2)',
+    borderLeftColor: '#C084FC',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
@@ -593,7 +593,7 @@ const S = StyleSheet.create({
     width: rs(4),
     height: rs(18),
     borderRadius: rs(2),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
   },
   infoChipsRow: {
     flexDirection: 'row',
@@ -609,7 +609,7 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(10),
     paddingVertical: rp(5),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
   tagsRow: {
     flexDirection: 'row',
@@ -643,7 +643,7 @@ const S = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1,
     borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.2)',
+    borderColor: 'rgba(192,132,252,0.2)',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
@@ -678,7 +678,7 @@ const S = StyleSheet.create({
     width: rs(28),
     height: rs(28),
     borderRadius: rs(10),
-    backgroundColor: 'rgba(255,159,67,0.08)',
+    backgroundColor: 'rgba(192,132,252,0.08)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -724,6 +724,6 @@ const S = StyleSheet.create({
     width: rs(36),
     height: rs(3),
     borderRadius: rs(2),
-    backgroundColor: 'rgba(255,159,67,0.2)',
+    backgroundColor: 'rgba(192,132,252,0.2)',
   },
 });

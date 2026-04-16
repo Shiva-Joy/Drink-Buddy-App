@@ -191,7 +191,7 @@ export default function ForgotPasswordScreen({ onGoLogin, onSuccess }) {
 
   return (
     <View style={S.root}>
-      <LiquidWave height={hp(35)} color1="#FF9F43" color2="#FF8C1A" waveColor="#1A1A1A" />
+      <LiquidWave height={hp(35)} color1="#C084FC" color2="#A855F7" waveColor="#1A1A1A" />
 
       <View style={S.patternOverlay}>
         <View style={[S.patternShape, { top: hp(8), left: '15%' }]} />
@@ -237,7 +237,7 @@ export default function ForgotPasswordScreen({ onGoLogin, onSuccess }) {
                       autoCapitalize="none"
                       autoCorrect={false}
                       editable={!loading}
-                      selectionColor="#FF9F43"
+                      selectionColor="#C084FC"
                       onSubmitEditing={handleSendOtp}
                       returnKeyType="send"
                     />
@@ -292,7 +292,7 @@ export default function ForgotPasswordScreen({ onGoLogin, onSuccess }) {
                         keyboardType="number-pad"
                         maxLength={i === 0 ? OTP_LEN : 1}
                         editable={!loading}
-                        selectionColor="#FF9F43"
+                        selectionColor="#C084FC"
                         textContentType="oneTimeCode"
                         autoComplete="sms-otp"
                       />
@@ -309,7 +309,7 @@ export default function ForgotPasswordScreen({ onGoLogin, onSuccess }) {
                     </View>
                   ) : (
                     <TouchableOpacity onPress={handleResend} disabled={loading} activeOpacity={0.7} style={S.resendButton}>
-                      <RefreshCw size={rs(13)} color="#FF9F43" />
+                      <RefreshCw size={rs(13)} color="#C084FC" />
                       <Text style={S.resendText}>Resend Code</Text>
                     </TouchableOpacity>
                   )}
@@ -328,7 +328,7 @@ export default function ForgotPasswordScreen({ onGoLogin, onSuccess }) {
                       onChangeText={setNewPassword}
                       secureTextEntry={!showPassword}
                       editable={!loading}
-                      selectionColor="#FF9F43"
+                      selectionColor="#C084FC"
                     />
                     <TouchableOpacity
                       onPress={() => setShowPassword(!showPassword)}
@@ -391,7 +391,7 @@ const S = StyleSheet.create({
     marginBottom: rp(20),
   },
   contentTitle: { fontSize: rf(28), fontFamily: F.bold, color: '#FFFFFF', marginBottom: rp(8) },
-  titleUnderline: { width: rs(40), height: rs(3), backgroundColor: '#FF9F43', borderRadius: rs(2), marginBottom: rp(16) },
+  titleUnderline: { width: rs(40), height: rs(3), backgroundColor: '#C084FC', borderRadius: rs(2), marginBottom: rp(16) },
   contentSubtitle: { fontSize: rf(13), fontFamily: F.regular, color: '#888', marginBottom: rp(24), lineHeight: rf(20) },
 
   inputGroup: { marginBottom: rp(18) },
@@ -412,21 +412,21 @@ const S = StyleSheet.create({
   // ── Fallback OTP banner ──
   fallbackBanner: {
     width: '100%',
-    backgroundColor: 'rgba(255,159,67,0.1)',
+    backgroundColor: 'rgba(192,132,252,0.1)',
     borderRadius: rs(16),
     borderWidth: 1.5,
-    borderColor: 'rgba(255,159,67,0.35)',
+    borderColor: 'rgba(192,132,252,0.35)',
     paddingVertical: rp(14),
     alignItems: 'center',
     marginBottom: rp(20),
   },
   fallbackBannerLabel: {
-    color: 'rgba(255,159,67,0.7)',
+    color: 'rgba(192,132,252,0.7)',
     fontSize: rf(10), fontWeight: '800', fontFamily: F.bold,
     letterSpacing: 2, marginBottom: rp(6),
   },
   fallbackBannerCode: {
-    color: '#FF9F43',
+    color: '#C084FC',
     fontSize: rf(28), fontWeight: '900', fontFamily: F.extrabold,
     letterSpacing: rs(8),
   },
@@ -442,7 +442,7 @@ const S = StyleSheet.create({
     borderWidth: rs(1.5), borderColor: '#3A3A3A',
     alignItems: 'center', justifyContent: 'center',
   },
-  otpBoxFilled: { borderColor: '#FF9F43', backgroundColor: 'rgba(255,159,67,0.08)' },
+  otpBoxFilled: { borderColor: '#C084FC', backgroundColor: 'rgba(192,132,252,0.08)' },
   otpBoxLoading: { opacity: 0.6 },
   otpInput: {
     width: '100%', height: '100%',
@@ -455,22 +455,22 @@ const S = StyleSheet.create({
   timerSection: { alignItems: 'center', marginBottom: rp(20), minHeight: rs(34), justifyContent: 'center' },
   timerRow: { flexDirection: 'row', alignItems: 'baseline' },
   timerLabel: { fontSize: rf(12), fontFamily: F.regular, color: '#888' },
-  timerCount: { fontSize: rf(13), fontFamily: F.bold, color: '#FF9F43' },
+  timerCount: { fontSize: rf(13), fontFamily: F.bold, color: '#C084FC' },
   resendButton: {
     flexDirection: 'row', alignItems: 'center', gap: rp(8),
-    backgroundColor: 'rgba(255,159,67,0.12)', borderRadius: rs(12),
+    backgroundColor: 'rgba(192,132,252,0.12)', borderRadius: rs(12),
     paddingHorizontal: rp(16), paddingVertical: rp(8),
-    borderWidth: rs(1), borderColor: 'rgba(255,159,67,0.3)',
+    borderWidth: rs(1), borderColor: 'rgba(192,132,252,0.3)',
   },
-  resendText: { fontSize: rf(12), fontFamily: F.semibold, color: '#FF9F43' },
+  resendText: { fontSize: rf(12), fontFamily: F.semibold, color: '#C084FC' },
 
   // ── Primary action button ──
   primaryBtn: {
-    height: rs(54), backgroundColor: '#FF9F43', borderRadius: rs(16),
+    height: rs(54), backgroundColor: '#C084FC', borderRadius: rs(16),
     alignItems: 'center', justifyContent: 'center',
     marginTop: rp(8), marginBottom: rp(20),
     ...Platform.select({
-      ios: { shadowColor: '#FF9F43', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8 },
+      ios: { shadowColor: '#C084FC', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8 },
       android: { elevation: 4 },
     }),
   },
@@ -478,5 +478,5 @@ const S = StyleSheet.create({
 
   signinRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
   signinText: { fontSize: rf(13), fontFamily: F.regular, color: '#888' },
-  signinLink: { fontSize: rf(13), fontFamily: F.bold, color: '#FF9F43' },
+  signinLink: { fontSize: rf(13), fontFamily: F.bold, color: '#C084FC' },
 });

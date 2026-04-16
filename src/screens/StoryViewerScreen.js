@@ -16,13 +16,13 @@ const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
 const STORY_DURATION = 5000;
 const VIDEO_DURATION = 15000;
 
-const AVATAR_COLORS = ['#FF9F43', '#FF9F43', '#3B82F6', '#FF9F43', '#FF9F43'];
+const AVATAR_COLORS = ['#C084FC', '#C084FC', '#3B82F6', '#C084FC', '#C084FC'];
 
 const DEMO_MEDIA = [
-  { color: '#FF9F43', label: 'Wine Night' },
-  { color: '#FF9F43', label: 'Cheers' },
+  { color: '#C084FC', label: 'Wine Night' },
+  { color: '#C084FC', label: 'Cheers' },
   { color: '#3B82F6', label: 'New Discovery' },
-  { color: '#FF9F43', label: 'Tasting Notes' },
+  { color: '#C084FC', label: 'Tasting Notes' },
 ];
 
 export default function StoryViewerScreen({ storyGroups, initialIndex = 0, onClose }) {
@@ -351,7 +351,7 @@ export default function StoryViewerScreen({ storyGroups, initialIndex = 0, onClo
                   paddingHorizontal: 10,
                   paddingVertical: 5,
                   borderWidth: 0.5,
-                  borderColor: 'rgba(255,159,67,0.15)',
+                  borderColor: 'rgba(192,132,252,0.15)',
                 }}>
                   <Pause size={13} color="rgba(255,255,255,0.5)" />
                 </View>
@@ -368,7 +368,7 @@ export default function StoryViewerScreen({ storyGroups, initialIndex = 0, onClo
                     paddingHorizontal: 11,
                     paddingVertical: 6,
                     borderWidth: 0.5,
-                    borderColor: 'rgba(255,159,67,0.15)',
+                    borderColor: 'rgba(192,132,252,0.15)',
                   }}>
                     <Eye size={13} color="rgba(255,255,255,0.45)" />
                     <Text color="rgba(255,255,255,0.55)" fontSize={11} fontWeight="700">
@@ -425,9 +425,9 @@ export default function StoryViewerScreen({ storyGroups, initialIndex = 0, onClo
                 paddingHorizontal: 22,
                 paddingVertical: 14,
                 borderWidth: 0.5,
-                borderColor: 'rgba(255,159,67,0.15)',
+                borderColor: 'rgba(192,132,252,0.15)',
                 maxWidth: SCREEN_W * 0.85,
-                shadowColor: '#FF9F43',
+                shadowColor: '#C084FC',
                 shadowOffset: { width: 0, height: 8 },
                 shadowOpacity: 0.3,
                 shadowRadius: 16,

@@ -237,8 +237,8 @@ export default function SessionDetailsScreen({ session, onBack }) {
 
   // ── Stat tiles (locked) ──
   const lockedStats = [
-    { label: 'Drink Type', value: s.alcoholType || 'Unknown', Icon: Wine, color: '#FF9F43' },
-    { label: 'Brand', value: s.alcoholName || '—', Icon: Wine, color: '#FF9F43' },
+    { label: 'Drink Type', value: s.alcoholType || 'Unknown', Icon: Wine, color: '#C084FC' },
+    { label: 'Brand', value: s.alcoholName || '—', Icon: Wine, color: '#C084FC' },
     { label: 'Glasses', value: String(s.drinkCount || 0), Icon: GlassWater, color: '#3B82F6' },
     { label: 'Duration', value: dur > 0 ? durText : '—', Icon: Timer, color: '#10B981' },
   ];
@@ -280,8 +280,8 @@ export default function SessionDetailsScreen({ session, onBack }) {
           <View style={ST.heroAccent} />
           <View style={ST.heroContent}>
             <View style={ST.heroDateBadge}>
-              <Calendar size={rs(11)} color="#FF9F43" />
-              <Text color="#FF9F43" fontSize={rf(10)} fontWeight="800" style={{ fontFamily: F.bold, letterSpacing: 1 }}>
+              <Calendar size={rs(11)} color="#C084FC" />
+              <Text color="#C084FC" fontSize={rf(10)} fontWeight="800" style={{ fontFamily: F.bold, letterSpacing: 1 }}>
                 {fmtDate.toUpperCase()}
               </Text>
             </View>
@@ -300,7 +300,7 @@ export default function SessionDetailsScreen({ session, onBack }) {
             {/* Big drink/duration counters */}
             <View style={ST.heroCounters}>
               <View style={ST.heroCounter}>
-                <Text color="#FF9F43" fontSize={rf(28)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{s.drinkCount || 0}</Text>
+                <Text color="#C084FC" fontSize={rf(28)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{s.drinkCount || 0}</Text>
                 <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="600" style={{ fontFamily: F.medium, marginTop: rp(2), letterSpacing: 0.5, textTransform: 'uppercase' }}>Drinks</Text>
               </View>
               <View style={ST.heroDivider} />
@@ -313,8 +313,8 @@ export default function SessionDetailsScreen({ session, onBack }) {
                   <View style={ST.heroDivider} />
                   <View style={ST.heroCounter}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(4) }}>
-                      <Star size={rs(20)} color="#FFB347" fill="#FFB347" />
-                      <Text color="#FFB347" fontSize={rf(28)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{s.rating}</Text>
+                      <Star size={rs(20)} color="#D8B4FE" fill="#D8B4FE" />
+                      <Text color="#D8B4FE" fontSize={rf(28)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{s.rating}</Text>
                     </View>
                     <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="600" style={{ fontFamily: F.medium, marginTop: rp(2), letterSpacing: 0.5, textTransform: 'uppercase' }}>Rating</Text>
                   </View>
@@ -327,9 +327,9 @@ export default function SessionDetailsScreen({ session, onBack }) {
         {/* ─── EDITABLE: Session Name ─── */}
         <EditableSection
           field="sessionName"
-          icon={<Edit3 size={rs(15)} color="#FF9F43" />}
-          iconColor="#FF9F43"
-          iconBg="rgba(255,159,67,0.15)"
+          icon={<Edit3 size={rs(15)} color="#C084FC" />}
+          iconColor="#C084FC"
+          iconBg="rgba(192,132,252,0.15)"
           title="Session Name"
           value={data.sessionName}
           isEditing={editField === 'sessionName'}
@@ -407,9 +407,9 @@ export default function SessionDetailsScreen({ session, onBack }) {
 
         <EditableSection
           field="budget"
-          icon={<Text style={{ color: '#FFB347', fontSize: rf(14), fontWeight: '900', fontFamily: F.bold }}>₹</Text>}
-          iconColor="#FFB347"
-          iconBg="rgba(255,179,71,0.15)"
+          icon={<Text style={{ color: '#D8B4FE', fontSize: rf(14), fontWeight: '900', fontFamily: F.bold }}>₹</Text>}
+          iconColor="#D8B4FE"
+          iconBg="rgba(216,180,254,0.15)"
           title="Budget"
           value={data.budget > 0 ? `₹${data.budget}` : ''}
           isEditing={editField === 'budget'}
@@ -476,7 +476,7 @@ const ST = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  headerAccent: { width: rs(4), height: rs(28), borderRadius: rs(2), backgroundColor: '#FF9F43' },
+  headerAccent: { width: rs(4), height: rs(28), borderRadius: rs(2), backgroundColor: '#C084FC' },
 
   scrollContent: {
     paddingHorizontal: rp(20),
@@ -495,7 +495,7 @@ const ST = StyleSheet.create({
   },
   heroAccent: {
     height: rs(3),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
   },
   heroContent: {
     padding: rp(20),
@@ -504,13 +504,13 @@ const ST = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(6),
-    backgroundColor: 'rgba(255,159,67,0.1)',
+    backgroundColor: 'rgba(192,132,252,0.1)',
     paddingHorizontal: rp(10),
     paddingVertical: rp(4),
     borderRadius: rs(8),
     alignSelf: 'flex-start',
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.2)',
+    borderColor: 'rgba(192,132,252,0.2)',
   },
   heroThemeRow: {
     flexDirection: 'row',

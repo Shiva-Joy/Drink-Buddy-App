@@ -69,21 +69,21 @@ export default function BarsDetailsScreen({ bar, onBack }) {
   const ratingNum = parseFloat(bar.rating) || 0;
 
   const amenities = [
-    { Icon: Music, label: 'Live Music', color: '#FF9F43' },
+    { Icon: Music, label: 'Live Music', color: '#C084FC' },
     { Icon: Armchair, label: 'Seating', color: '#E67A30' },
-    { Icon: UtensilsCrossed, label: 'Food', color: '#FF9F43' },
+    { Icon: UtensilsCrossed, label: 'Food', color: '#C084FC' },
     { Icon: GlassWater, label: 'Cocktails', color: '#3B82F6' },
-    { Icon: Wifi, label: 'Wi-Fi', color: '#FFB347' },
-    { Icon: Zap, label: 'Charging', color: '#FF9F43' },
+    { Icon: Wifi, label: 'Wi-Fi', color: '#D8B4FE' },
+    { Icon: Zap, label: 'Charging', color: '#C084FC' },
   ];
 
   const amenityItemWidth = (wp(100) - rp(36) - rp(20)) / 3;
 
   const menu = [
-    { name: 'House Red Wine', price: '$12', desc: 'Full-bodied, rich berry notes', color: '#FF9F43' },
+    { name: 'House Red Wine', price: '$12', desc: 'Full-bodied, rich berry notes', color: '#C084FC' },
     { name: 'Craft Cocktail', price: '$15', desc: 'Signature blend, seasonal fruits', color: '#E67A30' },
-    { name: 'Whiskey Sour', price: '$14', desc: 'Classic, smooth finish', color: '#FF9F43' },
-    { name: 'Cheese Platter', price: '$18', desc: 'Artisan selection, paired crackers', color: '#FF9F43' },
+    { name: 'Whiskey Sour', price: '$14', desc: 'Classic, smooth finish', color: '#C084FC' },
+    { name: 'Cheese Platter', price: '$18', desc: 'Artisan selection, paired crackers', color: '#C084FC' },
   ];
 
   const reviews = [
@@ -112,7 +112,7 @@ export default function BarsDetailsScreen({ bar, onBack }) {
                 <TouchableOpacity activeOpacity={0.7} onPress={toggleFavorite} disabled={savingFav}>
                   <View style={S.heroActionBtn}>
                     {savingFav ? <Spinner size="small" color="#fff" /> : (
-                      <Heart size={rs(17)} color="#fff" fill={saved ? '#FF9F43' : 'transparent'} />
+                      <Heart size={rs(17)} color="#fff" fill={saved ? '#C084FC' : 'transparent'} />
                     )}
                   </View>
                 </TouchableOpacity>
@@ -136,7 +136,7 @@ export default function BarsDetailsScreen({ bar, onBack }) {
               <ArrowLeft size={rs(18)} color="#FFFFFF" />
             </TouchableOpacity>
             <View style={S.heroIconWrap}>
-              <Wine size={rs(40)} color="#FF9F43" />
+              <Wine size={rs(40)} color="#C084FC" />
             </View>
           </View>
         )}
@@ -158,8 +158,8 @@ export default function BarsDetailsScreen({ bar, onBack }) {
             </View>
             <View style={{ flexDirection: 'row', gap: rp(2) }}>
               {[1, 2, 3, 4, 5].map((s) => (
-                <Star key={s} size={rs(14)} color={s <= Math.round(ratingNum) ? '#FF9F43' : '#E5E7EB'}
-                  fill={s <= Math.round(ratingNum) ? '#FF9F43' : 'transparent'} />
+                <Star key={s} size={rs(14)} color={s <= Math.round(ratingNum) ? '#C084FC' : '#E5E7EB'}
+                  fill={s <= Math.round(ratingNum) ? '#C084FC' : 'transparent'} />
               ))}
             </View>
             <Text color="#9CA3AF" fontSize={rf(12)} style={{ fontFamily: F.regular }}>({reviews.length} reviews)</Text>
@@ -180,7 +180,7 @@ export default function BarsDetailsScreen({ bar, onBack }) {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: rp(8), marginBottom: rp(22), paddingHorizontal: rp(20) }}>
             <View style={S.infoPill}>
               <View style={[S.infoPillIcon, { backgroundColor: 'rgba(34,197,94,0.12)' }]}>
-                <DollarSign size={rs(12)} color="#FF9F43" />
+                <DollarSign size={rs(12)} color="#C084FC" />
               </View>
               <Text color="#FFFFFF" fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>{bar.price || '$$'}</Text>
             </View>
@@ -191,15 +191,15 @@ export default function BarsDetailsScreen({ bar, onBack }) {
               <Text color="#FFFFFF" fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>{bar.distance}</Text>
             </View>
             <View style={S.infoPill}>
-              <View style={[S.infoPillIcon, { backgroundColor: 'rgba(255,159,67,0.12)' }]}>
-                <Clock size={rs(12)} color="#FF9F43" />
+              <View style={[S.infoPillIcon, { backgroundColor: 'rgba(192,132,252,0.12)' }]}>
+                <Clock size={rs(12)} color="#C084FC" />
               </View>
               <Text color="#FFFFFF" fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>10AM - 12AM</Text>
             </View>
             {bar.status && (
               <View style={[S.infoPill, { backgroundColor: isOpen ? 'rgba(34,197,94,0.08)' : 'rgba(255,107,107,0.08)' }]}>
-                <View style={{ width: rs(7), height: rs(7), borderRadius: rs(3.5), backgroundColor: isOpen ? '#FF9F43' : '#EF4444' }} />
-                <Text color={isOpen ? '#FF9F43' : '#EF4444'} fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>{bar.status}</Text>
+                <View style={{ width: rs(7), height: rs(7), borderRadius: rs(3.5), backgroundColor: isOpen ? '#C084FC' : '#EF4444' }} />
+                <Text color={isOpen ? '#C084FC' : '#EF4444'} fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>{bar.status}</Text>
               </View>
             )}
           </View>
@@ -244,8 +244,8 @@ export default function BarsDetailsScreen({ bar, onBack }) {
                   <Text color="#FFFFFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold }}>Gallery</Text>
                 </View>
                 <View style={S.galleryCountBadge}>
-                  <Camera size={rs(11)} color="#FF9F43" />
-                  <Text color="#FF9F43" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>{gallery.length}</Text>
+                  <Camera size={rs(11)} color="#C084FC" />
+                  <Text color="#C084FC" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>{gallery.length}</Text>
                 </View>
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: rp(10) }}>
@@ -274,8 +274,8 @@ export default function BarsDetailsScreen({ bar, onBack }) {
               </View>
               <TouchableOpacity activeOpacity={0.7}>
                 <View style={S.seeAllBtn}>
-                  <Text color="#FF9F43" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>Full menu</Text>
-                  <ChevronRight size={rs(12)} color="#FF9F43" />
+                  <Text color="#C084FC" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>Full menu</Text>
+                  <ChevronRight size={rs(12)} color="#C084FC" />
                 </View>
               </TouchableOpacity>
             </View>
@@ -293,7 +293,7 @@ export default function BarsDetailsScreen({ bar, onBack }) {
                     <Text color="rgba(255,255,255,0.6)" fontSize={rf(11)} style={{ fontFamily: F.regular }}>{item.desc}</Text>
                   </View>
                   <View style={S.pricePill}>
-                    <Text color="#FF9F43" fontSize={rf(14)} fontWeight="800" style={{ fontFamily: F.bold }}>{item.price}</Text>
+                    <Text color="#C084FC" fontSize={rf(14)} fontWeight="800" style={{ fontFamily: F.bold }}>{item.price}</Text>
                   </View>
                 </View>
               ))}
@@ -310,14 +310,14 @@ export default function BarsDetailsScreen({ bar, onBack }) {
                   <Text color="#FFFFFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold }}>Reviews</Text>
                 </View>
                 <View style={S.ratingBadge}>
-                  <Star size={rs(10)} color="#FF9F43" fill="#FF9F43" />
-                  <Text color="#FF9F43" fontSize={rf(12)} fontWeight="800" style={{ fontFamily: F.bold }}>{bar.rating}</Text>
+                  <Star size={rs(10)} color="#C084FC" fill="#C084FC" />
+                  <Text color="#C084FC" fontSize={rf(12)} fontWeight="800" style={{ fontFamily: F.bold }}>{bar.rating}</Text>
                 </View>
               </View>
               <TouchableOpacity activeOpacity={0.7}>
                 <View style={S.seeAllBtn}>
-                  <Text color="#FF9F43" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>See all</Text>
-                  <ChevronRight size={rs(12)} color="#FF9F43" />
+                  <Text color="#C084FC" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>See all</Text>
+                  <ChevronRight size={rs(12)} color="#C084FC" />
                 </View>
               </TouchableOpacity>
             </View>
@@ -334,7 +334,7 @@ export default function BarsDetailsScreen({ bar, onBack }) {
                       <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700" style={{ fontFamily: F.semibold }}>{review.author}</Text>
                       <View style={{ flexDirection: 'row', gap: rp(2), marginTop: rp(3) }}>
                         {[...Array(5)].map((_, j) => (
-                          <Star key={j} size={rs(10)} color={j < review.rating ? '#FF9F43' : 'rgba(255,255,255,0.2)'} fill={j < review.rating ? '#FF9F43' : 'transparent'} />
+                          <Star key={j} size={rs(10)} color={j < review.rating ? '#C084FC' : 'rgba(255,255,255,0.2)'} fill={j < review.rating ? '#C084FC' : 'transparent'} />
                         ))}
                       </View>
                     </View>
@@ -480,11 +480,11 @@ const S = StyleSheet.create({
     width: rs(80),
     height: rs(80),
     borderRadius: rs(20),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.2)',
+    borderColor: 'rgba(192,132,252,0.2)',
   },
 
   /* Floating Name Card - Modern */
@@ -496,7 +496,7 @@ const S = StyleSheet.create({
     padding: rp(18),
     borderWidth: 1,
     borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
     marginBottom: rp(20),
     zIndex: 5,
   },
@@ -504,7 +504,7 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(4),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
     paddingHorizontal: rp(10),
     paddingVertical: rp(5),
     borderRadius: rs(10),
@@ -513,7 +513,7 @@ const S = StyleSheet.create({
     width: rs(5),
     height: rs(5),
     borderRadius: rs(3),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
   },
 
   /* Section header - Cleaner */
@@ -527,7 +527,7 @@ const S = StyleSheet.create({
     width: rs(4),
     height: rs(20),
     borderRadius: rs(2),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
   },
 
   /* Info Pills - Modern */
@@ -540,7 +540,7 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(12),
     paddingVertical: rp(10),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
   infoPillIcon: {
     width: rs(24),
@@ -557,8 +557,8 @@ const S = StyleSheet.create({
     padding: rp(16),
     borderWidth: 1,
     borderLeftWidth: 3,
-    borderColor: 'rgba(255,159,67,0.15)',
-    borderLeftColor: '#FF9F43',
+    borderColor: 'rgba(192,132,252,0.15)',
+    borderLeftColor: '#C084FC',
   },
 
   /* Amenities - Modern Cards */
@@ -569,7 +569,7 @@ const S = StyleSheet.create({
     paddingVertical: rp(14),
     paddingHorizontal: rp(6),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
   amenityIcon: {
     width: rs(40),
@@ -584,7 +584,7 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(4),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
     paddingHorizontal: rp(10),
     paddingVertical: rp(5),
     borderRadius: rs(10),
@@ -596,7 +596,7 @@ const S = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: 'rgba(0,0,0,0.3)',
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
   galleryImg: {
     width: '100%',
@@ -627,7 +627,7 @@ const S = StyleSheet.create({
     paddingVertical: rp(14),
     paddingHorizontal: rp(14),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
   menuAccentLine: {
     width: rs(3),
@@ -650,7 +650,7 @@ const S = StyleSheet.create({
     justifyContent: 'center',
   },
   pricePill: {
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
     borderRadius: rs(10),
     paddingHorizontal: rp(12),
     paddingVertical: rp(6),
@@ -661,7 +661,7 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(4),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
     paddingHorizontal: rp(8),
     paddingVertical: rp(4),
     borderRadius: rs(8),
@@ -672,13 +672,13 @@ const S = StyleSheet.create({
     paddingVertical: rp(14),
     paddingHorizontal: rp(14),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
   reviewAvatar: {
     width: rs(44),
     height: rs(44),
     borderRadius: rs(12),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -694,7 +694,7 @@ const S = StyleSheet.create({
     width: rs(3),
     height: '100%',
     minHeight: rs(20),
-    backgroundColor: 'rgba(255,159,67,0.3)',
+    backgroundColor: 'rgba(192,132,252,0.3)',
     borderRadius: rs(2),
   },
 
@@ -709,7 +709,7 @@ const S = StyleSheet.create({
     paddingBottom: safeBottom + rp(14),
     backgroundColor: 'rgba(26,29,41,0.95)',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,159,67,0.15)',
+    borderTopColor: 'rgba(192,132,252,0.15)',
   },
   bottomBarInner: {
     flexDirection: 'row',
@@ -719,7 +719,7 @@ const S = StyleSheet.create({
     flex: 1,
     height: rs(50),
     borderRadius: rs(14),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -735,7 +735,7 @@ const S = StyleSheet.create({
     justifyContent: 'center',
     gap: rp(8),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
 
   /* Modal - Modern */
@@ -778,6 +778,6 @@ const S = StyleSheet.create({
     borderColor: 'transparent',
   },
   modalThumbActive: {
-    borderColor: '#FF9F43',
+    borderColor: '#C084FC',
   },
 });

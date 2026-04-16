@@ -143,7 +143,7 @@ export default function AvatarsScreen({ currentAvatarId, onSelect, onBack }) {
         </TouchableOpacity>
         <View style={{ flex: 1, alignItems: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6) }}>
-            <Sparkles size={rs(14)} color="#FF9F43" />
+            <Sparkles size={rs(14)} color="#C084FC" />
             <Text style={S.title}>Pick Your Vibe</Text>
           </View>
           <Text style={S.subtitle}>{AVATARS.length} unique avatars</Text>
@@ -331,9 +331,9 @@ const S = StyleSheet.create({
   },
   confirmBtn: {
     flexDirection: 'row', alignItems: 'center', gap: rp(6),
-    backgroundColor: '#FF9F43', paddingHorizontal: rp(18), paddingVertical: rp(12),
+    backgroundColor: '#C084FC', paddingHorizontal: rp(18), paddingVertical: rp(12),
     borderRadius: rs(14),
-    shadowColor: '#FF9F43', shadowOffset: { width: 0, height: 4 },
+    shadowColor: '#C084FC', shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3, shadowRadius: 8, elevation: 6,
   },
   confirmText: {

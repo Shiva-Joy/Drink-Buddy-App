@@ -75,7 +75,7 @@ const THEMES = {
   classic: {
     id: 'classic', label: 'Classic', icon: '🍷',
     gradient: ['#1F1B0F', '#1A1D29', '#0A0A0F'],
-    accent: '#FF9F43',
+    accent: '#C084FC',
     description: 'Calm orange vibes',
   },
   party: {
@@ -923,7 +923,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
               {/* Locked stats */}
               <View style={S.statsRow}>
                 <View style={S.statBlock}>
-                  <View style={S.lockRow}><GlassWater size={rs(18)} color="#FF9F43" /><Lock size={rs(10)} color="rgba(255,255,255,0.2)" /></View>
+                  <View style={S.lockRow}><GlassWater size={rs(18)} color="#C084FC" /><Lock size={rs(10)} color="rgba(255,255,255,0.2)" /></View>
                   <Text color="#FFF" fontSize={rf(36)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{count}</Text>
                   <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)} style={{ fontFamily: F.medium }}>drinks</Text>
                 </View>
@@ -1038,7 +1038,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
       <View style={[S.container, { justifyContent: 'center', alignItems: 'center' }]}>
         {/* Particle confetti */}
         {particlesA.map((p, i) => {
-          const colors = [themeObj.accent, '#FFB347', '#10B981', '#3B82F6', '#A78BFA', '#EC4899'];
+          const colors = [themeObj.accent, '#D8B4FE', '#10B981', '#3B82F6', '#A78BFA', '#EC4899'];
           const color = colors[i % colors.length];
           return (
             <Animated.View
@@ -1078,7 +1078,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
             <>
               <View style={{ width: 1, height: rs(32), backgroundColor: 'rgba(255,255,255,0.1)' }} />
               <View style={S.doneStat}>
-                <Text color="#FFB347" fontSize={rf(24)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{rating}.0</Text>
+                <Text color="#D8B4FE" fontSize={rf(24)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{rating}.0</Text>
                 <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="600" style={{ fontFamily: F.medium }}>rating</Text>
               </View>
             </>

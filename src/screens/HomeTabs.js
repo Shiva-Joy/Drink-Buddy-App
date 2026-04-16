@@ -143,12 +143,12 @@ function BottomTabBar({ activeIndex, onTabPress, user, onCenterPress }) {
                 >
                   <tab.Icon 
                     size={rs(24)} 
-                    color={active ? '#FF9F43' : 'rgba(255,255,255,0.4)'} 
+                    color={active ? '#C084FC' : 'rgba(255,255,255,0.4)'} 
                     strokeWidth={active ? 2.8 : 2.2} 
                   />
                   <Animated.View style={{ opacity: scaleAnims[index] }}>
                     <Text 
-                      color={active ? '#FF9F43' : 'rgba(255,255,255,0.4)'} 
+                      color={active ? '#C084FC' : 'rgba(255,255,255,0.4)'} 
                       fontSize={rf(9)} 
                       fontWeight="700"
                       marginTop={rp(4)}
@@ -346,7 +346,7 @@ export default function HomeTabs({ onLogout }) {
         receiverId: friend.id || friend._id,
         receiverName: friend.name || `${friend.firstName || ''} ${friend.lastName || ''}`.trim(),
         receiverImage: friend.profileImage,
-        receiverColor: friend.color || '#FF9F43',
+        receiverColor: friend.color || '#C084FC',
         type: normalizeType(type),
         isIncoming: false,
       };
@@ -594,16 +594,16 @@ export default function HomeTabs({ onLogout }) {
   }).length;
 
   const activityItems = [
-    { title: 'Favorites', Icon: Heart, count: String(favCount), color: '#FF9F43', bg: 'rgba(255,159,67,0.15)', sub: 'Your saved places', action: () => setFavoritesOpen(true) },
-    { title: 'Achievements', Icon: Award, count: String(Math.min(computedTotalSessions, 10)), color: '#FFB347', bg: 'rgba(255,179,71,0.15)', sub: 'Badges & rewards', action: () => setAchievementsOpen(true) },
+    { title: 'Favorites', Icon: Heart, count: String(favCount), color: '#C084FC', bg: 'rgba(192,132,252,0.15)', sub: 'Your saved places', action: () => setFavoritesOpen(true) },
+    { title: 'Achievements', Icon: Award, count: String(Math.min(computedTotalSessions, 10)), color: '#D8B4FE', bg: 'rgba(216,180,254,0.15)', sub: 'Badges & rewards', action: () => setAchievementsOpen(true) },
   ];
 
   const renderContent = () => {
     if (isHome) {
       const shortcuts = [
-        { label: 'Room', Icon: Users, color: '#FF9F43', action: () => setActiveIndex(1) },
+        { label: 'Room', Icon: Users, color: '#C084FC', action: () => setActiveIndex(1) },
         { label: 'Bars', Icon: MapPin, color: '#3B82F6', action: () => setActiveIndex(3) },
-        { label: 'Friends', Icon: Users, color: '#FF9F43', action: () => setFriendsOpen(true) },
+        { label: 'Friends', Icon: Users, color: '#C084FC', action: () => setFriendsOpen(true) },
       ];
 
       const recentActivity = sessions.slice(0, 4).map((s, i) => {
@@ -646,7 +646,7 @@ export default function HomeTabs({ onLogout }) {
                 {/* Left: Greeting */}
                 <View style={{ flex: 1 }}>
                   <Text 
-                    color="rgba(255,159,67,0.9)" 
+                    color="rgba(192,132,252,0.9)" 
                     fontSize={rf(10)} 
                     fontWeight="700" 
                     letterSpacing={1.2} 
@@ -712,7 +712,7 @@ export default function HomeTabs({ onLogout }) {
               </Text>
               <View style={{ flex: 1 }} />
               <TouchableOpacity activeOpacity={0.7} onPress={() => setAllStoriesOpen(true)}>
-                <Text color="#FF9F43" fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>
+                <Text color="#C084FC" fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>
                   View All
                 </Text>
               </TouchableOpacity>
@@ -728,9 +728,9 @@ export default function HomeTabs({ onLogout }) {
           {/* ═══ STATS ROW - Compact Horizontal Design ═══ */}
           <Animated.View style={[S.statsRow, { opacity: cardsFade }]}>
             {[
-              { n: computedTotalSessions, l: 'Sessions', c: '#FF9F43', Icon: Wine },
+              { n: computedTotalSessions, l: 'Sessions', c: '#C084FC', Icon: Wine },
               { n: computedTotalDrinks, l: 'Drinks', c: '#3B82F6', Icon: GlassWater },
-              { n: weekSessions, l: 'Week', c: '#FFB347', Icon: Flame },
+              { n: weekSessions, l: 'Week', c: '#D8B4FE', Icon: Flame },
               { n: friendCount, l: 'Friends', c: '#10B981', Icon: Users },
             ].map(({ n, l, c, Icon }, idx) => (
               <View key={l} style={S.statItem}>
@@ -810,8 +810,8 @@ export default function HomeTabs({ onLogout }) {
               <View style={{ flex: 1 }} />
               <TouchableOpacity activeOpacity={0.7} onPress={() => setHistoryOpen(true)}>
                 <View style={S.seeAllBtn}>
-                  <Text color="#FF9F43" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>See All</Text>
-                  <ChevronRight size={rs(12)} color="#FF9F43" />
+                  <Text color="#C084FC" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>See All</Text>
+                  <ChevronRight size={rs(12)} color="#C084FC" />
                 </View>
               </TouchableOpacity>
             </View>
@@ -828,7 +828,7 @@ export default function HomeTabs({ onLogout }) {
                         <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} marginTop={rp(2)} style={{ fontFamily: F.regular }}>{item.time}</Text>
                       </View>
                       <View style={S.activityChevron}>
-                        <ChevronRight size={rs(14)} color="rgba(255,159,67,0.5)" />
+                        <ChevronRight size={rs(14)} color="rgba(192,132,252,0.5)" />
                       </View>
                     </View>
                   </TouchableOpacity>
@@ -837,7 +837,7 @@ export default function HomeTabs({ onLogout }) {
             ) : (
               <View style={S.emptyActivity}>
                 <View style={S.emptyIconWrap}>
-                  <Wine size={rs(24)} color="rgba(255,159,67,0.5)" />
+                  <Wine size={rs(24)} color="rgba(192,132,252,0.5)" />
                 </View>
                 <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700" marginTop={rp(10)} style={{ fontFamily: F.semibold }}>No activity yet</Text>
                 <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} textAlign="center" marginTop={rp(4)} style={{ fontFamily: F.regular }}>Tap + to start your first session</Text>
@@ -917,7 +917,7 @@ export default function HomeTabs({ onLogout }) {
             top: -rs(6), left: -rs(6), right: -rs(6), bottom: -rs(6),
             borderRadius: rs(34),
             borderWidth: 2,
-            borderColor: '#FF9F43',
+            borderColor: '#C084FC',
             opacity: fabGlow.interpolate({ inputRange: [0, 1], outputRange: [0.15, 0.5] }),
           }} />
           {/* Main button */}
@@ -927,7 +927,7 @@ export default function HomeTabs({ onLogout }) {
             borderRadius: rs(28),
             alignItems: 'center',
             justifyContent: 'center',
-            shadowColor: '#FF9F43',
+            shadowColor: '#C084FC',
             shadowOffset: { width: 0, height: 6 },
             shadowOpacity: 0.5,
             shadowRadius: 16,
@@ -936,7 +936,7 @@ export default function HomeTabs({ onLogout }) {
             borderColor: 'rgba(255,255,255,0.2)',
             overflow: 'hidden',
           }}>
-            <LinearGradient colors={['#FF9F43', '#FF6B35']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+            <LinearGradient colors={['#C084FC', '#EC4899']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
             <Text style={{ fontSize: rf(26) }}>🤖</Text>
           </View>
         </Animated.View>
@@ -1003,7 +1003,7 @@ export default function HomeTabs({ onLogout }) {
           {/* Header */}
           <View style={S.pickerHeader}>
             <View style={S.pickerHeaderIcon}>
-              <Wine size={rs(20)} color="#FF9F43" />
+              <Wine size={rs(20)} color="#C084FC" />
             </View>
             <View>
               <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="900" style={{ fontFamily: F.bold }}>Choose your drink</Text>
@@ -1015,9 +1015,9 @@ export default function HomeTabs({ onLogout }) {
           {pickerKbHeight === 0 && (
             <XStack flexWrap="wrap" gap={rp(10)} marginTop={rp(16)} marginBottom={rp(16)}>
               {[
-                { type: 'Wine', icon: Wine, color: '#FF9F43', bg: 'rgba(255,159,67,0.15)', emoji: '🍷' },
-                { type: 'Whiskey', icon: Grape, color: '#FFB347', bg: 'rgba(255,179,71,0.15)', emoji: '🥃' },
-                { type: 'Beer', icon: Star, color: '#FF9F43', bg: 'rgba(134,239,172,0.15)', emoji: '🍺' },
+                { type: 'Wine', icon: Wine, color: '#C084FC', bg: 'rgba(192,132,252,0.15)', emoji: '🍷' },
+                { type: 'Whiskey', icon: Grape, color: '#D8B4FE', bg: 'rgba(216,180,254,0.15)', emoji: '🥃' },
+                { type: 'Beer', icon: Star, color: '#C084FC', bg: 'rgba(134,239,172,0.15)', emoji: '🍺' },
                 { type: 'Vodka', icon: Sparkles, color: '#5CB8FF', bg: 'rgba(103,194,255,0.15)', emoji: '🍸' },
               ].map(({ type, icon: Icon, color, bg, emoji }) => (
                 <Button
@@ -1051,7 +1051,7 @@ export default function HomeTabs({ onLogout }) {
                 style={S.pickerInputText}
                 value={customType}
                 onChangeText={setCustomType}
-                selectionColor="#FF9F43"
+                selectionColor="#C084FC"
                 returnKeyType="go"
                 onSubmitEditing={() => {
                   if (customType.trim()) { handleSelectType(customType.trim()); setCustomType(''); }
@@ -1091,14 +1091,14 @@ export default function HomeTabs({ onLogout }) {
           </View>
 
           <View style={S.pickerHeader}>
-            <View style={[S.pickerHeaderIcon, { backgroundColor: 'rgba(255,159,67,0.2)' }]}>
-              <Award size={rs(20)} color="#FF9F43" />
+            <View style={[S.pickerHeaderIcon, { backgroundColor: 'rgba(192,132,252,0.2)' }]}>
+              <Award size={rs(20)} color="#C084FC" />
             </View>
             <View style={{ flex: 1 }}>
               <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="900" style={{ fontFamily: F.bold }}>Select brand</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6), marginTop: rp(2) }}>
                 <View style={S.selectedTypeBadge}>
-                  <Text color="#FF9F43" fontSize={rf(10)} fontWeight="700">{selectedDrinkType}</Text>
+                  <Text color="#C084FC" fontSize={rf(10)} fontWeight="700">{selectedDrinkType}</Text>
                 </View>
                 <Text color="rgba(255,255,255,0.75)" fontSize={rf(10)}>selected</Text>
               </View>
@@ -1109,8 +1109,8 @@ export default function HomeTabs({ onLogout }) {
           {pickerKbHeight === 0 && (
             <YStack gap={rp(8)} marginBottom={rp(14)}>
               {getBrandsForType(selectedDrinkType).map((brand, idx) => {
-                const colors = ['#FF9F43', '#FFB347', '#5CB8FF', '#FF9F43'];
-                const bgs = ['rgba(255,159,67,0.15)', 'rgba(255,179,71,0.15)', 'rgba(103,194,255,0.15)', 'rgba(134,239,172,0.15)'];
+                const colors = ['#C084FC', '#D8B4FE', '#5CB8FF', '#C084FC'];
+                const bgs = ['rgba(192,132,252,0.15)', 'rgba(216,180,254,0.15)', 'rgba(103,194,255,0.15)', 'rgba(134,239,172,0.15)'];
                 const c = colors[idx % colors.length];
                 const bg = bgs[idx % bgs.length];
                 return (
@@ -1139,14 +1139,14 @@ export default function HomeTabs({ onLogout }) {
             Or type your own brand
           </Text>
           <View style={{ flexDirection: 'row', gap: rp(10), marginBottom: rp(12) }}>
-            <View style={[S.pickerInput, pickerKbHeight > 0 && { borderColor: 'rgba(255,159,67,0.4)' }]}>
+            <View style={[S.pickerInput, pickerKbHeight > 0 && { borderColor: 'rgba(192,132,252,0.4)' }]}>
               <RNTextInput
                 placeholder="Type brand name..."
                 placeholderTextColor="rgba(255,255,255,0.5)"
                 style={S.pickerInputText}
                 value={customBrand}
                 onChangeText={setCustomBrand}
-                selectionColor="#FF9F43"
+                selectionColor="#C084FC"
                 returnKeyType="go"
                 onSubmitEditing={() => {
                   if (customBrand.trim()) { handleSelectBrand(customBrand.trim()); setCustomBrand(''); }
@@ -1156,7 +1156,7 @@ export default function HomeTabs({ onLogout }) {
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={() => { if (customBrand.trim()) { handleSelectBrand(customBrand.trim()); setCustomBrand(''); } }}
-              style={[S.pickerGoBtn, { backgroundColor: '#FF9F43' }]}
+              style={[S.pickerGoBtn, { backgroundColor: '#C084FC' }]}
             >
               <Text color="#FFFFFF" fontWeight="800" fontSize={rf(14)}>Go</Text>
             </TouchableOpacity>
@@ -1205,7 +1205,7 @@ const S = StyleSheet.create({
     height: rs(70),
     backgroundColor: '#1F2937',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,159,67,0.2)',
+    borderTopColor: 'rgba(192,132,252,0.2)',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
@@ -1239,7 +1239,7 @@ const S = StyleSheet.create({
     borderRadius: rs(16),
   },
   tabItemActive: {
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
   },
   
   /* Center Floating Button */
@@ -1260,7 +1260,7 @@ const S = StyleSheet.create({
     height: rs(90),
     borderRadius: rs(45),
     borderWidth: 1.5,
-    borderColor: 'rgba(255,159,67,0.2)',
+    borderColor: 'rgba(192,132,252,0.2)',
     backgroundColor: 'transparent',
   },
   centerBtnRing2: {
@@ -1269,21 +1269,21 @@ const S = StyleSheet.create({
     height: rs(78),
     borderRadius: rs(39),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
     backgroundColor: 'transparent',
   },
   centerBtnInner: {
     width: rs(66),
     height: rs(66),
     borderRadius: rs(33),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 4,
     borderColor: '#1A1D29',
     ...Platform.select({
       ios: {
-        shadowColor: '#FF9F43',
+        shadowColor: '#C084FC',
         shadowOffset: { width: 0, height: 12 },
         shadowOpacity: 0.6,
         shadowRadius: 24,
@@ -1321,7 +1321,7 @@ const S = StyleSheet.create({
     bottom: 0,
     backgroundColor: '#1F2937',
     borderBottomWidth: 1.5,
-    borderBottomColor: 'rgba(255,159,67,0.25)',
+    borderBottomColor: 'rgba(192,132,252,0.25)',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
@@ -1341,7 +1341,7 @@ const S = StyleSheet.create({
     width: rs(140),
     height: rs(140),
     borderRadius: rs(70),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
   },
   headerGlowOrb2: {
     position: 'absolute',
@@ -1350,7 +1350,7 @@ const S = StyleSheet.create({
     width: rs(120),
     height: rs(120),
     borderRadius: rs(60),
-    backgroundColor: 'rgba(255,179,71,0.08)',
+    backgroundColor: 'rgba(216,180,254,0.08)',
   },
   
   /* Content */
@@ -1375,14 +1375,14 @@ const S = StyleSheet.create({
     width: rs(42), 
     height: rs(42), 
     borderRadius: rs(14),
-    backgroundColor: 'rgba(255,159,67,0.15)',
+    backgroundColor: 'rgba(192,132,252,0.15)',
     alignItems: 'center', 
     justifyContent: 'center',
     borderWidth: 1, 
-    borderColor: 'rgba(255,159,67,0.25)',
+    borderColor: 'rgba(192,132,252,0.25)',
     ...Platform.select({
       ios: {
-        shadowColor: '#FF9F43',
+        shadowColor: '#C084FC',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.15,
         shadowRadius: 6,
@@ -1399,7 +1399,7 @@ const S = StyleSheet.create({
     minWidth: rs(20), 
     height: rs(20), 
     borderRadius: rs(10),
-    backgroundColor: '#FF9F43', 
+    backgroundColor: '#C084FC', 
     alignItems: 'center', 
     justifyContent: 'center',
     borderWidth: 2.5, 
@@ -1407,7 +1407,7 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(4),
     ...Platform.select({
       ios: {
-        shadowColor: '#FF9F43',
+        shadowColor: '#C084FC',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.4,
         shadowRadius: 6,
@@ -1433,7 +1433,7 @@ const S = StyleSheet.create({
     backgroundColor: 'rgba(31,41,55,0.4)',
     borderRadius: rs(14),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.08)',
+    borderColor: 'rgba(192,132,252,0.08)',
   },
   statIconSmall: {
     width: rs(32),
@@ -1450,8 +1450,8 @@ const S = StyleSheet.create({
     padding: rp(18),
     borderWidth: 1,
     borderLeftWidth: 3,
-    borderColor: 'rgba(255,159,67,0.15)',
-    borderLeftColor: '#FF9F43',
+    borderColor: 'rgba(192,132,252,0.15)',
+    borderLeftColor: '#C084FC',
     position: 'relative',
     overflow: 'hidden',
   },
@@ -1461,7 +1461,7 @@ const S = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(255,159,67,0.02)',
+    backgroundColor: 'rgba(192,132,252,0.02)',
   },
   sessionCardHeader: {
     flexDirection: 'row',
@@ -1473,7 +1473,7 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(6),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
     paddingHorizontal: rp(10),
     paddingVertical: rp(6),
     borderRadius: rs(10),
@@ -1482,7 +1482,7 @@ const S = StyleSheet.create({
     width: rs(6),
     height: rs(6),
     borderRadius: rs(3),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
   },
   sessionTimeBadge: {
     flexDirection: 'row',
@@ -1518,7 +1518,7 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
     paddingVertical: rp(12),
     borderRadius: rs(12),
   },
@@ -1537,7 +1537,7 @@ const S = StyleSheet.create({
     width: rs(5),
     height: rs(5),
     borderRadius: rs(2.5),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
   },
 
   /* ── Quick Access Grid - Compact Better Design ── */
@@ -1553,7 +1553,7 @@ const S = StyleSheet.create({
     backgroundColor: 'rgba(31,41,55,0.5)',
     borderRadius: rs(14),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.1)',
+    borderColor: 'rgba(192,132,252,0.1)',
   },
   quickAccessIconWrap: {
     width: rs(44),
@@ -1585,7 +1585,7 @@ const S = StyleSheet.create({
     backgroundColor: 'rgba(31,41,55,0.5)',
     borderRadius: rs(14),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.1)',
+    borderColor: 'rgba(192,132,252,0.1)',
     position: 'relative',
     overflow: 'hidden',
     minHeight: rs(110),
@@ -1596,7 +1596,7 @@ const S = StyleSheet.create({
     right: 0,
     width: '50%',
     height: '100%',
-    backgroundColor: 'rgba(255,159,67,0.02)',
+    backgroundColor: 'rgba(192,132,252,0.02)',
     borderTopRightRadius: rs(14),
     borderBottomRightRadius: rs(14),
   },
@@ -1630,7 +1630,7 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(4),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
     paddingHorizontal: rp(10),
     paddingVertical: rp(5),
     borderRadius: rs(8),
@@ -1643,7 +1643,7 @@ const S = StyleSheet.create({
     marginTop: rp(14),
     borderWidth: 1,
     borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
     overflow: 'hidden',
   },
   activityItem: {
@@ -1655,13 +1655,13 @@ const S = StyleSheet.create({
   },
   activityItemBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,159,67,0.1)',
+    borderBottomColor: 'rgba(192,132,252,0.1)',
   },
   activityEmoji: {
     width: rs(36),
     height: rs(36),
     borderRadius: rs(10),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1669,7 +1669,7 @@ const S = StyleSheet.create({
     width: rs(24),
     height: rs(24),
     borderRadius: rs(8),
-    backgroundColor: 'rgba(255,159,67,0.08)',
+    backgroundColor: 'rgba(192,132,252,0.08)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1681,13 +1681,13 @@ const S = StyleSheet.create({
     marginTop: rp(14),
     borderWidth: 1,
     borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
   emptyIconWrap: {
     width: rs(56),
     height: rs(56),
     borderRadius: rs(14),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1704,41 +1704,41 @@ const S = StyleSheet.create({
     backgroundColor: 'rgba(26,29,41,0.95)', borderTopLeftRadius: rs(20), borderTopRightRadius: rs(20),
     paddingHorizontal: rp(20), paddingTop: rp(14),
     paddingBottom: safeBottom + rp(18),
-    borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)',
+    borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)',
     borderBottomWidth: 0,
   },
   pickerHandle: { alignItems: 'center', paddingVertical: rp(10), marginBottom: rp(6) },
   pickerHandleBar: {
     width: rs(40), height: rs(4), borderRadius: rs(2),
-    backgroundColor: 'rgba(255,159,67,0.3)',
+    backgroundColor: 'rgba(192,132,252,0.3)',
   },
   pickerHeader: {
     flexDirection: 'row', alignItems: 'center', gap: rp(12), marginBottom: rp(10),
   },
   pickerHeaderIcon: {
     width: rs(44), height: rs(44), borderRadius: rs(12),
-    backgroundColor: 'rgba(255,159,67,0.15)',
-    borderWidth: 1, borderColor: 'rgba(255,159,67,0.25)',
+    backgroundColor: 'rgba(192,132,252,0.15)',
+    borderWidth: 1, borderColor: 'rgba(192,132,252,0.25)',
     alignItems: 'center', justifyContent: 'center',
   },
   selectedTypeBadge: {
-    backgroundColor: 'rgba(255,159,67,0.25)', borderRadius: rs(10),
+    backgroundColor: 'rgba(192,132,252,0.25)', borderRadius: rs(10),
     paddingHorizontal: rp(10), paddingVertical: rp(4),
-    borderWidth: 1.5, borderColor: 'rgba(255,159,67,0.4)',
+    borderWidth: 1.5, borderColor: 'rgba(192,132,252,0.4)',
   },
   pickerInput: {
     flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: rs(16),
     borderWidth: 2, borderColor: 'rgba(255,255,255,0.15)',
     paddingHorizontal: rp(16), height: rs(54), justifyContent: 'center',
   },
-  pickerInputFocused: { borderColor: 'rgba(255,159,67,0.5)', backgroundColor: 'rgba(255,255,255,0.12)' },
+  pickerInputFocused: { borderColor: 'rgba(192,132,252,0.5)', backgroundColor: 'rgba(255,255,255,0.12)' },
   pickerInputText: {
     color: '#FFFFFF', fontSize: rf(14), paddingVertical: rp(8),
     backgroundColor: 'transparent', borderWidth: 0,
     ...(Platform.OS === 'web' ? { outlineStyle: 'none' } : {}),
   },
   pickerGoBtn: {
-    height: rs(56), borderRadius: rs(18), backgroundColor: '#FF9F43',
+    height: rs(56), borderRadius: rs(18), backgroundColor: '#C084FC',
     paddingHorizontal: rp(32), alignItems: 'center', justifyContent: 'center',
     shadowColor: '#000', shadowOffset: { width: 0, height: rs(5) },
     shadowOpacity: 0.4, shadowRadius: rs(12), elevation: 6,

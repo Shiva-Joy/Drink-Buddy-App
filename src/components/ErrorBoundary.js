@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
   emoji: {
     fontSize: 48,
     marginBottom: 16,
-    color: '#FF9F43',
+    color: '#C084FC',
   },
   title: {
     fontSize: 22,
@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   button: {
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
     paddingHorizontal: 32,
     paddingVertical: 14,
     borderRadius: 12,

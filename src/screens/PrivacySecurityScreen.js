@@ -33,7 +33,7 @@ function ToggleRow({ label, desc, Icon, color, value, onToggle, loading }) {
       ) : (
         <Switch
           value={value} onValueChange={onToggle}
-          trackColor={{ false: 'rgba(255,255,255,0.15)', true: '#FF9F43' }}
+          trackColor={{ false: 'rgba(255,255,255,0.15)', true: '#C084FC' }}
           thumbColor="#FFFFFF"
           style={{ transform: [{ scale: 0.95 }] }}
         />
@@ -95,7 +95,7 @@ function PasswordModal({ visible, onClose, onSave }) {
         {/* Header with icon */}
         <View style={{ alignItems: 'center', marginBottom: rp(20) }}>
           <View style={S.modalHeaderIcon}>
-            <KeyRound size={rs(22)} color="#FF9F43" />
+            <KeyRound size={rs(22)} color="#C084FC" />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%', marginTop: rp(12) }}>
             <Text color="#FFFFFF" fontSize={rf(18)} fontWeight="700" style={{ fontFamily: F.bold }}>Change Password</Text>
@@ -181,7 +181,7 @@ function SessionsModal({ visible, onClose }) {
         </View>
         {loading ? (
           <View style={{ alignItems: 'center', paddingVertical: rp(30) }}>
-            <Spinner size="large" color="#FF9F43" />
+            <Spinner size="large" color="#C084FC" />
           </View>
         ) : sessions.length === 0 ? (
           <View style={S.emptyState}>
@@ -259,7 +259,7 @@ function BlockedModal({ visible, onClose }) {
           </View>
         </View>
         {loading ? (
-          <View style={{ alignItems: 'center', paddingVertical: rp(30) }}><Spinner size="large" color="#FF9F43" /></View>
+          <View style={{ alignItems: 'center', paddingVertical: rp(30) }}><Spinner size="large" color="#C084FC" /></View>
         ) : blocked.length === 0 ? (
           <View style={S.emptyState}>
             <View style={[S.emptyIconWrap, { backgroundColor: 'rgba(255,107,107,0.15)' }]}>
@@ -281,7 +281,7 @@ function BlockedModal({ visible, onClose }) {
                   </Text>
                 </View>
                 <TouchableOpacity onPress={() => unblock(u._id)} style={[S.sessionRemoveBtn, { backgroundColor: 'rgba(34,197,94,0.15)' }]}>
-                  <Text color="#FF9F43" fontSize={rf(11)} fontWeight="600" style={{ fontFamily: F.medium }}>Unblock</Text>
+                  <Text color="#C084FC" fontSize={rf(11)} fontWeight="600" style={{ fontFamily: F.medium }}>Unblock</Text>
                 </TouchableOpacity>
               </View>
             ))}
@@ -491,7 +491,7 @@ export default function PrivacySecurityScreen({ onBack }) {
         {/* Shield badge at top */}
         <View style={S.shieldBanner}>
           <View style={S.shieldIconWrap}>
-            <Shield size={rs(20)} color="#FF9F43" />
+            <Shield size={rs(20)} color="#C084FC" />
           </View>
           <View style={{ flex: 1 }}>
             <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700" style={{ fontFamily: F.bold }}>Your Privacy Matters</Text>
@@ -501,34 +501,34 @@ export default function PrivacySecurityScreen({ onBack }) {
 
         {/* CHAT PRIVACY */}
         <View style={S.sectionHeader}>
-          <View style={[S.sectionDot, { backgroundColor: '#FF9F43' }]} />
+          <View style={[S.sectionDot, { backgroundColor: '#C084FC' }]} />
           <Text style={S.sectionTitle}>CHAT PRIVACY</Text>
         </View>
         <View style={S.sectionCard}>
-          <ToggleRow label="Read Receipts" desc="Show when you've read messages" Icon={CheckCircle} color="#FF9F43"
+          <ToggleRow label="Read Receipts" desc="Show when you've read messages" Icon={CheckCircle} color="#C084FC"
             value={readReceipts} onToggle={(v) => handleToggle('readReceipts', v, setReadReceipts)} loading={loadingToggles.readReceipts} />
-          <ToggleRow label="Location Sharing" desc="Allow sharing location in chats" Icon={MapPin} color="#FF9F43"
+          <ToggleRow label="Location Sharing" desc="Allow sharing location in chats" Icon={MapPin} color="#C084FC"
             value={locationSharing} onToggle={(v) => handleToggle('locationSharing', v, setLocationSharing)} loading={loadingToggles.locationSharing} />
         </View>
 
         {/* DRINKBOT AI */}
         <View style={S.sectionHeader}>
-          <View style={[S.sectionDot, { backgroundColor: '#FF9F43' }]} />
+          <View style={[S.sectionDot, { backgroundColor: '#C084FC' }]} />
           <Text style={S.sectionTitle}>DRINKBOT AI</Text>
         </View>
         <View style={S.sectionCard}>
-          <ToggleRow label="Show DrinkBot" desc="Display AI chatbot button on home screen" Icon={Sparkles} color="#FF9F43"
+          <ToggleRow label="Show DrinkBot" desc="Display AI chatbot button on home screen" Icon={Sparkles} color="#C084FC"
             value={chatBotEnabled} onToggle={handleChatBotToggle} loading={false} />
         </View>
 
         {/* SECURITY */}
         <View style={S.sectionHeader}>
-          <View style={[S.sectionDot, { backgroundColor: '#FF9F43' }]} />
+          <View style={[S.sectionDot, { backgroundColor: '#C084FC' }]} />
           <Text style={S.sectionTitle}>SECURITY</Text>
         </View>
         <View style={S.sectionCard}>
-          <ActionRow label="Change Password" desc="Update your account password" Icon={KeyRound} color="#FF9F43" onPress={() => setPwModal(true)} />
-          <ActionRow label="Two-Factor Auth" desc="Extra security with 2FA (coming soon)" Icon={Fingerprint} color="#FF9F43" onPress={() => showToast('2FA coming in next update!', 'info')} />
+          <ActionRow label="Change Password" desc="Update your account password" Icon={KeyRound} color="#C084FC" onPress={() => setPwModal(true)} />
+          <ActionRow label="Two-Factor Auth" desc="Extra security with 2FA (coming soon)" Icon={Fingerprint} color="#C084FC" onPress={() => showToast('2FA coming in next update!', 'info')} />
           <ActionRow label="Active Sessions" desc="View & manage logged-in devices" Icon={Smartphone} color="#3B82F6" onPress={() => setSessionsModal(true)} />
         </View>
 
@@ -582,17 +582,17 @@ const S = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: 'rgba(26,29,41,0.95)',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,159,67,0.15)',
+    borderBottomColor: 'rgba(192,132,252,0.15)',
   },
   backBtn: {
     width: rs(40),
     height: rs(40),
     borderRadius: rs(12),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.2)',
+    borderColor: 'rgba(192,132,252,0.2)',
   },
 
   /* Shield banner - Modern */
@@ -607,14 +607,14 @@ const S = StyleSheet.create({
     borderWidth: 1,
     borderLeftWidth: 3,
     borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.15)',
-    borderLeftColor: '#FF9F43',
+    borderColor: 'rgba(192,132,252,0.15)',
+    borderLeftColor: '#C084FC',
   },
   shieldIconWrap: {
     width: rs(44),
     height: rs(44),
     borderRadius: rs(12),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -648,7 +648,7 @@ const S = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1,
     borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
 
   /* Danger zone card - Modern */
@@ -690,9 +690,9 @@ const S = StyleSheet.create({
     width: rs(28),
     height: rs(28),
     borderRadius: rs(10),
-    backgroundColor: 'rgba(255,159,67,0.08)',
+    backgroundColor: 'rgba(192,132,252,0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -714,28 +714,28 @@ const S = StyleSheet.create({
     borderRadius: rs(16),
     borderWidth: 1,
     borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.2)',
+    borderColor: 'rgba(192,132,252,0.2)',
     padding: rp(24),
   },
   modalHeaderIcon: {
     width: rs(56),
     height: rs(56),
     borderRadius: rs(14),
-    backgroundColor: 'rgba(255,159,67,0.15)',
+    backgroundColor: 'rgba(192,132,252,0.15)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.25)',
+    borderColor: 'rgba(192,132,252,0.25)',
   },
   closeBtn: {
     width: rs(32),
     height: rs(32),
     borderRadius: rs(10),
-    backgroundColor: 'rgba(255,159,67,0.08)',
+    backgroundColor: 'rgba(192,132,252,0.08)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
   premiumInputWrap: {
     flexDirection: 'row',
@@ -743,7 +743,7 @@ const S = StyleSheet.create({
     backgroundColor: 'rgba(37,41,54,0.6)',
     borderRadius: rs(12),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
     height: rs(48),
     paddingHorizontal: rp(14),
     gap: rp(8),
@@ -762,7 +762,7 @@ const S = StyleSheet.create({
     height: rs(50),
     borderRadius: rs(14),
     marginTop: rp(10),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
   },
 
   /* Empty state - Modern */
@@ -775,12 +775,12 @@ const S = StyleSheet.create({
     width: rs(56),
     height: rs(56),
     borderRadius: rs(14),
-    backgroundColor: 'rgba(255,159,67,0.08)',
+    backgroundColor: 'rgba(192,132,252,0.08)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: rp(12),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
 
   /* Delete modal - Modern */
@@ -848,9 +848,9 @@ const S = StyleSheet.create({
     borderRadius: rs(12),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,159,67,0.08)',
+    backgroundColor: 'rgba(192,132,252,0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(192,132,252,0.15)',
   },
 
   /* Sessions modal - Modern */
@@ -863,7 +863,7 @@ const S = StyleSheet.create({
     padding: rp(12),
     marginBottom: rp(8),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.1)',
+    borderColor: 'rgba(192,132,252,0.1)',
   },
   sessionIcon: {
     width: rs(40),

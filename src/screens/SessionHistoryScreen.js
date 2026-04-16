@@ -20,13 +20,13 @@ const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'Ju
 
 // Drink type → accent color (for the left bar)
 const DRINK_COLORS = {
-  Wine: '#FF9F43', Whiskey: '#D97706', Beer: '#FBBF24',
+  Wine: '#C084FC', Whiskey: '#D97706', Beer: '#FBBF24',
   Vodka: '#3B82F6', Rum: '#A16207', Tequila: '#EF4444',
   Gin: '#A78BFA', Cocktail: '#EC4899',
 };
 
 function getColor(drinkType) {
-  return DRINK_COLORS[drinkType] || '#FF9F43';
+  return DRINK_COLORS[drinkType] || '#C084FC';
 }
 
 function timeAgo(date) {
@@ -103,10 +103,10 @@ function SessionCard({ session: s, index, onPress, isFaved, onToggleFav, savingF
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
               {savingFav ? (
-                <Spinner size="small" color="#FF9F43" />
+                <Spinner size="small" color="#C084FC" />
               ) : (
                 <Animated.View style={{ transform: [{ scale: heartA }] }}>
-                  <Heart size={rs(18)} color={isFaved ? '#FF9F43' : 'rgba(255,255,255,0.25)'} fill={isFaved ? '#FF9F43' : 'transparent'} />
+                  <Heart size={rs(18)} color={isFaved ? '#C084FC' : 'rgba(255,255,255,0.25)'} fill={isFaved ? '#C084FC' : 'transparent'} />
                 </Animated.View>
               )}
             </TouchableOpacity>
@@ -132,8 +132,8 @@ function SessionCard({ session: s, index, onPress, isFaved, onToggleFav, savingF
                 <View style={S.cardStatDivider} />
                 <View style={S.cardStatItem}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(3) }}>
-                    <Star size={rs(14)} color="#FFB347" fill="#FFB347" />
-                    <Text color="#FFB347" fontSize={rf(22)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{s.rating}</Text>
+                    <Star size={rs(14)} color="#D8B4FE" fill="#D8B4FE" />
+                    <Text color="#D8B4FE" fontSize={rf(22)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{s.rating}</Text>
                   </View>
                   <Text color="rgba(255,255,255,0.35)" fontSize={rf(9)} fontWeight="600" style={{ fontFamily: F.medium, letterSpacing: 0.5 }}>RATING</Text>
                 </View>
@@ -143,7 +143,7 @@ function SessionCard({ session: s, index, onPress, isFaved, onToggleFav, savingF
               <>
                 <View style={S.cardStatDivider} />
                 <View style={S.cardStatItem}>
-                  <Text color="#FFB347" fontSize={rf(22)} fontWeight="900" style={{ fontFamily: F.extrabold }}>₹{s.budget}</Text>
+                  <Text color="#D8B4FE" fontSize={rf(22)} fontWeight="900" style={{ fontFamily: F.extrabold }}>₹{s.budget}</Text>
                   <Text color="rgba(255,255,255,0.35)" fontSize={rf(9)} fontWeight="600" style={{ fontFamily: F.medium, letterSpacing: 0.5 }}>BUDGET</Text>
                 </View>
               </>
@@ -350,7 +350,7 @@ export default function SessionHistoryScreen({ onBack }) {
         </View>
         <TouchableOpacity activeOpacity={0.7} onPress={() => setFilterOpen(!filterOpen)} style={[S.filterBtn, filterOpen && S.filterBtnActive]}>
           {isFilterActive && <View style={S.filterDot} />}
-          <Filter size={rs(17)} color={filterOpen || isFilterActive ? '#FF9F43' : 'rgba(255,255,255,0.7)'} />
+          <Filter size={rs(17)} color={filterOpen || isFilterActive ? '#C084FC' : 'rgba(255,255,255,0.7)'} />
         </TouchableOpacity>
       </View>
 
@@ -361,7 +361,7 @@ export default function SessionHistoryScreen({ onBack }) {
             <ChevronLeft size={rs(18)} color="rgba(255,255,255,0.6)" />
           </TouchableOpacity>
           <View style={S.yearBadge}>
-            <Calendar size={rs(13)} color="#FF9F43" />
+            <Calendar size={rs(13)} color="#C084FC" />
             <Text color="#FFFFFF" fontSize={rf(18)} fontWeight="800" style={{ fontFamily: F.bold }}>{filterYear}</Text>
           </View>
           <TouchableOpacity onPress={() => { setFilterYear(y => y + 1); setFilterMonth(null); }} style={S.yearArrow}>
@@ -372,7 +372,7 @@ export default function SessionHistoryScreen({ onBack }) {
         <View style={S.monthGrid}>
           <TouchableOpacity onPress={() => setFilterMonth(null)}>
             <View style={[S.monthChip, filterMonth === null && S.monthChipActive]}>
-              <Text color={filterMonth === null ? '#FF9F43' : 'rgba(255,255,255,0.5)'} fontSize={rf(11)} fontWeight={filterMonth === null ? '800' : '600'} style={{ fontFamily: filterMonth === null ? F.bold : F.medium }}>
+              <Text color={filterMonth === null ? '#C084FC' : 'rgba(255,255,255,0.5)'} fontSize={rf(11)} fontWeight={filterMonth === null ? '800' : '600'} style={{ fontFamily: filterMonth === null ? F.bold : F.medium }}>
                 All
               </Text>
             </View>
@@ -380,7 +380,7 @@ export default function SessionHistoryScreen({ onBack }) {
           {MONTHS.map((m, idx) => (
             <TouchableOpacity key={m} onPress={() => setFilterMonth(idx)}>
               <View style={[S.monthChip, filterMonth === idx && S.monthChipActive]}>
-                <Text color={filterMonth === idx ? '#FF9F43' : 'rgba(255,255,255,0.5)'} fontSize={rf(11)} fontWeight={filterMonth === idx ? '800' : '600'} style={{ fontFamily: filterMonth === idx ? F.bold : F.medium }}>
+                <Text color={filterMonth === idx ? '#C084FC' : 'rgba(255,255,255,0.5)'} fontSize={rf(11)} fontWeight={filterMonth === idx ? '800' : '600'} style={{ fontFamily: filterMonth === idx ? F.bold : F.medium }}>
                   {m}
                 </Text>
               </View>
@@ -394,8 +394,8 @@ export default function SessionHistoryScreen({ onBack }) {
         {!loading && filteredSessions.length > 0 && (
           <View style={S.statsRow}>
             <View style={S.statTile}>
-              <View style={[S.statIcon, { backgroundColor: 'rgba(255,159,67,0.12)' }]}>
-                <BarChart3 size={rs(15)} color="#FF9F43" />
+              <View style={[S.statIcon, { backgroundColor: 'rgba(192,132,252,0.12)' }]}>
+                <BarChart3 size={rs(15)} color="#C084FC" />
               </View>
               <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="900" style={{ fontFamily: F.extrabold, marginTop: rp(8) }}>
                 {filteredSessions.length}
@@ -431,8 +431,8 @@ export default function SessionHistoryScreen({ onBack }) {
 
             {totalSpent > 0 && (
               <View style={S.statTile}>
-                <View style={[S.statIcon, { backgroundColor: 'rgba(255,179,71,0.12)' }]}>
-                  <Text color="#FFB347" fontSize={rf(13)} fontWeight="900" style={{ fontFamily: F.bold }}>₹</Text>
+                <View style={[S.statIcon, { backgroundColor: 'rgba(216,180,254,0.12)' }]}>
+                  <Text color="#D8B4FE" fontSize={rf(13)} fontWeight="900" style={{ fontFamily: F.bold }}>₹</Text>
                 </View>
                 <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="900" style={{ fontFamily: F.extrabold, marginTop: rp(8) }}>
                   {totalSpent >= 1000 ? `${(totalSpent / 1000).toFixed(1)}k` : totalSpent}
@@ -448,7 +448,7 @@ export default function SessionHistoryScreen({ onBack }) {
         {/* ─── Loading / Empty / Content ─── */}
         {loading && sessions.length === 0 ? (
           <View style={S.loadingWrap}>
-            <Spinner size="large" color="#FF9F43" />
+            <Spinner size="large" color="#C084FC" />
             <Text color="rgba(255,255,255,0.5)" fontSize={rf(12)} style={{ fontFamily: F.medium, marginTop: rp(14) }}>
               Loading your sessions...
             </Text>
@@ -456,7 +456,7 @@ export default function SessionHistoryScreen({ onBack }) {
         ) : filteredSessions.length === 0 ? (
           <View style={S.emptyWrap}>
             <View style={S.emptyIcon}>
-              <Wine size={rs(40)} color="rgba(255,159,67,0.6)" />
+              <Wine size={rs(40)} color="rgba(192,132,252,0.6)" />
             </View>
             <Text color="#FFFFFF" fontSize={rf(18)} fontWeight="800" style={{ fontFamily: F.bold, marginTop: rp(20) }}>
               {sessions.length > 0 ? 'No sessions found' : 'No sessions yet'}
@@ -468,8 +468,8 @@ export default function SessionHistoryScreen({ onBack }) {
             </Text>
             {sessions.length > 0 && filterMonth !== null && (
               <TouchableOpacity onPress={() => setFilterMonth(null)} style={S.clearBtn}>
-                <X size={rs(13)} color="#FF9F43" />
-                <Text color="#FF9F43" fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>
+                <X size={rs(13)} color="#C084FC" />
+                <Text color="#C084FC" fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>
                   Clear filter
                 </Text>
               </TouchableOpacity>
@@ -487,7 +487,7 @@ export default function SessionHistoryScreen({ onBack }) {
                       {month}
                     </Text>
                     <View style={S.monthCountBadge}>
-                      <Text color="#FF9F43" fontSize={rf(10)} fontWeight="900" style={{ fontFamily: F.bold }}>
+                      <Text color="#C084FC" fontSize={rf(10)} fontWeight="900" style={{ fontFamily: F.bold }}>
                         {items.length}
                       </Text>
                     </View>
@@ -516,11 +516,11 @@ export default function SessionHistoryScreen({ onBack }) {
             {hasMore && (
               <TouchableOpacity activeOpacity={0.7} onPress={loadMore} disabled={loading} style={S.loadMoreBtn}>
                 {loading ? (
-                  <Spinner size="small" color="#FF9F43" />
+                  <Spinner size="small" color="#C084FC" />
                 ) : (
                   <>
-                    <ChevronDown size={rs(14)} color="#FF9F43" />
-                    <Text color="#FF9F43" fontSize={rf(12)} fontWeight="800" style={{ fontFamily: F.bold }}>
+                    <ChevronDown size={rs(14)} color="#C084FC" />
+                    <Text color="#C084FC" fontSize={rf(12)} fontWeight="800" style={{ fontFamily: F.bold }}>
                       Load more
                     </Text>
                   </>
@@ -569,8 +569,8 @@ const S = StyleSheet.create({
     justifyContent: 'center',
   },
   filterBtnActive: {
-    backgroundColor: 'rgba(255,159,67,0.12)',
-    borderColor: 'rgba(255,159,67,0.3)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
+    borderColor: 'rgba(192,132,252,0.3)',
   },
   filterDot: {
     position: 'absolute',
@@ -579,7 +579,7 @@ const S = StyleSheet.create({
     width: rs(8),
     height: rs(8),
     borderRadius: rs(4),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#C084FC',
     borderWidth: 1.5,
     borderColor: '#0F1118',
     zIndex: 2,
@@ -610,12 +610,12 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(8),
-    backgroundColor: 'rgba(255,159,67,0.1)',
+    backgroundColor: 'rgba(192,132,252,0.1)',
     paddingHorizontal: rp(16),
     paddingVertical: rp(8),
     borderRadius: rs(12),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.25)',
+    borderColor: 'rgba(192,132,252,0.25)',
   },
   monthGrid: {
     flexDirection: 'row',
@@ -633,8 +633,8 @@ const S = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.06)',
   },
   monthChipActive: {
-    backgroundColor: 'rgba(255,159,67,0.12)',
-    borderColor: 'rgba(255,159,67,0.4)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
+    borderColor: 'rgba(192,132,252,0.4)',
   },
 
   scrollContent: {
@@ -679,9 +679,9 @@ const S = StyleSheet.create({
     width: rs(96),
     height: rs(96),
     borderRadius: rs(48),
-    backgroundColor: 'rgba(255,159,67,0.08)',
+    backgroundColor: 'rgba(192,132,252,0.08)',
     borderWidth: 2,
-    borderColor: 'rgba(255,159,67,0.2)',
+    borderColor: 'rgba(192,132,252,0.2)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -690,12 +690,12 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(6),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
     paddingHorizontal: rp(16),
     paddingVertical: rp(10),
     borderRadius: rs(12),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.3)',
+    borderColor: 'rgba(192,132,252,0.3)',
   },
 
   // Month group header
@@ -716,12 +716,12 @@ const S = StyleSheet.create({
     gap: rp(8),
   },
   monthCountBadge: {
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(192,132,252,0.12)',
     paddingHorizontal: rp(8),
     paddingVertical: rp(2),
     borderRadius: rs(8),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.25)',
+    borderColor: 'rgba(192,132,252,0.25)',
     minWidth: rs(22),
     alignItems: 'center',
   },
@@ -797,9 +797,9 @@ const S = StyleSheet.create({
     gap: rp(6),
     paddingVertical: rp(14),
     borderRadius: rs(14),
-    backgroundColor: 'rgba(255,159,67,0.08)',
+    backgroundColor: 'rgba(192,132,252,0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.2)',
+    borderColor: 'rgba(192,132,252,0.2)',
     marginTop: rp(8),
   },
 });

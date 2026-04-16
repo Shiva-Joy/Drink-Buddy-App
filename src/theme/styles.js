@@ -13,10 +13,10 @@ import ResponsiveStyles, {
 const accent = colors.accent;
 const primary = colors.primary;
 const glass = 'rgba(37,41,54,0.6)';
-const glassBorder = 'rgba(255,159,67,0.20)';
+const glassBorder = 'rgba(192,132,252,0.20)';
 const glassStrong = 'rgba(37,41,54,0.8)';
-const accentGlow = 'rgba(255,159,67,0.15)';
-const primaryGlow = 'rgba(255,159,67,0.15)';
+const accentGlow = 'rgba(192,132,252,0.15)';
+const primaryGlow = 'rgba(192,132,252,0.15)';
 
 const styles = StyleSheet.create({
   // ============================================================
@@ -32,12 +32,12 @@ const styles = StyleSheet.create({
   bgCircleTop: {
     position: 'absolute', top: -160, right: -100,
     width: 340, height: 340, borderRadius: 170,
-    backgroundColor: 'rgba(255,159,67,0.08)',
+    backgroundColor: 'rgba(192,132,252,0.08)',
   },
   bgCircleBottom: {
     position: 'absolute', bottom: -180, left: -80,
     width: 380, height: 380, borderRadius: 190,
-    backgroundColor: 'rgba(255,140,26,0.08)',
+    backgroundColor: 'rgba(168,85,247,0.08)',
   },
 
   // ============================================================
@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
   },
   splashRingOuter: {
     position: 'absolute', width: 320, height: 320, borderRadius: 160,
-    borderWidth: 1, borderColor: 'rgba(255,159,67,0.25)',
+    borderWidth: 1, borderColor: 'rgba(192,132,252,0.25)',
     backgroundColor: 'transparent',
   },
   ring: {
