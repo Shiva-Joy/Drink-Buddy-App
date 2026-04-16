@@ -83,126 +83,99 @@ function SessionCard({ session: s, index, onPress, isFaved, onToggleFav, savingF
 
   return (
     <Animated.View style={{ transform: [{ translateY: slideIn }], opacity: opIn }}>
-      <TouchableOpacity activeOpacity={0.85} onPress={onPress}>
+      <TouchableOpacity activeOpacity={0.88} onPress={onPress}>
         <View style={S.card}>
-          {/* Left accent bar — drink type color */}
-          <View style={[S.cardAccent, { backgroundColor: c }]} />
 
-          <View style={S.cardBody}>
-            {/* Top row: title + time + fav */}
-            <View style={S.cardTopRow}>
-              <View style={{ flex: 1 }}>
-                <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="800" style={{ fontFamily: F.bold }} numberOfLines={1}>
-                  {title}
-                </Text>
-                <View style={S.cardSubRow}>
-                  <Text color={c} fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>
-                    {drinkType}
-                  </Text>
-                  <Text color="rgba(255,255,255,0.2)" fontSize={rf(10)}>·</Text>
-                  <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} style={{ fontFamily: F.regular }}>
-                    {time}
-                  </Text>
-                  {ago && (
-                    <>
-                      <Text color="rgba(255,255,255,0.2)" fontSize={rf(10)}>·</Text>
-                      <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)} style={{ fontFamily: F.regular }}>
-                        {ago}
-                      </Text>
-                    </>
-                  )}
-                </View>
-              </View>
-
-              {/* Heart fav button */}
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={(e) => { e.stopPropagation?.(); onToggleFav(); }}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                style={S.favBtn}
-              >
-                {savingFav ? (
-                  <Spinner size="small" color="#FF9F43" />
-                ) : (
-                  <Animated.View style={{ transform: [{ scale: heartA }] }}>
-                    <Heart
-                      size={rs(16)}
-                      color={isFaved ? '#FF9F43' : 'rgba(255,255,255,0.35)'}
-                      fill={isFaved ? '#FF9F43' : 'transparent'}
-                    />
-                  </Animated.View>
-                )}
-              </TouchableOpacity>
+          {/* ── Top section: drink icon + title + fav ── */}
+          <View style={S.cardTop}>
+            <View style={[S.drinkIcon, { backgroundColor: `${c}18` }]}>
+              <GlassWater size={rs(18)} color={c} />
             </View>
-
-            {/* Stat pills row */}
-            <View style={S.cardStats}>
-              <View style={[S.statPill, { backgroundColor: `${c}15`, borderColor: `${c}30` }]}>
-                <GlassWater size={rs(11)} color={c} />
-                <Text color={c} fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>
-                  {s.drinkCount || 0}
-                </Text>
-              </View>
-              {dur > 0 && (
-                <View style={S.statPillNeutral}>
-                  <Timer size={rs(11)} color="rgba(255,255,255,0.55)" />
-                  <Text color="rgba(255,255,255,0.65)" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>
-                    {durText}
-                  </Text>
-                </View>
-              )}
-              {s.rating > 0 && (
-                <View style={[S.statPill, { backgroundColor: 'rgba(255,179,71,0.12)', borderColor: 'rgba(255,179,71,0.3)' }]}>
-                  <Star size={rs(10)} color="#FFB347" fill="#FFB347" />
-                  <Text color="#FFB347" fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>
-                    {s.rating}
-                  </Text>
-                </View>
-              )}
-              {s.budget > 0 && (
-                <View style={[S.statPill, { backgroundColor: 'rgba(255,179,71,0.08)', borderColor: 'rgba(255,179,71,0.2)' }]}>
-                  <Text color="#FFB347" fontSize={rf(11)} fontWeight="900" style={{ fontFamily: F.bold }}>
-                    ₹{s.budget}
-                  </Text>
-                </View>
-              )}
+            <View style={{ flex: 1 }}>
+              <Text color="#FFF" fontSize={rf(16)} fontWeight="800" style={{ fontFamily: F.bold }} numberOfLines={1}>{title}</Text>
+              <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)} style={{ fontFamily: F.regular, marginTop: rp(2) }}>
+                {drinkType} · {time}{ago ? ` · ${ago}` : ''}
+              </Text>
             </View>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={(e) => { e.stopPropagation?.(); onToggleFav(); }}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              {savingFav ? (
+                <Spinner size="small" color="#FF9F43" />
+              ) : (
+                <Animated.View style={{ transform: [{ scale: heartA }] }}>
+                  <Heart size={rs(18)} color={isFaved ? '#FF9F43' : 'rgba(255,255,255,0.25)'} fill={isFaved ? '#FF9F43' : 'transparent'} />
+                </Animated.View>
+              )}
+            </TouchableOpacity>
+          </View>
 
-            {/* Inline extras: theme / location / notes */}
-            {hasExtras && (
-              <View style={S.extras}>
-                {s.theme ? (
-                  <View style={S.extraRow}>
-                    <Palette size={rs(10)} color="#A78BFA" />
-                    <Text color="rgba(255,255,255,0.6)" fontSize={rf(11)} style={{ fontFamily: F.regular, flex: 1 }} numberOfLines={1}>
-                      {s.theme}
-                    </Text>
+          {/* ── Stats row: large numbers with colored accents ── */}
+          <View style={S.cardStatsRow}>
+            <View style={S.cardStatItem}>
+              <Text color={c} fontSize={rf(22)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{s.drinkCount || 0}</Text>
+              <Text color="rgba(255,255,255,0.35)" fontSize={rf(9)} fontWeight="600" style={{ fontFamily: F.medium, letterSpacing: 0.5 }}>DRINKS</Text>
+            </View>
+            {dur > 0 && (
+              <>
+                <View style={S.cardStatDivider} />
+                <View style={S.cardStatItem}>
+                  <Text color="#6EE7B7" fontSize={rf(22)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{durText}</Text>
+                  <Text color="rgba(255,255,255,0.35)" fontSize={rf(9)} fontWeight="600" style={{ fontFamily: F.medium, letterSpacing: 0.5 }}>DURATION</Text>
+                </View>
+              </>
+            )}
+            {s.rating > 0 && (
+              <>
+                <View style={S.cardStatDivider} />
+                <View style={S.cardStatItem}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(3) }}>
+                    <Star size={rs(14)} color="#FFB347" fill="#FFB347" />
+                    <Text color="#FFB347" fontSize={rf(22)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{s.rating}</Text>
                   </View>
-                ) : null}
-                {s.location ? (
-                  <View style={S.extraRow}>
-                    <MapPin size={rs(10)} color="#10B981" />
-                    <Text color="rgba(255,255,255,0.6)" fontSize={rf(11)} style={{ fontFamily: F.regular, flex: 1 }} numberOfLines={1}>
-                      {s.location}
-                    </Text>
-                  </View>
-                ) : null}
-                {s.notes ? (
-                  <View style={S.extraRow}>
-                    <FileText size={rs(10)} color="#3B82F6" />
-                    <Text color="rgba(255,255,255,0.45)" fontSize={rf(11)} style={{ fontFamily: F.regular, flex: 1, fontStyle: 'italic' }} numberOfLines={1}>
-                      "{s.notes}"
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
+                  <Text color="rgba(255,255,255,0.35)" fontSize={rf(9)} fontWeight="600" style={{ fontFamily: F.medium, letterSpacing: 0.5 }}>RATING</Text>
+                </View>
+              </>
+            )}
+            {s.budget > 0 && (
+              <>
+                <View style={S.cardStatDivider} />
+                <View style={S.cardStatItem}>
+                  <Text color="#FFB347" fontSize={rf(22)} fontWeight="900" style={{ fontFamily: F.extrabold }}>₹{s.budget}</Text>
+                  <Text color="rgba(255,255,255,0.35)" fontSize={rf(9)} fontWeight="600" style={{ fontFamily: F.medium, letterSpacing: 0.5 }}>BUDGET</Text>
+                </View>
+              </>
             )}
           </View>
 
-          {/* Chevron edge */}
-          <View style={S.cardChevron}>
-            <ChevronRight size={rs(14)} color="rgba(255,255,255,0.25)" />
-          </View>
+          {/* ── Bottom row: extras as tags ── */}
+          {hasExtras && (
+            <View style={S.cardTagsRow}>
+              {s.theme ? (
+                <View style={[S.cardTag, { backgroundColor: 'rgba(167,139,250,0.1)', borderColor: 'rgba(167,139,250,0.25)' }]}>
+                  <Palette size={rs(10)} color="#A78BFA" />
+                  <Text color="#A78BFA" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold }} numberOfLines={1}>{s.theme}</Text>
+                </View>
+              ) : null}
+              {s.location ? (
+                <View style={[S.cardTag, { backgroundColor: 'rgba(16,185,129,0.1)', borderColor: 'rgba(16,185,129,0.25)' }]}>
+                  <MapPin size={rs(10)} color="#10B981" />
+                  <Text color="#10B981" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold }} numberOfLines={1}>{s.location}</Text>
+                </View>
+              ) : null}
+              {s.notes ? (
+                <View style={[S.cardTag, { backgroundColor: 'rgba(59,130,246,0.08)', borderColor: 'rgba(59,130,246,0.2)' }]}>
+                  <FileText size={rs(10)} color="#3B82F6" />
+                  <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} style={{ fontFamily: F.regular, fontStyle: 'italic' }} numberOfLines={1}>{s.notes}</Text>
+                </View>
+              ) : null}
+            </View>
+          )}
+
+          {/* Bottom accent bar */}
+          <View style={[S.cardBottomBar, { backgroundColor: c }]} />
         </View>
       </TouchableOpacity>
     </Animated.View>
@@ -753,88 +726,68 @@ const S = StyleSheet.create({
     alignItems: 'center',
   },
 
-  // ── SESSION CARD ──
+  // ── SESSION CARD — premium design ──
   card: {
-    flexDirection: 'row',
     backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: rs(16),
+    borderRadius: rs(18),
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.06)',
   },
-  cardAccent: {
-    width: rs(4),
+  cardTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(12),
+    padding: rp(16),
+    paddingBottom: rp(12),
   },
-  cardBody: {
+  drinkIcon: {
+    width: rs(42),
+    height: rs(42),
+    borderRadius: rs(13),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  cardStatsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: rp(16),
+    paddingVertical: rp(12),
+    marginHorizontal: rp(12),
+    borderRadius: rs(12),
+    backgroundColor: 'rgba(255,255,255,0.025)',
+  },
+  cardStatItem: {
     flex: 1,
-    padding: rp(14),
-  },
-  cardChevron: {
-    paddingHorizontal: rp(10),
-    justifyContent: 'center',
-  },
-
-  cardTopRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: rp(10),
-  },
-  cardSubRow: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: rp(6),
-    marginTop: rp(3),
+  },
+  cardStatDivider: {
+    width: 1,
+    height: rs(28),
+    backgroundColor: 'rgba(255,255,255,0.06)',
   },
 
-  favBtn: {
-    width: rs(32),
-    height: rs(32),
-    borderRadius: rs(10),
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  cardStats: {
+  cardTagsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: rp(6),
-    marginTop: rp(10),
+    paddingHorizontal: rp(16),
+    paddingTop: rp(12),
   },
-  statPill: {
+  cardTag: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(4),
-    paddingHorizontal: rp(10),
-    paddingVertical: rp(5),
-    borderRadius: rs(10),
+    paddingHorizontal: rp(8),
+    paddingVertical: rp(4),
+    borderRadius: rs(8),
     borderWidth: 1,
-  },
-  statPillNeutral: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rp(4),
-    paddingHorizontal: rp(10),
-    paddingVertical: rp(5),
-    borderRadius: rs(10),
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
   },
 
-  extras: {
-    marginTop: rp(10),
-    paddingTop: rp(10),
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.04)',
-    gap: rp(4),
-  },
-  extraRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rp(6),
+  cardBottomBar: {
+    height: rs(3),
+    marginTop: rp(14),
   },
 
   loadMoreBtn: {

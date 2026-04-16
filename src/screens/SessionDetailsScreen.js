@@ -37,68 +37,73 @@ function EditableSection({
   }, [isEditing]);
 
   return (
-    <View style={ST.sectionCard} onLayout={onLayout}>
-      <View style={ST.sectionHeader}>
-        <View style={[ST.sectionIconBg, { backgroundColor: iconBg }]}>{icon}</View>
-        <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="700" style={{ fontFamily: F.bold, flex: 1 }}>{title}</Text>
-        {!isEditing ? (
-          <TouchableOpacity onPress={onStartEdit} style={[ST.editBtn, { backgroundColor: `${iconColor}15`, borderColor: `${iconColor}30` }]}>
-            <Edit3 size={rs(13)} color={iconColor} />
+    <View style={[ST.sectionCard, isEditing && { borderColor: `${iconColor}25`, backgroundColor: 'rgba(255,255,255,0.04)' }]} onLayout={onLayout}>
+      {/* Color accent line on left */}
+      <View style={[ST.sectionAccent, { backgroundColor: iconColor }]} />
+
+      <View style={ST.sectionContent}>
+        {/* Header: icon + title + edit/save buttons */}
+        <View style={ST.sectionHeader}>
+          <View style={[ST.sectionIconBg, { backgroundColor: `${iconColor}15` }]}>{icon}</View>
+          <View style={{ flex: 1 }}>
+            <Text color={isEditing ? iconColor : 'rgba(255,255,255,0.5)'} fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1, textTransform: 'uppercase' }}>
+              {title}
+            </Text>
+          </View>
+          {!isEditing ? (
+            <TouchableOpacity onPress={onStartEdit} activeOpacity={0.7} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+              <Text color={iconColor} fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>Edit</Text>
+            </TouchableOpacity>
+          ) : (
+            <View style={{ flexDirection: 'row', gap: rp(8) }}>
+              <TouchableOpacity onPress={onSave} disabled={saving} style={[ST.actionBtn, { backgroundColor: '#10B981' }]}>
+                {saving ? <Spinner size="small" color="#FFF" /> : <Check size={rs(14)} color="#FFF" />}
+              </TouchableOpacity>
+              <TouchableOpacity onPress={onCancel} style={[ST.actionBtn, { backgroundColor: 'rgba(239,68,68,0.8)' }]}>
+                <X size={rs(14)} color="#FFF" />
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
+
+        {/* Value / Input */}
+        {isEditing ? (
+          <View style={[ST.editInputWrap, { borderColor: `${iconColor}30` }, multiline && { minHeight: rs(80) }]}>
+            {prefix ? (
+              <Text color={iconColor} fontSize={rf(18)} fontWeight="900" style={{ fontFamily: F.bold, marginRight: rp(6) }}>{prefix}</Text>
+            ) : null}
+            <TextInput
+              ref={inputRef}
+              style={[ST.editInput, multiline && { textAlignVertical: 'top', minHeight: rs(60) }]}
+              value={val}
+              onChangeText={onChange}
+              placeholder={placeholder}
+              placeholderTextColor="rgba(255,255,255,0.2)"
+              maxLength={multiline ? 500 : numeric ? 10 : 100}
+              multiline={multiline}
+              keyboardType={numeric ? 'number-pad' : 'default'}
+              selectionColor={iconColor}
+            />
+          </View>
+        ) : value ? (
+          <TouchableOpacity onPress={onStartEdit} activeOpacity={0.8} style={{ marginTop: rp(6) }}>
+            {multiline ? (
+              <Text color="rgba(255,255,255,0.8)" fontSize={rf(14)} lineHeight={rf(22)} style={{ fontFamily: F.regular }}>{value}</Text>
+            ) : (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6) }}>
+                {prefix ? <Text color={iconColor} fontSize={rf(18)} fontWeight="900" style={{ fontFamily: F.bold }}>{prefix}</Text> : null}
+                <Text color="#FFFFFF" fontSize={rf(16)} fontWeight="700" style={{ fontFamily: F.semibold }}>{value.replace(prefix || '', '')}</Text>
+              </View>
+            )}
           </TouchableOpacity>
         ) : (
-          <View style={{ flexDirection: 'row', gap: rp(6) }}>
-            <TouchableOpacity onPress={onSave} disabled={saving} style={[ST.editBtn, { backgroundColor: 'rgba(16,185,129,0.15)', borderColor: 'rgba(16,185,129,0.3)' }]}>
-              {saving ? <Spinner size="small" color="#10B981" /> : <Check size={rs(13)} color="#10B981" />}
-            </TouchableOpacity>
-            <TouchableOpacity onPress={onCancel} style={[ST.editBtn, { backgroundColor: 'rgba(239,68,68,0.12)', borderColor: 'rgba(239,68,68,0.25)' }]}>
-              <X size={rs(13)} color="#EF4444" />
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity onPress={onStartEdit} activeOpacity={0.7} style={{ marginTop: rp(6) }}>
+            <Text color="rgba(255,255,255,0.2)" fontSize={rf(13)} style={{ fontFamily: F.regular }}>
+              Tap to add {title.toLowerCase()}...
+            </Text>
+          </TouchableOpacity>
         )}
       </View>
-
-      <View style={ST.sectionDivider} />
-
-      {isEditing ? (
-        <View style={[ST.editInputWrap, multiline && { minHeight: rs(80) }]}>
-          {prefix ? (
-            <Text color={iconColor} fontSize={rf(16)} fontWeight="900" style={{ fontFamily: F.bold, marginRight: rp(6) }}>{prefix}</Text>
-          ) : null}
-          <TextInput
-            ref={inputRef}
-            style={[ST.editInput, multiline && { textAlignVertical: 'top', minHeight: rs(60) }]}
-            value={val}
-            onChangeText={onChange}
-            placeholder={placeholder}
-            placeholderTextColor="rgba(255,255,255,0.18)"
-            maxLength={multiline ? 500 : numeric ? 10 : 100}
-            multiline={multiline}
-            keyboardType={numeric ? 'number-pad' : 'default'}
-            selectionColor={iconColor}
-          />
-        </View>
-      ) : value ? (
-        multiline ? (
-          <View style={ST.notesContainer}>
-            <View style={[ST.notesAccentLine, { backgroundColor: `${iconColor}60` }]} />
-            <Text color="rgba(255,255,255,0.78)" fontSize={rf(13)} lineHeight={rf(21)} style={{ fontFamily: F.regular, flex: 1 }}>{value}</Text>
-          </View>
-        ) : (
-          <View style={ST.valueRow}>
-            {field === 'location' && <View style={[ST.dot, { backgroundColor: iconColor }]} />}
-            {prefix && field !== 'budget' ? (
-              <Text color={iconColor} fontSize={rf(15)} fontWeight="900" style={{ fontFamily: F.bold }}>{prefix}</Text>
-            ) : null}
-            <Text color="rgba(255,255,255,0.85)" fontSize={rf(15)} fontWeight="600" style={{ fontFamily: F.semibold, flex: 1 }}>{value}</Text>
-          </View>
-        )
-      ) : (
-        <TouchableOpacity onPress={onStartEdit} activeOpacity={0.7}>
-          <Text color="rgba(255,255,255,0.25)" fontSize={rf(13)} style={{ fontFamily: F.regular, fontStyle: 'italic' }}>
-            Tap edit to add {title.toLowerCase()}
-          </Text>
-        </TouchableOpacity>
-      )}
     </View>
   );
 }
@@ -567,40 +572,42 @@ const ST = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  // ─── Editable section card ───
+  // ─── Editable section card — new left-accent design ───
   sectionCard: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: rs(16),
-    padding: rp(16),
+    flexDirection: 'row',
+    backgroundColor: 'rgba(255,255,255,0.025)',
+    borderRadius: rs(14),
     marginBottom: rp(10),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: 'rgba(255,255,255,0.05)',
+    overflow: 'hidden',
+  },
+  sectionAccent: {
+    width: rs(4),
+  },
+  sectionContent: {
+    flex: 1,
+    padding: rp(14),
   },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: rp(10),
+    gap: rp(8),
   },
   sectionIconBg: {
-    width: rs(34),
-    height: rs(34),
-    borderRadius: rs(11),
+    width: rs(28),
+    height: rs(28),
+    borderRadius: rs(8),
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  sectionDivider: {
-    height: 1,
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    marginVertical: rp(12),
   },
 
-  editBtn: {
-    width: rs(32),
-    height: rs(32),
-    borderRadius: rs(10),
+  actionBtn: {
+    width: rs(28),
+    height: rs(28),
+    borderRadius: rs(8),
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
   },
 
   editInputWrap: {
@@ -609,35 +616,16 @@ const ST = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.04)',
     borderRadius: rs(12),
     borderWidth: 1.5,
-    borderColor: 'rgba(255,159,67,0.25)',
     paddingHorizontal: rp(14),
     paddingVertical: rp(10),
+    marginTop: rp(10),
   },
   editInput: {
     flex: 1,
     color: '#FFFFFF',
-    fontSize: rf(14),
+    fontSize: rf(15),
     fontFamily: F.regular,
+    fontWeight: '600',
     padding: 0,
-  },
-
-  valueRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rp(8),
-  },
-  dot: {
-    width: rs(6),
-    height: rs(6),
-    borderRadius: rs(3),
-  },
-
-  notesContainer: {
-    flexDirection: 'row',
-    gap: rp(12),
-  },
-  notesAccentLine: {
-    width: rs(3),
-    borderRadius: rs(2),
   },
 });
