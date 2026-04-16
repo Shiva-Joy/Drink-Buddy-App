@@ -4,7 +4,7 @@ import {
   KeyboardAvoidingView, Platform, Animated, Easing, ScrollView,
 } from 'react-native';
 import { Text, Spinner } from 'tamagui';
-import { ArrowLeft, Send, Sparkles, Trash2 } from '@tamagui/lucide-icons';
+import { ArrowLeft, Send, Trash2 } from '@tamagui/lucide-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import api from '../services/api';
@@ -201,62 +201,28 @@ export default function ChatBotScreen({ onBack }) {
     <View style={S.root}>
       <LinearGradient colors={['#1A1D29', '#13151E', '#0A0A0F']} style={StyleSheet.absoluteFill} />
 
-      {/* ─── Header ─── */}
+      {/* ─── Minimal Header ─── */}
       <View style={S.header}>
         <TouchableOpacity activeOpacity={0.7} onPress={onBack} style={S.backBtn}>
           <ArrowLeft size={rs(20)} color="#FFF" />
         </TouchableOpacity>
-        <View style={S.headerAvatarWrap}>
-          <LinearGradient colors={['#FF9F43', '#FF6B35']} style={[StyleSheet.absoluteFill, { borderRadius: rs(20) }]} />
-          <Text style={{ fontSize: rf(20) }}>🤖</Text>
-        </View>
         <View style={{ flex: 1 }}>
-          <Text color="#FFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold }}>DrinkBot AI</Text>
-          <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)} style={{ fontFamily: F.regular }}>55+ answers · AI powered</Text>
+          <Text color="#FFF" fontSize={rf(18)} fontWeight="900" style={{ fontFamily: F.bold }}>DrinkBot</Text>
         </View>
         {messages.length > 0 && (
           <TouchableOpacity activeOpacity={0.7} onPress={clearChat} style={S.clearBtn}>
-            <Trash2 size={rs(16)} color="rgba(255,255,255,0.5)" />
+            <Trash2 size={rs(15)} color="rgba(255,255,255,0.4)" />
           </TouchableOpacity>
         )}
       </View>
 
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }} keyboardVerticalOffset={0}>
         {showWelcome ? (
-          /* ─── WELCOME STATE ─── */
-          <ScrollView contentContainerStyle={S.welcomeScroll} showsVerticalScrollIndicator={false}>
-            <View style={S.welcomeCenter}>
-              {/* Big avatar */}
-              <View style={S.welcomeAvatar}>
-                <LinearGradient colors={['rgba(255,159,67,0.2)', 'rgba(255,107,53,0.08)']} style={[StyleSheet.absoluteFill, { borderRadius: rs(50) }]} />
-                <Text style={{ fontSize: rf(56) }}>🤖</Text>
-              </View>
-
-              <Text color="#FFF" fontSize={rf(24)} fontWeight="900" style={{ fontFamily: F.bold, marginTop: rp(20) }}>Hey! I'm DrinkBot</Text>
-              <Text color="rgba(255,255,255,0.5)" fontSize={rf(13)} style={{ fontFamily: F.regular, marginTop: rp(8), textAlign: 'center', lineHeight: rf(20), paddingHorizontal: rp(20) }}>
-                Ask me anything about drinks, health, cocktails, safety tips, or the Drink Buddy app. I have 55+ instant answers + AI backup!
-              </Text>
-
-              {/* Category badges */}
-              <View style={S.catRow}>
-                {[
-                  { emoji: '🍷', label: 'Drinks' },
-                  { emoji: '💪', label: 'Health' },
-                  { emoji: '🍸', label: 'Recipes' },
-                  { emoji: '📱', label: 'App Help' },
-                  { emoji: '🛡️', label: 'Safety' },
-                  { emoji: '💬', label: 'Chat' },
-                ].map((c, i) => (
-                  <View key={i} style={S.catBadge}>
-                    <Text style={{ fontSize: rf(16) }}>{c.emoji}</Text>
-                    <Text color="rgba(255,255,255,0.6)" fontSize={rf(10)} fontWeight="600" style={{ fontFamily: F.medium }}>{c.label}</Text>
-                  </View>
-                ))}
-              </View>
-
-              {/* Quick chips */}
-              <Text color="rgba(255,255,255,0.3)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1.5, textTransform: 'uppercase', marginTop: rp(24), marginBottom: rp(10) }}>
-                Quick questions
+          /* ─── Clean welcome — just quick chips ─── */
+          <View style={S.welcomeWrap}>
+            <View style={S.welcomeChipsArea}>
+              <Text color="rgba(255,255,255,0.25)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: rp(12) }}>
+                Try asking
               </Text>
               <View style={S.chipsList}>
                 {QUICK_QUESTIONS.map((q, i) => (
@@ -268,7 +234,7 @@ export default function ChatBotScreen({ onBack }) {
                 ))}
               </View>
             </View>
-          </ScrollView>
+          </View>
         ) : (
           /* ─── MESSAGE LIST ─── */
           <FlatList
@@ -321,42 +287,24 @@ const S = StyleSheet.create({
 
   header: {
     flexDirection: 'row', alignItems: 'center', gap: rp(12),
-    paddingTop: safeTop + rp(10), paddingBottom: rp(14), paddingHorizontal: rp(16),
+    paddingTop: safeTop + rp(10), paddingBottom: rp(12), paddingHorizontal: rp(16),
     borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.04)',
   },
   backBtn: {
-    width: rs(42), height: rs(42), borderRadius: rs(13),
+    width: rs(40), height: rs(40), borderRadius: rs(12),
     backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     alignItems: 'center', justifyContent: 'center',
   },
-  headerAvatarWrap: {
-    width: rs(40), height: rs(40), borderRadius: rs(20),
-    alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
-  },
   clearBtn: {
-    width: rs(36), height: rs(36), borderRadius: rs(12),
+    width: rs(34), height: rs(34), borderRadius: rs(10),
     backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
     alignItems: 'center', justifyContent: 'center',
   },
 
-  // Welcome
-  welcomeScroll: { flexGrow: 1, justifyContent: 'center', paddingBottom: rp(20) },
-  welcomeCenter: { alignItems: 'center', paddingHorizontal: rp(20) },
-  welcomeAvatar: {
-    width: rs(100), height: rs(100), borderRadius: rs(50),
-    alignItems: 'center', justifyContent: 'center',
-    borderWidth: 2, borderColor: 'rgba(255,159,67,0.25)', overflow: 'hidden',
-  },
-  catRow: {
-    flexDirection: 'row', flexWrap: 'wrap', gap: rp(8), justifyContent: 'center', marginTop: rp(20),
-  },
-  catBadge: {
-    alignItems: 'center', gap: rp(4),
-    backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: rs(12),
-    paddingHorizontal: rp(12), paddingVertical: rp(8),
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-  },
-  chipsList: { flexDirection: 'row', flexWrap: 'wrap', gap: rp(8), justifyContent: 'center', paddingHorizontal: rp(10) },
+  // Welcome — minimal, just chips
+  welcomeWrap: { flex: 1, justifyContent: 'flex-end', paddingBottom: rp(16) },
+  welcomeChipsArea: { paddingHorizontal: rp(20), alignItems: 'center' },
+  chipsList: { flexDirection: 'row', flexWrap: 'wrap', gap: rp(8), justifyContent: 'center' },
   chip: {
     backgroundColor: 'rgba(255,159,67,0.08)', borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)',
     borderRadius: rs(18), paddingHorizontal: rp(14), paddingVertical: rp(8),
