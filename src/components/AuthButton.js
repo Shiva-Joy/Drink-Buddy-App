@@ -38,10 +38,10 @@ const S = StyleSheet.create({
     overflow: 'hidden',
   },
   btnPrimary: {
-    backgroundColor: '#C084FC',
+    backgroundColor: '#FF9F43',
     ...Platform.select({
       ios: {
-        shadowColor: '#A855F7',
+        shadowColor: '#FF8C1A',
         shadowOffset: { width: 0, height: rs(14) },
         shadowOpacity: 0.6,
         shadowRadius: rs(24),
@@ -50,12 +50,12 @@ const S = StyleSheet.create({
     }),
   },
   btnOutline: {
-    backgroundColor: 'rgba(40,30,60,0.8)',
+    backgroundColor: 'rgba(37,41,54,0.8)',
     borderWidth: 1.5,
-    borderColor: 'rgba(192,132,252,0.25)',
+    borderColor: 'rgba(255,159,67,0.25)',
     ...Platform.select({
       ios: {
-        shadowColor: '#A855F7',
+        shadowColor: '#FF8C1A',
         shadowOffset: { width: 0, height: rs(8) },
         shadowOpacity: 0.3,
         shadowRadius: rs(12),

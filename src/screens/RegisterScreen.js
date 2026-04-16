@@ -14,7 +14,7 @@ import LiquidWave from '../components/LiquidWave';
 
 // ── Password strength checker ──
 function getPasswordStrength(pw) {
-  if (!pw) return { score: 0, label: '', color: '#3D2F55' };
+  if (!pw) return { score: 0, label: '', color: '#3A3A3A' };
   let score = 0;
   if (pw.length >= 8) score++;
   if (pw.length >= 12) score++;
@@ -150,7 +150,7 @@ export default function RegisterScreen({ onGoLogin, onRegister, onNeedVerificati
           value={value}
           onChangeText={(t) => { onChangeText(t); if (error) setFieldErrors(e => ({ ...e, [rest.errKey]: undefined })); }}
           editable={!loading}
-          selectionColor="#C084FC"
+          selectionColor="#FF9F43"
           placeholderTextColor="#4A4A4A"
           {...rest}
         />
@@ -161,7 +161,7 @@ export default function RegisterScreen({ onGoLogin, onRegister, onNeedVerificati
 
   return (
     <View style={S.root}>
-      <LiquidWave height={hp(30)} color1="#C084FC" color2="#A855F7" waveColor="#1A1028" />
+      <LiquidWave height={hp(30)} color1="#FF9F43" color2="#FF8C1A" waveColor="#1A1A1A" />
 
       <View style={S.patternOverlay}>
         <View style={[S.patternShape, { top: hp(8), left: '15%' }]} />
@@ -189,7 +189,7 @@ export default function RegisterScreen({ onGoLogin, onRegister, onNeedVerificati
                     onChangeText={(t) => { setFirstName(t); if (fieldErrors.firstName) setFieldErrors(e => ({ ...e, firstName: undefined })); }}
                     editable={!loading}
                     autoCapitalize="words"
-                    selectionColor="#C084FC"
+                    selectionColor="#FF9F43"
                   />
                 </View>
                 {fieldErrors.firstName ? <Text style={S.errorText}>{fieldErrors.firstName}</Text> : null}
@@ -206,7 +206,7 @@ export default function RegisterScreen({ onGoLogin, onRegister, onNeedVerificati
                     onChangeText={(t) => { setLastName(t); if (fieldErrors.lastName) setFieldErrors(e => ({ ...e, lastName: undefined })); }}
                     editable={!loading}
                     autoCapitalize="words"
-                    selectionColor="#C084FC"
+                    selectionColor="#FF9F43"
                   />
                 </View>
                 {fieldErrors.lastName ? <Text style={S.errorText}>{fieldErrors.lastName}</Text> : null}
@@ -228,7 +228,7 @@ export default function RegisterScreen({ onGoLogin, onRegister, onNeedVerificati
                   autoCapitalize="none"
                   autoCorrect={false}
                   editable={!loading}
-                  selectionColor="#C084FC"
+                  selectionColor="#FF9F43"
                 />
                 {email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && !fieldErrors.email ? (
                   <Check size={rs(16)} color="#10B981" />
@@ -250,7 +250,7 @@ export default function RegisterScreen({ onGoLogin, onRegister, onNeedVerificati
                   onChangeText={(t) => { setPassword(t); if (fieldErrors.password) setFieldErrors(e => ({ ...e, password: undefined })); }}
                   secureTextEntry={!showPw}
                   editable={!loading}
-                  selectionColor="#C084FC"
+                  selectionColor="#FF9F43"
                 />
                 <TouchableOpacity onPress={() => setShowPw(!showPw)} style={S.eyeButton} activeOpacity={0.7}>
                   {showPw ? <EyeOff size={rs(18)} color="#999" /> : <Eye size={rs(18)} color="#999" />}
@@ -282,7 +282,7 @@ export default function RegisterScreen({ onGoLogin, onRegister, onNeedVerificati
                   keyboardType="number-pad"
                   maxLength={10}
                   editable={!loading}
-                  selectionColor="#C084FC"
+                  selectionColor="#FF9F43"
                 />
                 {age !== null && age >= 21 && age <= 120 && !fieldErrors.dob ? (
                   <Text style={S.ageChip}>{age} yrs</Text>
@@ -311,21 +311,21 @@ export default function RegisterScreen({ onGoLogin, onRegister, onNeedVerificati
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1A1028' },
+  root: { flex: 1, backgroundColor: '#1A1A1A' },
   patternOverlay: { position: 'absolute', top: 0, left: 0, right: 0, height: hp(30) },
   patternShape: { position: 'absolute', width: rs(40), height: rs(40), borderRadius: rs(20), borderWidth: rs(1.5), borderColor: 'rgba(255,255,255,0.2)' },
   scrollContent: { flexGrow: 1, justifyContent: 'flex-end' },
-  contentSection: { backgroundColor: '#1A1028', borderTopLeftRadius: rs(32), borderTopRightRadius: rs(32), paddingTop: rp(36), paddingHorizontal: rp(28), paddingBottom: safeBottom + rp(30), minHeight: hp(72) },
+  contentSection: { backgroundColor: '#1A1A1A', borderTopLeftRadius: rs(32), borderTopRightRadius: rs(32), paddingTop: rp(36), paddingHorizontal: rp(28), paddingBottom: safeBottom + rp(30), minHeight: hp(72) },
   contentTitle: { fontSize: rf(28), fontFamily: F.bold, color: '#FFFFFF', marginBottom: rp(6) },
   contentSubtitle: { fontSize: rf(13), fontFamily: F.regular, color: '#888', marginBottom: rp(10) },
-  titleUnderline: { width: rs(40), height: rs(3), backgroundColor: '#C084FC', borderRadius: rs(2), marginBottom: rp(24) },
+  titleUnderline: { width: rs(40), height: rs(3), backgroundColor: '#FF9F43', borderRadius: rs(2), marginBottom: rp(24) },
 
   nameRow: { flexDirection: 'row', marginBottom: rp(18) },
   inputGroup: { marginBottom: rp(18) },
   inputLabel: { fontSize: rf(13), fontFamily: F.medium, color: '#999', marginBottom: rp(8) },
   inputWrapper: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: '#2E2248',
-    borderRadius: rs(12), borderWidth: rs(1.5), borderColor: '#3D2F55',
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#2A2A2A',
+    borderRadius: rs(12), borderWidth: rs(1.5), borderColor: '#3A3A3A',
     paddingHorizontal: rp(14), height: rs(52),
   },
   inputWrapperError: { borderColor: '#EF4444' },
@@ -338,17 +338,17 @@ const S = StyleSheet.create({
   errorText: { fontSize: rf(11), fontFamily: F.medium, color: '#EF4444', marginTop: rp(5), marginLeft: rp(4) },
 
   strengthRow: { flexDirection: 'row', alignItems: 'center', marginTop: rp(8), gap: rp(8) },
-  strengthBarBg: { flex: 1, height: rs(4), backgroundColor: '#2E2248', borderRadius: rs(2), overflow: 'hidden' },
+  strengthBarBg: { flex: 1, height: rs(4), backgroundColor: '#2A2A2A', borderRadius: rs(2), overflow: 'hidden' },
   strengthBarFill: { height: '100%', borderRadius: rs(2) },
   strengthLabel: { fontSize: rf(11), fontFamily: F.semibold, minWidth: rs(48), textAlign: 'right' },
 
   ageChip: { fontSize: rf(12), fontFamily: F.semibold, color: '#10B981', backgroundColor: 'rgba(16,185,129,0.1)', paddingHorizontal: rp(8), paddingVertical: rp(3), borderRadius: rs(8), overflow: 'hidden' },
 
   submitBtn: {
-    height: rs(56), backgroundColor: '#C084FC', borderRadius: rs(16),
+    height: rs(56), backgroundColor: '#FF9F43', borderRadius: rs(16),
     alignItems: 'center', justifyContent: 'center', marginTop: rp(8), marginBottom: rp(20),
     ...Platform.select({
-      ios: { shadowColor: '#C084FC', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8 },
+      ios: { shadowColor: '#FF9F43', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8 },
       android: { elevation: 4 },
     }),
   },
@@ -356,5 +356,5 @@ const S = StyleSheet.create({
 
   signinRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
   signinText: { fontSize: rf(14), fontFamily: F.regular, color: '#999' },
-  signinLink: { fontSize: rf(14), fontFamily: F.bold, color: '#C084FC' },
+  signinLink: { fontSize: rf(14), fontFamily: F.bold, color: '#FF9F43' },
 });

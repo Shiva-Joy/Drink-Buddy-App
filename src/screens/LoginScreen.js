@@ -72,7 +72,7 @@ export default function LoginScreen({ onGoRegister, onGoForgotPassword, onLogin,
   return (
     <View style={S.root}>
       {/* Liquid Wave Background */}
-      <LiquidWave height={hp(45)} color1="#C084FC" color2="#A855F7" waveColor="#1A1028" />
+      <LiquidWave height={hp(45)} color1="#FF9F43" color2="#FF8C1A" waveColor="#1A1A1A" />
 
       {/* Decorative patterns */}
       <View style={S.patternOverlay}>
@@ -116,7 +116,7 @@ export default function LoginScreen({ onGoRegister, onGoForgotPassword, onLogin,
                   autoCapitalize="none"
                   autoCorrect={false}
                   editable={!loading}
-                  selectionColor="#C084FC"
+                  selectionColor="#FF9F43"
                 />
               </View>
             </View>
@@ -139,7 +139,7 @@ export default function LoginScreen({ onGoRegister, onGoForgotPassword, onLogin,
                   onChangeText={setPassword}
                   secureTextEntry={!showPassword}
                   editable={!loading}
-                  selectionColor="#C084FC"
+                  selectionColor="#FF9F43"
                 />
                 <TouchableOpacity
                   onPress={() => setShowPassword(!showPassword)}
@@ -196,7 +196,7 @@ export default function LoginScreen({ onGoRegister, onGoForgotPassword, onLogin,
 const S = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#1A1028',
+    backgroundColor: '#1A1A1A',
   },
   patternOverlay: {
     position: 'absolute',
@@ -218,7 +218,7 @@ const S = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   contentSection: {
-    backgroundColor: '#1A1028',
+    backgroundColor: '#1A1A1A',
     borderTopLeftRadius: rs(32),
     borderTopRightRadius: rs(32),
     paddingTop: rp(40),
@@ -235,7 +235,7 @@ const S = StyleSheet.create({
   titleUnderline: {
     width: rs(50),
     height: rs(3),
-    backgroundColor: '#C084FC',
+    backgroundColor: '#FF9F43',
     borderRadius: rs(2),
     marginBottom: rp(32),
   },
@@ -257,15 +257,15 @@ const S = StyleSheet.create({
   forgotLink: {
     fontSize: rf(13),
     fontFamily: F.medium,
-    color: '#C084FC',
+    color: '#FF9F43',
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#2E2248',
+    backgroundColor: '#2A2A2A',
     borderRadius: rs(12),
     borderWidth: rs(1),
-    borderColor: '#3D2F55',
+    borderColor: '#3A3A3A',
     paddingHorizontal: rp(16),
     height: rs(52),
   },
@@ -293,12 +293,12 @@ const S = StyleSheet.create({
     height: rs(18),
     borderRadius: rs(4),
     borderWidth: rs(2),
-    borderColor: '#C084FC',
+    borderColor: '#FF9F43',
     marginRight: rp(10),
-    backgroundColor: '#2E2248',
+    backgroundColor: '#2A2A2A',
   },
   checkboxActive: {
-    backgroundColor: '#C084FC',
+    backgroundColor: '#FF9F43',
   },
   rememberText: {
     fontSize: rf(14),
@@ -307,14 +307,14 @@ const S = StyleSheet.create({
   },
   loginButton: {
     height: rs(56),
-    backgroundColor: '#C084FC',
+    backgroundColor: '#FF9F43',
     borderRadius: rs(16),
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: rp(24),
     ...Platform.select({
       ios: {
-        shadowColor: '#C084FC',
+        shadowColor: '#FF9F43',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.3,
         shadowRadius: 8,
@@ -343,6 +343,6 @@ const S = StyleSheet.create({
   signupLink: {
     fontSize: rf(14),
     fontFamily: F.bold,
-    color: '#C084FC',
+    color: '#FF9F43',
   },
 });

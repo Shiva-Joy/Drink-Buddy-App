@@ -11,18 +11,18 @@ import { F } from '../utils/fonts';
 import { rs, rf, rp, wp, hp, safeTop, safeBottom } from '../utils/responsive';
 
 const ACHIEVEMENTS = [
-  { id: 'first_sip', title: 'First Sip', desc: 'Complete your first session', Icon: GlassWater, color: '#C084FC', tier: 'bronze', progress: 1, goal: 1, unlocked: true, cat: 'tasting' },
-  { id: 'explorer', title: 'Explorer', desc: 'Try 5 different drinks', Icon: Target, color: '#C084FC', tier: 'bronze', progress: 3, goal: 5, unlocked: false, cat: 'tasting' },
-  { id: 'connoisseur', title: 'Connoisseur', desc: 'Complete 25 sessions', Icon: Wine, color: '#C084FC', tier: 'silver', progress: 8, goal: 25, unlocked: false, cat: 'tasting' },
-  { id: 'master_taster', title: 'Master Taster', desc: 'Complete 100 sessions', Icon: Crown, color: '#C084FC', tier: 'gold', progress: 8, goal: 100, unlocked: false, cat: 'tasting' },
-  { id: 'social_butterfly', title: 'Social Butterfly', desc: 'Add 5 friends', Icon: Users, color: '#C084FC', tier: 'bronze', progress: 3, goal: 5, unlocked: false, cat: 'social' },
+  { id: 'first_sip', title: 'First Sip', desc: 'Complete your first session', Icon: GlassWater, color: '#FF9F43', tier: 'bronze', progress: 1, goal: 1, unlocked: true, cat: 'tasting' },
+  { id: 'explorer', title: 'Explorer', desc: 'Try 5 different drinks', Icon: Target, color: '#FF9F43', tier: 'bronze', progress: 3, goal: 5, unlocked: false, cat: 'tasting' },
+  { id: 'connoisseur', title: 'Connoisseur', desc: 'Complete 25 sessions', Icon: Wine, color: '#FF9F43', tier: 'silver', progress: 8, goal: 25, unlocked: false, cat: 'tasting' },
+  { id: 'master_taster', title: 'Master Taster', desc: 'Complete 100 sessions', Icon: Crown, color: '#FF9F43', tier: 'gold', progress: 8, goal: 100, unlocked: false, cat: 'tasting' },
+  { id: 'social_butterfly', title: 'Social Butterfly', desc: 'Add 5 friends', Icon: Users, color: '#FF9F43', tier: 'bronze', progress: 3, goal: 5, unlocked: false, cat: 'social' },
   { id: 'room_host', title: 'Room Host', desc: 'Create your first room', Icon: Target, color: '#3B82F6', tier: 'bronze', progress: 1, goal: 1, unlocked: true, cat: 'social' },
   { id: 'party_starter', title: 'Party Starter', desc: 'Host room with 5+ people', Icon: Flame, color: '#EF4444', tier: 'silver', progress: 0, goal: 1, unlocked: false, cat: 'social' },
-  { id: 'influencer', title: 'Influencer', desc: 'Get 50 reactions', Icon: Heart, color: '#C084FC', tier: 'gold', progress: 12, goal: 50, unlocked: false, cat: 'social' },
-  { id: 'bar_hopper', title: 'Bar Hopper', desc: 'Visit 3 different bars', Icon: MapPin, color: '#C084FC', tier: 'bronze', progress: 1, goal: 3, unlocked: false, cat: 'discovery' },
+  { id: 'influencer', title: 'Influencer', desc: 'Get 50 reactions', Icon: Heart, color: '#FF9F43', tier: 'gold', progress: 12, goal: 50, unlocked: false, cat: 'social' },
+  { id: 'bar_hopper', title: 'Bar Hopper', desc: 'Visit 3 different bars', Icon: MapPin, color: '#FF9F43', tier: 'bronze', progress: 1, goal: 3, unlocked: false, cat: 'discovery' },
   { id: 'city_crawler', title: 'City Crawler', desc: 'Visit 10 different bars', Icon: MapPin, color: '#3B82F6', tier: 'silver', progress: 1, goal: 10, unlocked: false, cat: 'discovery' },
-  { id: 'weekly_regular', title: 'Weekly Regular', desc: 'Log 3 weeks in a row', Icon: Calendar, color: '#C084FC', tier: 'bronze', progress: 1, goal: 3, unlocked: false, cat: 'streaks' },
-  { id: 'dedicated', title: 'Dedicated', desc: 'Use app for 30 days', Icon: Clock, color: '#C084FC', tier: 'silver', progress: 5, goal: 30, unlocked: false, cat: 'streaks' },
+  { id: 'weekly_regular', title: 'Weekly Regular', desc: 'Log 3 weeks in a row', Icon: Calendar, color: '#FF9F43', tier: 'bronze', progress: 1, goal: 3, unlocked: false, cat: 'streaks' },
+  { id: 'dedicated', title: 'Dedicated', desc: 'Use app for 30 days', Icon: Clock, color: '#FF9F43', tier: 'silver', progress: 5, goal: 30, unlocked: false, cat: 'streaks' },
 ];
 
 const CATEGORIES = [
@@ -123,7 +123,7 @@ function CategorySection({ cat, items }) {
     <View style={{ marginBottom: rp(24) }}>
       <View style={S.categoryHeader}>
         <View style={S.categoryIcon}>
-          <cat.Icon size={rs(14)} color="#C084FC" />
+          <cat.Icon size={rs(14)} color="#FF9F43" />
         </View>
         <Text
           color="#FFFFFF"
@@ -198,9 +198,9 @@ export default function AchievementsScreen({ onBack }) {
           Achievements
         </Text>
         <View style={S.headerBadge}>
-          <Trophy size={rs(14)} color="#C084FC" />
+          <Trophy size={rs(14)} color="#FF9F43" />
           <Text
-            color="#C084FC"
+            color="#FF9F43"
             fontSize={rf(12)}
             fontWeight="700"
             style={{ fontFamily: F.bold }}
@@ -216,7 +216,7 @@ export default function AchievementsScreen({ onBack }) {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(16) }}>
             {/* Progress Circle */}
             <View style={S.progressCircle}>
-              <View style={[S.progressCircleInner, { borderColor: '#C084FC', borderTopWidth: rs(3), borderRightWidth: overallPct > 0.25 ? rs(3) : 0, borderBottomWidth: overallPct > 0.5 ? rs(3) : 0, borderLeftWidth: overallPct > 0.75 ? rs(3) : 0 }]} />
+              <View style={[S.progressCircleInner, { borderColor: '#FF9F43', borderTopWidth: rs(3), borderRightWidth: overallPct > 0.25 ? rs(3) : 0, borderBottomWidth: overallPct > 0.5 ? rs(3) : 0, borderLeftWidth: overallPct > 0.75 ? rs(3) : 0 }]} />
               <View style={S.progressCircleCenter}>
                 <Text
                   color="#FFFFFF"
@@ -260,7 +260,7 @@ export default function AchievementsScreen({ onBack }) {
           {/* Progress Bar */}
           <View style={{ marginTop: rp(16) }}>
             <View style={S.progressTrack}>
-              <View style={[S.progressFill, { width: `${Math.max(4, overallPct * 100)}%`, backgroundColor: '#C084FC' }]} />
+              <View style={[S.progressFill, { width: `${Math.max(4, overallPct * 100)}%`, backgroundColor: '#FF9F43' }]} />
             </View>
           </View>
         </View>
@@ -324,40 +324,40 @@ export default function AchievementsScreen({ onBack }) {
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#231A38', paddingTop: safeTop },
+  root: { flex: 1, backgroundColor: '#1A1D29', paddingTop: safeTop },
 
-  particle1: { position: 'absolute', top: hp(10), left: wp(10), width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: 'rgba(192,132,252,0.2)' },
-  particle2: { position: 'absolute', top: hp(30), right: wp(15), width: rs(4), height: rs(4), borderRadius: rs(2), backgroundColor: 'rgba(168,85,247,0.15)' },
-  particle3: { position: 'absolute', top: hp(60), left: wp(20), width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: 'rgba(192,132,252,0.06)' },
-  particle4: { position: 'absolute', bottom: hp(20), right: wp(10), width: rs(5), height: rs(5), borderRadius: rs(2.5), backgroundColor: 'rgba(192,132,252,0.15)' },
+  particle1: { position: 'absolute', top: hp(10), left: wp(10), width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: 'rgba(255,159,67,0.2)' },
+  particle2: { position: 'absolute', top: hp(30), right: wp(15), width: rs(4), height: rs(4), borderRadius: rs(2), backgroundColor: 'rgba(255,140,26,0.15)' },
+  particle3: { position: 'absolute', top: hp(60), left: wp(20), width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: 'rgba(255,255,255,0.05)' },
+  particle4: { position: 'absolute', bottom: hp(20), right: wp(10), width: rs(5), height: rs(5), borderRadius: rs(2.5), backgroundColor: 'rgba(255,159,67,0.15)' },
 
-  header: { height: rs(56), paddingHorizontal: rp(20), flexDirection: 'row', alignItems: 'center', gap: rp(12), borderBottomWidth: 1, borderBottomColor: 'rgba(192,132,252,0.06)' },
-  backBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(192,132,252,0.06)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  headerBadge: { flexDirection: 'row', alignItems: 'center', gap: rp(6), backgroundColor: 'rgba(192,132,252,0.1)', paddingHorizontal: rp(12), paddingVertical: rp(6), borderRadius: rs(12), borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)' },
+  header: { height: rs(56), paddingHorizontal: rp(20), flexDirection: 'row', alignItems: 'center', gap: rp(12), borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
+  backBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  headerBadge: { flexDirection: 'row', alignItems: 'center', gap: rp(6), backgroundColor: 'rgba(255,159,67,0.1)', paddingHorizontal: rp(12), paddingVertical: rp(6), borderRadius: rs(12), borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)' },
 
-  statsBanner: { backgroundColor: 'rgba(192,132,252,0.04)', marginHorizontal: rp(20), marginTop: rp(20), marginBottom: rp(20), padding: rp(20), borderRadius: rs(16), borderWidth: 1, borderColor: 'rgba(192,132,252,0.06)' },
+  statsBanner: { backgroundColor: 'rgba(255,255,255,0.03)', marginHorizontal: rp(20), marginTop: rp(20), marginBottom: rp(20), padding: rp(20), borderRadius: rs(16), borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
   
   progressCircle: { width: rs(80), height: rs(80), alignItems: 'center', justifyContent: 'center', position: 'relative' },
   progressCircleInner: { position: 'absolute', width: rs(80), height: rs(80), borderRadius: rs(40), borderWidth: 0, borderColor: 'rgba(255,255,255,0.1)', transform: [{ rotate: '-90deg' }] },
-  progressCircleCenter: { width: rs(64), height: rs(64), borderRadius: rs(32), backgroundColor: 'rgba(192,132,252,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)' },
+  progressCircleCenter: { width: rs(64), height: rs(64), borderRadius: rs(32), backgroundColor: 'rgba(255,159,67,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)' },
 
   tabsContainer: { flexDirection: 'row', gap: rp(8), paddingHorizontal: rp(20), marginBottom: rp(20) },
-  tab: { flex: 1, paddingVertical: rp(10), alignItems: 'center', borderRadius: rs(12), backgroundColor: 'rgba(192,132,252,0.04)', borderWidth: 1, borderColor: 'rgba(192,132,252,0.06)' },
-  tabActive: { backgroundColor: 'rgba(192,132,252,0.15)', borderColor: 'rgba(192,132,252,0.3)' },
+  tab: { flex: 1, paddingVertical: rp(10), alignItems: 'center', borderRadius: rs(12), backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  tabActive: { backgroundColor: 'rgba(255,159,67,0.15)', borderColor: 'rgba(255,159,67,0.3)' },
 
   categoryHeader: { flexDirection: 'row', alignItems: 'center', gap: rp(10), marginBottom: rp(12), paddingHorizontal: rp(4) },
-  categoryIcon: { width: rs(28), height: rs(28), borderRadius: rs(8), backgroundColor: 'rgba(192,132,252,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)' },
+  categoryIcon: { width: rs(28), height: rs(28), borderRadius: rs(8), backgroundColor: 'rgba(255,159,67,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)' },
 
-  achievementCard: { backgroundColor: 'rgba(192,132,252,0.04)', borderRadius: rs(12), padding: rp(14), borderWidth: 1, borderColor: 'rgba(192,132,252,0.06)' },
-  achievementCardUnlocked: { borderColor: 'rgba(192,132,252,0.2)' },
+  achievementCard: { backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: rs(12), padding: rp(14), borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  achievementCardUnlocked: { borderColor: 'rgba(255,159,67,0.2)' },
 
-  iconCircle: { width: rs(48), height: rs(48), borderRadius: rs(12), backgroundColor: 'rgba(192,132,252,0.06)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  iconCircle: { width: rs(48), height: rs(48), borderRadius: rs(12), backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
 
   progressTrack: { height: rs(4), borderRadius: rs(2), backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: rs(2) },
 
-  statusBadge: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(192,132,252,0.06)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  statusBadge: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
 
   emptyState: { alignItems: 'center', paddingVertical: rp(60) },
-  emptyIcon: { width: rs(80), height: rs(80), borderRadius: rs(16), backgroundColor: 'rgba(192,132,252,0.04)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(192,132,252,0.06)' },
+  emptyIcon: { width: rs(80), height: rs(80), borderRadius: rs(16), backgroundColor: 'rgba(255,255,255,0.03)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
 });

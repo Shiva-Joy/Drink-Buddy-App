@@ -55,44 +55,44 @@ export const fontSize = {
   '6xl': 40,
 };
 
-// ── Premium Purple/Pink Glassmorphism Color System ──
+// ── Modern Premium Color System (Orange Fitness Theme) ──
 export const colors = {
-  // Primary: Soft pink-purple
-  primary: '#C084FC',
-  primaryDark: '#A855F7',
-  primaryLight: '#D8B4FE',
+  // Primary: Vibrant Orange
+  primary: '#FF9F43',       // Vibrant orange
+  primaryDark: '#FF8C1A',   // Deep orange
+  primaryLight: '#FFB366',  // Light orange
 
   bg: {
-    primary: '#150E20',     // Deep purple-black
-    secondary: '#1E1630',   // Card bg
-    tertiary: '#281E42',    // Lighter card
-    dark: '#100A18',        // Darkest
-    darkAlt: '#1A1028',     // Alt dark
-    card: '#1E1630',        // Card background
-    cardDark: '#1A1028',    // Dark cards
-    cardLight: '#281E42',   // Light card
+    primary: '#1A1D29',     // Dark navy background
+    secondary: '#252936',   // Secondary dark
+    tertiary: '#2F3441',    // Tertiary dark
+    dark: '#13151E',        // Darkest (splash/auth)
+    darkAlt: '#1F2230',     // Alternative dark
+    card: '#252936',        // Card background
+    cardDark: '#1F2230',    // Dark cards
+    cardLight: '#2F3441',   // Light card alternative
     overlay: 'rgba(0,0,0,0.7)',
-    overlayLight: 'rgba(192,132,252,0.15)',
+    overlayLight: 'rgba(255,159,67,0.15)',
   },
 
-  accent: '#F472B6',        // Warm pink
-  accentDark: '#EC4899',    // Deep pink
-  accentRed: '#EF4444',     // Red
-  accentGold: '#D8B4FE',    // Light purple
+  accent: '#FF9F43',        // Vibrant orange
+  accentDark: '#FF8C1A',    // Dark orange
+  accentRed: '#EF4444',     // Vibrant red
+  accentGold: '#FFB366',    // Light orange
 
   text: {
-    primary: '#FFFFFF',
-    primaryLight: '#FFFFFF',
-    secondary: '#E5E7EB',
-    tertiary: '#9CA3AF',
-    muted: '#6B7280',
+    primary: '#FFFFFF',     // Pure white
+    primaryLight: '#FFFFFF', // Pure white
+    secondary: '#E5E7EB',   // Light gray
+    tertiary: '#9CA3AF',    // Medium gray
+    muted: '#6B7280',       // Muted gray
   },
 
   border: {
-    light: 'rgba(192,132,252,0.07)',
-    medium: 'rgba(255,255,255,0.1)',
-    strong: 'rgba(192,132,252,0.40)',
-    premium: 'rgba(192,132,252,0.25)',
+    light: 'rgba(255,255,255,0.08)',
+    medium: 'rgba(255,255,255,0.12)',
+    strong: 'rgba(255,159,67,0.40)',
+    premium: 'rgba(255,159,67,0.25)',
   },
 
   error: '#EF4444',
@@ -102,9 +102,9 @@ export const colors = {
 
   // Gradients
   gradient: {
-    primary: ['#C084FC', '#A855F7'],
-    accent: ['#D8B4FE', '#C084FC'],
-    overlay: ['rgba(192,132,252,0.9)', 'rgba(168,85,247,0.9)'],
+    primary: ['#FF9F43', '#FF8C1A'],
+    accent: ['#FFB366', '#FF9F43'],
+    overlay: ['rgba(255,159,67,0.9)', 'rgba(255,140,26,0.9)'],
   },
 };
 
@@ -119,31 +119,31 @@ export const borderRadius = {
   round: 999,
 };
 
-// Modern dark theme shadows with purple glow effects
+// Modern dark theme shadows with orange glow effects
 export const shadows = {
   sm: {
-    shadowColor: '#C084FC',
+    shadowColor: '#FF9F43',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
     elevation: 3,
   },
   md: {
-    shadowColor: '#C084FC',
+    shadowColor: '#FF9F43',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.20,
     shadowRadius: 12,
     elevation: 6,
   },
   lg: {
-    shadowColor: '#C084FC',
+    shadowColor: '#FF9F43',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.25,
     shadowRadius: 20,
     elevation: 10,
   },
   xl: {
-    shadowColor: '#C084FC',
+    shadowColor: '#FF9F43',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.30,
     shadowRadius: 30,

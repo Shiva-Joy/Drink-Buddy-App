@@ -9,20 +9,20 @@ import { rs, rf, rp } from '../utils/responsive';
    COLORS
    ═══════════════════════════════════════ */
 export const DS_COLORS = {
-  // Primary — soft pink-purple
+  // Primary
   primary: {
-    main: '#C084FC',
-    light: 'rgba(192,132,252,0.15)',
-    dark: '#A855F7',
+    main: '#FF9F43',
+    light: 'rgba(255,159,67,0.15)',
+    dark: '#E88A2E',
   },
-
-  // Background — deep purple-black
+  
+  // Background
   background: {
-    primary: '#150E20',
-    secondary: 'rgba(22,18,37,0.9)',
-    tertiary: 'rgba(35,26,56,0.6)',
+    primary: '#1A1D29',
+    secondary: 'rgba(37,41,54,0.9)',
+    tertiary: 'rgba(37,41,54,0.6)',
   },
-
+  
   // Text
   text: {
     primary: '#FFFFFF',
@@ -30,22 +30,22 @@ export const DS_COLORS = {
     tertiary: 'rgba(255,255,255,0.5)',
     disabled: 'rgba(255,255,255,0.3)',
   },
-
+  
   // Borders
   border: {
-    primary: 'rgba(255,255,255,0.08)',
-    secondary: 'rgba(192,132,252,0.07)',
-    accent: 'rgba(192,132,252,0.3)',
+    primary: 'rgba(255,255,255,0.1)',
+    secondary: 'rgba(255,255,255,0.08)',
+    accent: 'rgba(255,159,67,0.3)',
   },
-
+  
   // Status
   status: {
-    success: '#10B981',
+    success: '#22C55E',
     error: '#EF4444',
     warning: '#F59E0B',
     info: '#3B82F6',
   },
-
+  
   // Overlays
   overlay: {
     dark: 'rgba(0,0,0,0.5)',

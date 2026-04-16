@@ -30,10 +30,10 @@ function Field({ label, icon: Icon, value, onChangeText, placeholder, multiline,
   }, [focused]);
 
   const bdr = glowAnim.interpolate({
-    inputRange: [0, 1], outputRange: ['rgba(255,255,255,0.12)', 'rgba(192,132,252,0.45)'],
+    inputRange: [0, 1], outputRange: ['rgba(255,255,255,0.12)', 'rgba(255,159,67,0.45)'],
   });
   const bg = glowAnim.interpolate({
-    inputRange: [0, 1], outputRange: ['rgba(192,132,252,0.07)', 'rgba(192,132,252,0.06)'],
+    inputRange: [0, 1], outputRange: ['rgba(255,255,255,0.06)', 'rgba(255,159,67,0.06)'],
   });
 
   return (
@@ -41,10 +41,10 @@ function Field({ label, icon: Icon, value, onChangeText, placeholder, multiline,
       {/* Label row */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8) }}>
-          <View style={[ES.labelIcon, focused && { backgroundColor: 'rgba(192,132,252,0.12)', borderColor: 'rgba(192,132,252,0.25)' }]}>
-            <Icon size={rs(12)} color={focused ? '#C084FC' : '#6B7280'} />
+          <View style={[ES.labelIcon, focused && { backgroundColor: 'rgba(255,159,67,0.12)', borderColor: 'rgba(255,159,67,0.25)' }]}>
+            <Icon size={rs(12)} color={focused ? '#FF9F43' : '#6B7280'} />
           </View>
-          <Text color={focused ? '#C084FC' : '#6B7280'} fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 0.3 }}>{label}</Text>
+          <Text color={focused ? '#FF9F43' : '#6B7280'} fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 0.3 }}>{label}</Text>
         </View>
         {maxLength && (
           <Text color={value.length > maxLength * 0.9 ? '#E53935' : 'rgba(255,255,255,0.2)'} fontSize={rf(9)} fontWeight="700"
@@ -268,10 +268,10 @@ export default function EditProfileScreen({ onBack }) {
           </View>
           {hasChanges ? (
             <TouchableOpacity activeOpacity={0.6} onPress={handleSave} disabled={saving} style={ES.saveHeaderBtn}>
-              {saving ? <Spinner size="small" color="#C084FC" /> : (
+              {saving ? <Spinner size="small" color="#FF9F43" /> : (
                 <>
-                  <Save size={rs(13)} color="#C084FC" />
-                  <Text color="#C084FC" fontSize={rf(12)} fontWeight="800" style={{ fontFamily: F.bold }}>Save</Text>
+                  <Save size={rs(13)} color="#FF9F43" />
+                  <Text color="#FF9F43" fontSize={rf(12)} fontWeight="800" style={{ fontFamily: F.bold }}>Save</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -284,9 +284,9 @@ export default function EditProfileScreen({ onBack }) {
           <Animated.View style={[ES.avatarSection, { opacity: fadeIn, transform: [{ translateY: slideIn }] }]}>
             {/* Decorative background elements */}
             <View style={ES.avatarBg}>
-              <View style={[ES.avatarBlob, { top: rs(-30), right: rs(-10), width: rs(180), height: rs(180), backgroundColor: 'rgba(192,132,252,0.06)' }]} />
+              <View style={[ES.avatarBlob, { top: rs(-30), right: rs(-10), width: rs(180), height: rs(180), backgroundColor: 'rgba(255,159,67,0.06)' }]} />
               <View style={[ES.avatarBlob, { bottom: rs(-20), left: rs(-20), width: rs(160), height: rs(160), backgroundColor: 'rgba(239,68,68,0.04)' }]} />
-              <View style={[ES.avatarBlob, { top: rs(30), left: wp(50) - rs(40), width: rs(80), height: rs(80), backgroundColor: 'rgba(192,132,252,0.03)' }]} />
+              <View style={[ES.avatarBlob, { top: rs(30), left: wp(50) - rs(40), width: rs(80), height: rs(80), backgroundColor: 'rgba(255,159,67,0.03)' }]} />
             </View>
 
             <View style={{ alignItems: 'center' }}>
@@ -302,7 +302,7 @@ export default function EditProfileScreen({ onBack }) {
                       ) : imgSrc?.uri ? (
                         <Image source={{ uri: imgSrc.uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
                       ) : (
-                        <Text color="#C084FC" fontSize={rf(52)} fontWeight="900" style={{ fontFamily: F.bold }}>{initial}</Text>
+                        <Text color="#FF9F43" fontSize={rf(52)} fontWeight="900" style={{ fontFamily: F.bold }}>{initial}</Text>
                       )}
                     </View>
                   </View>
@@ -323,8 +323,8 @@ export default function EditProfileScreen({ onBack }) {
             {/* Photo action buttons */}
             <View style={{ flexDirection: 'row', gap: rp(10), marginTop: rp(14) }}>
               <TouchableOpacity activeOpacity={0.6} onPress={pickImage} style={ES.photoBtn}>
-                <Camera size={rs(13)} color="#C084FC" />
-                <Text color="#C084FC" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>
+                <Camera size={rs(13)} color="#FF9F43" />
+                <Text color="#FF9F43" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>
                   {imgSrc ? 'Change Photo' : 'Add Photo'}
                 </Text>
               </TouchableOpacity>
@@ -341,7 +341,7 @@ export default function EditProfileScreen({ onBack }) {
             {uploadingImage && (
               <View style={ES.uploadOverlay}>
                 <View style={ES.uploadCard}>
-                  <Spinner size="small" color="#C084FC" />
+                  <Spinner size="small" color="#FF9F43" />
                   <Text color="#F8F9FA" fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>Uploading photo...</Text>
                   <View style={ES.uploadBar}>
                     <View style={ES.uploadBarFill} />
@@ -371,11 +371,11 @@ export default function EditProfileScreen({ onBack }) {
                 onPress={() => setAvatarsListOpen(true)}
                 style={ES.viewAllBtn}
               >
-                <Sparkles size={rs(12)} color="#C084FC" />
-                <Text color="#C084FC" fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>
+                <Sparkles size={rs(12)} color="#FF9F43" />
+                <Text color="#FF9F43" fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>
                   View All
                 </Text>
-                <ChevronRight size={rs(12)} color="#C084FC" />
+                <ChevronRight size={rs(12)} color="#FF9F43" />
               </TouchableOpacity>
             </View>
 
@@ -463,11 +463,11 @@ export default function EditProfileScreen({ onBack }) {
 
             {/* ── Interest Tags Section ── */}
             <View style={ES.sectionHeader}>
-              <View style={[ES.sectionDot, { backgroundColor: '#D8B4FE' }]} />
-              <View style={[ES.sectionLine, { backgroundColor: 'rgba(216,180,254,0.15)' }]} />
+              <View style={[ES.sectionDot, { backgroundColor: '#FFB347' }]} />
+              <View style={[ES.sectionLine, { backgroundColor: 'rgba(255,179,71,0.15)' }]} />
               <Text color="rgba(255,255,255,0.35)" fontSize={rf(9)} fontWeight="900" letterSpacing={2}
                 style={{ fontFamily: F.bold, textTransform: 'uppercase', marginHorizontal: rp(10) }}>Your Interests</Text>
-              <View style={[ES.sectionLine, { backgroundColor: 'rgba(216,180,254,0.15)' }]} />
+              <View style={[ES.sectionLine, { backgroundColor: 'rgba(255,179,71,0.15)' }]} />
             </View>
 
             <View>
@@ -475,7 +475,7 @@ export default function EditProfileScreen({ onBack }) {
                 <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>
                   Pick up to 8 tags
                 </Text>
-                <Text color={interestTags.length >= 8 ? '#C084FC' : 'rgba(255,255,255,0.3)'}
+                <Text color={interestTags.length >= 8 ? '#FF9F43' : 'rgba(255,255,255,0.3)'}
                   fontSize={rf(10)} fontWeight="800" style={{ fontFamily: F.bold }}>
                   {interestTags.length}/8
                 </Text>
@@ -496,9 +496,9 @@ export default function EditProfileScreen({ onBack }) {
                         disabled && { opacity: 0.3 },
                       ]}
                     >
-                      {selected && <Check size={rs(11)} color="#C084FC" />}
+                      {selected && <Check size={rs(11)} color="#FF9F43" />}
                       <Text
-                        color={selected ? '#C084FC' : 'rgba(255,255,255,0.55)'}
+                        color={selected ? '#FF9F43' : 'rgba(255,255,255,0.55)'}
                         fontSize={rf(12)}
                         fontWeight={selected ? '800' : '600'}
                         style={{ fontFamily: selected ? F.bold : F.semibold }}
@@ -563,7 +563,7 @@ export default function EditProfileScreen({ onBack }) {
 const ES = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#231A38',
+    backgroundColor: '#1A1D29',
     paddingTop: safeTop,
   },
 
@@ -573,31 +573,31 @@ const ES = StyleSheet.create({
     paddingHorizontal: rp(18),
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(30,22,48,0.95)',
+    backgroundColor: 'rgba(26,29,41,0.95)',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(192,132,252,0.15)',
+    borderBottomColor: 'rgba(255,159,67,0.15)',
   },
   backBtn: {
     width: rs(40),
     height: rs(40),
     borderRadius: rs(12),
-    backgroundColor: 'rgba(192,132,252,0.12)',
+    backgroundColor: 'rgba(255,159,67,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(192,132,252,0.2)',
+    borderColor: 'rgba(255,159,67,0.2)',
   },
   saveHeaderBtn: {
     flexDirection: 'row', alignItems: 'center', gap: rp(4),
-    backgroundColor: 'rgba(192,132,252,0.12)',
+    backgroundColor: 'rgba(255,159,67,0.12)',
     borderRadius: rs(12), paddingHorizontal: rp(14), paddingVertical: rp(8),
-    borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)',
+    borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)',
   },
 
   /* ── Avatar Section - Modern ── */
   avatarSection: {
     alignItems: 'center', paddingTop: rp(28), paddingBottom: rp(24),
-    borderBottomWidth: 1, borderBottomColor: 'rgba(192,132,252,0.1)',
+    borderBottomWidth: 1, borderBottomColor: 'rgba(255,159,67,0.1)',
     marginBottom: rp(24), overflow: 'hidden', position: 'relative',
   },
   avatarBg: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
@@ -606,7 +606,7 @@ const ES = StyleSheet.create({
     width: rs(120),
     height: rs(120),
     borderRadius: rs(60),
-    backgroundColor: 'rgba(192,132,252,0.08)',
+    backgroundColor: 'rgba(255,159,67,0.08)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: rs(3),
@@ -616,14 +616,14 @@ const ES = StyleSheet.create({
     height: rs(114),
     borderRadius: rs(57),
     borderWidth: rs(3),
-    borderColor: '#C084FC',
+    borderColor: '#FF9F43',
     padding: rs(2),
-    backgroundColor: '#231A38',
+    backgroundColor: '#1A1D29',
     overflow: 'hidden',
   },
   avatarInner: {
     width: '100%', height: '100%', borderRadius: rs(57),
-    backgroundColor: 'rgba(192,132,252,0.06)',
+    backgroundColor: 'rgba(255,159,67,0.06)',
     alignItems: 'center', justifyContent: 'center',
     overflow: 'hidden',
   },
@@ -644,30 +644,30 @@ const ES = StyleSheet.create({
     width: rs(36),
     height: rs(36),
     borderRadius: rs(18),
-    backgroundColor: '#C084FC',
+    backgroundColor: '#FF9F43',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: rs(3),
-    borderColor: '#231A38',
+    borderColor: '#1A1D29',
   },
   photoBtn: {
     flexDirection: 'row', alignItems: 'center', gap: rp(6),
-    backgroundColor: 'rgba(192,132,252,0.08)',
+    backgroundColor: 'rgba(255,159,67,0.08)',
     borderRadius: rs(12), paddingHorizontal: rp(14), paddingVertical: rp(8),
-    borderWidth: 1, borderColor: 'rgba(192,132,252,0.15)',
+    borderWidth: 1, borderColor: 'rgba(255,159,67,0.15)',
   },
 
   /* ── Upload overlay - Modern ── */
   uploadOverlay: {
     position: 'absolute',
     top: 0, left: 0, right: 0, bottom: 0,
-    backgroundColor: 'rgba(30,22,48,0.9)',
+    backgroundColor: 'rgba(26,29,41,0.9)',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 10,
   },
   uploadCard: {
-    backgroundColor: 'rgba(30,22,48,0.95)',
+    backgroundColor: 'rgba(26,29,41,0.95)',
     borderRadius: rs(14),
     paddingHorizontal: rp(24),
     paddingVertical: rp(20),
@@ -675,13 +675,13 @@ const ES = StyleSheet.create({
     gap: rp(10),
     borderWidth: 1,
     borderBottomWidth: 2,
-    borderColor: 'rgba(192,132,252,0.2)',
+    borderColor: 'rgba(255,159,67,0.2)',
   },
   uploadBar: {
     width: rs(120),
     height: rs(4),
     borderRadius: rs(2),
-    backgroundColor: 'rgba(192,132,252,0.15)',
+    backgroundColor: 'rgba(255,159,67,0.15)',
     overflow: 'hidden',
     marginTop: rp(4),
   },
@@ -689,7 +689,7 @@ const ES = StyleSheet.create({
     width: '60%',
     height: '100%',
     borderRadius: rs(2),
-    backgroundColor: '#C084FC',
+    backgroundColor: '#FF9F43',
   },
 
   /* ── Section Headers - Modern ── */
@@ -698,30 +698,30 @@ const ES = StyleSheet.create({
     paddingBottom: rp(4),
   },
   sectionDot: {
-    width: rs(5), height: rs(5), borderRadius: rs(3), backgroundColor: '#C084FC',
+    width: rs(5), height: rs(5), borderRadius: rs(3), backgroundColor: '#FF9F43',
   },
   sectionLine: {
-    flex: 1, height: 1, backgroundColor: 'rgba(192,132,252,0.12)',
+    flex: 1, height: 1, backgroundColor: 'rgba(255,159,67,0.12)',
   },
 
   /* ── Label icon - Modern ── */
   labelIcon: {
     width: rs(24), height: rs(24), borderRadius: rs(8),
-    backgroundColor: 'rgba(192,132,252,0.08)',
+    backgroundColor: 'rgba(255,159,67,0.08)',
     alignItems: 'center', justifyContent: 'center',
-    borderWidth: 1, borderColor: 'rgba(192,132,252,0.15)',
+    borderWidth: 1, borderColor: 'rgba(255,159,67,0.15)',
   },
   readOnlyBadge: {
-    backgroundColor: 'rgba(192,132,252,0.08)',
+    backgroundColor: 'rgba(255,159,67,0.08)',
     borderRadius: rs(8), paddingHorizontal: rp(8), paddingVertical: rp(3),
-    borderWidth: 1, borderColor: 'rgba(192,132,252,0.15)',
+    borderWidth: 1, borderColor: 'rgba(255,159,67,0.15)',
   },
 
   /* ── Save Button - Modern ── */
   saveBtn: {
     alignItems: 'center', justifyContent: 'center',
     height: rs(50), borderRadius: rs(14),
-    backgroundColor: '#C084FC',
+    backgroundColor: '#FF9F43',
   },
 
   /* ── Cancel Button - Modern ── */
@@ -730,8 +730,8 @@ const ES = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     gap: rp(6),
     height: rs(44), borderRadius: rs(12),
-    backgroundColor: 'rgba(192,132,252,0.08)',
-    borderWidth: 1, borderColor: 'rgba(192,132,252,0.15)',
+    backgroundColor: 'rgba(255,159,67,0.08)',
+    borderWidth: 1, borderColor: 'rgba(255,159,67,0.15)',
   },
 
   /* ── Avatar Selection Grid ── */
@@ -745,11 +745,11 @@ const ES = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: rp(5),
     paddingHorizontal: rp(14), paddingVertical: rp(9),
     borderRadius: rs(18), borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(192,132,252,0.05)',
+    borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.04)',
   },
   tagChipSelected: {
-    borderColor: 'rgba(192,132,252,0.5)',
-    backgroundColor: 'rgba(192,132,252,0.12)',
+    borderColor: 'rgba(255,159,67,0.5)',
+    backgroundColor: 'rgba(255,159,67,0.12)',
   },
 
   // ── New avatar card (V2) — gradient background matching the new catalog ──
@@ -757,8 +757,8 @@ const ES = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: rp(4),
     paddingHorizontal: rp(10), paddingVertical: rp(6),
     borderRadius: rs(10), borderWidth: 1,
-    borderColor: 'rgba(192,132,252,0.3)',
-    backgroundColor: 'rgba(192,132,252,0.08)',
+    borderColor: 'rgba(255,159,67,0.3)',
+    backgroundColor: 'rgba(255,159,67,0.08)',
   },
   avatarCardV2: {
     width: (wp(100) - rp(44) - rp(12)) / 2,
@@ -796,7 +796,7 @@ const ES = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: rp(12),
     borderWidth: 2,
-    borderColor: 'rgba(192,132,252,0.2)',
+    borderColor: 'rgba(255,159,67,0.2)',
     ...Platform.select({
       ios: {
         shadowColor: '#000',

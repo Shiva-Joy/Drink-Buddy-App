@@ -236,7 +236,7 @@ export default function ChatBotScreen({ onBack }) {
 
   return (
     <View style={S.root}>
-      <LinearGradient colors={['#231A38', '#1E1630', '#100A18']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#1A1D29', '#13151E', '#0A0A0F']} style={StyleSheet.absoluteFill} />
 
       {/* ─── Minimal Header ─── */}
       <View style={S.header}>
@@ -265,7 +265,7 @@ export default function ChatBotScreen({ onBack }) {
                 {QUICK_QUESTIONS.map((q, i) => (
                   <TouchableOpacity key={i} activeOpacity={0.8} onPress={() => handleSend(q)}>
                     <View style={S.chip}>
-                      <Text color="#C084FC" fontSize={rf(12)} fontWeight="600" style={{ fontFamily: F.medium }}>{q}</Text>
+                      <Text color="#FF9F43" fontSize={rf(12)} fontWeight="600" style={{ fontFamily: F.medium }}>{q}</Text>
                     </View>
                   </TouchableOpacity>
                 ))}
@@ -301,7 +301,7 @@ export default function ChatBotScreen({ onBack }) {
               returnKeyType="send"
               editable={!typing}
               multiline={false}
-              selectionColor="#C084FC"
+              selectionColor="#FF9F43"
             />
           </View>
           <TouchableOpacity
@@ -310,7 +310,7 @@ export default function ChatBotScreen({ onBack }) {
             disabled={!input.trim() || typing}
             style={[S.sendBtn, { opacity: input.trim() && !typing ? 1 : 0.35 }]}
           >
-            <LinearGradient colors={['#C084FC', '#EC4899']} style={[StyleSheet.absoluteFill, { borderRadius: rs(24) }]} />
+            <LinearGradient colors={['#FF9F43', '#FF6B35']} style={[StyleSheet.absoluteFill, { borderRadius: rs(24) }]} />
             <Send size={rs(18)} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
@@ -320,21 +320,21 @@ export default function ChatBotScreen({ onBack }) {
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1A1028' },
+  root: { flex: 1, backgroundColor: '#0F1118' },
 
   header: {
     flexDirection: 'row', alignItems: 'center', gap: rp(12),
     paddingTop: safeTop + rp(10), paddingBottom: rp(12), paddingHorizontal: rp(16),
-    borderBottomWidth: 1, borderBottomColor: 'rgba(192,132,252,0.05)',
+    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.04)',
   },
   backBtn: {
     width: rs(40), height: rs(40), borderRadius: rs(12),
-    backgroundColor: 'rgba(192,132,252,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     alignItems: 'center', justifyContent: 'center',
   },
   clearBtn: {
     width: rs(34), height: rs(34), borderRadius: rs(10),
-    backgroundColor: 'rgba(192,132,252,0.05)', borderWidth: 1, borderColor: 'rgba(192,132,252,0.07)',
+    backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
     alignItems: 'center', justifyContent: 'center',
   },
 
@@ -343,7 +343,7 @@ const S = StyleSheet.create({
   welcomeChipsArea: { paddingHorizontal: rp(20), alignItems: 'center' },
   chipsList: { flexDirection: 'row', flexWrap: 'wrap', gap: rp(8), justifyContent: 'center' },
   chip: {
-    backgroundColor: 'rgba(192,132,252,0.08)', borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)',
+    backgroundColor: 'rgba(255,159,67,0.08)', borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)',
     borderRadius: rs(18), paddingHorizontal: rp(14), paddingVertical: rp(8),
   },
 
@@ -353,13 +353,13 @@ const S = StyleSheet.create({
   msgRowMe: { flexDirection: 'row-reverse' },
   botBubbleAvatar: {
     width: rs(30), height: rs(30), borderRadius: rs(15),
-    backgroundColor: 'rgba(192,132,252,0.12)', borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)',
+    backgroundColor: 'rgba(255,159,67,0.12)', borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)',
     alignItems: 'center', justifyContent: 'center',
   },
   bubble: { borderRadius: rs(18), paddingHorizontal: rp(14), paddingVertical: rp(10) },
-  bubbleMe: { backgroundColor: '#C084FC', borderBottomRightRadius: rs(6) },
+  bubbleMe: { backgroundColor: '#FF9F43', borderBottomRightRadius: rs(6) },
   bubbleBot: {
-    backgroundColor: 'rgba(192,132,252,0.07)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     borderBottomLeftRadius: rs(6),
   },
@@ -374,20 +374,20 @@ const S = StyleSheet.create({
   typingRow: { flexDirection: 'row', alignItems: 'flex-end', gap: rp(8), marginBottom: rp(12) },
   typingBubble: {
     flexDirection: 'row', gap: rp(5),
-    backgroundColor: 'rgba(192,132,252,0.07)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     borderRadius: rs(18), borderBottomLeftRadius: rs(6),
     paddingHorizontal: rp(16), paddingVertical: rp(14),
   },
-  typingDot: { width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: '#C084FC' },
+  typingDot: { width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: '#FF9F43' },
 
   // Input
   inputBar: {
     flexDirection: 'row', alignItems: 'center', gap: rp(10),
     paddingHorizontal: rp(14), paddingTop: rp(10), paddingBottom: safeBottom + rp(10),
-    borderTopWidth: 1, borderTopColor: 'rgba(192,132,252,0.05)',
+    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.04)',
   },
   inputWrap: {
-    flex: 1, backgroundColor: 'rgba(192,132,252,0.06)',
+    flex: 1, backgroundColor: 'rgba(255,255,255,0.05)',
     borderRadius: rs(24), borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     paddingHorizontal: rp(16), height: rs(48), justifyContent: 'center',
   },

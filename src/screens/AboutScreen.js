@@ -13,16 +13,16 @@ import { colors } from '../theme/responsive';
 
 export default function AboutScreen({ onBack }) {
   const features = [
-    { Icon: Wine, label: 'Drink Tracking', desc: 'Track your sessions with smart warnings', color: '#C084FC' },
+    { Icon: Wine, label: 'Drink Tracking', desc: 'Track your sessions with smart warnings', color: '#FF9F43' },
     { Icon: MessageCircle, label: 'Real-time Chat', desc: 'Encrypted messaging with friends', color: '#3B82F6' },
-    { Icon: Sparkles, label: 'Stories', desc: 'Share moments that disappear in 24h', color: '#C084FC' },
-    { Icon: Users, label: 'Social Rooms', desc: 'Join tasting rooms with friends', color: '#C084FC' },
-    { Icon: Award, label: 'Achievements', desc: 'Earn badges and level up', color: '#C084FC' },
+    { Icon: Sparkles, label: 'Stories', desc: 'Share moments that disappear in 24h', color: '#FF9F43' },
+    { Icon: Users, label: 'Social Rooms', desc: 'Join tasting rooms with friends', color: '#FF9F43' },
+    { Icon: Award, label: 'Achievements', desc: 'Earn badges and level up', color: '#FF9F43' },
     { Icon: Shield, label: 'Privacy First', desc: 'End-to-end encrypted & secure', color: '#EF4444' },
   ];
 
   const team = [
-    { name: 'Drink Buddy Team', role: 'Design & Development', color: '#C084FC' },
+    { name: 'Drink Buddy Team', role: 'Design & Development', color: '#FF9F43' },
   ];
 
   const glowAnim = useRef(new Animated.Value(0)).current;
@@ -78,7 +78,7 @@ export default function AboutScreen({ onBack }) {
             </View>
           </View>
           <Text
-            color="#2E2248"
+            color="#252936"
             fontSize={rf(26)}
             fontWeight="800"
             style={{ fontFamily: F.extrabold, marginTop: rp(20), letterSpacing: 0.3 }}
@@ -114,7 +114,7 @@ export default function AboutScreen({ onBack }) {
                 <f.Icon size={rs(22)} color={f.color} />
               </View>
               <View style={{ flex: 1, gap: rp(2) }}>
-                <Text color="#2E2248" fontSize={rf(15)} fontWeight="700" style={{ fontFamily: F.semibold }}>
+                <Text color="#252936" fontSize={rf(15)} fontWeight="700" style={{ fontFamily: F.semibold }}>
                   {f.label}
                 </Text>
                 <Text color="#9CA3AF" fontSize={rf(12)} fontWeight="400" style={{ fontFamily: F.regular, lineHeight: rf(17) }}>
@@ -132,10 +132,10 @@ export default function AboutScreen({ onBack }) {
         </View>
         <View style={S.linksCard}>
           {[
-            { label: 'Privacy Policy', Icon: Shield, color: '#C084FC', url: 'https://winewizard.app/privacy' },
+            { label: 'Privacy Policy', Icon: Shield, color: '#FF9F43', url: 'https://winewizard.app/privacy' },
             { label: 'Terms of Service', Icon: Globe, color: '#3B82F6', url: 'https://winewizard.app/terms' },
-            { label: 'Rate Us', Icon: Star, color: '#C084FC', url: 'https://winewizard.app' },
-            { label: 'Instagram', Icon: Instagram, color: '#C084FC', url: 'https://instagram.com/winewizard' },
+            { label: 'Rate Us', Icon: Star, color: '#FF9F43', url: 'https://winewizard.app' },
+            { label: 'Instagram', Icon: Instagram, color: '#FF9F43', url: 'https://instagram.com/winewizard' },
             { label: 'Twitter / X', Icon: Twitter, color: '#3B82F6', url: 'https://twitter.com/winewizard' },
           ].map((link, i, arr) => (
             <TouchableOpacity
@@ -148,7 +148,7 @@ export default function AboutScreen({ onBack }) {
                 <link.Icon size={rs(18)} color={link.color} />
               </View>
               <Text
-                color="#2E2248"
+                color="#252936"
                 fontSize={rf(14)}
                 fontWeight="600"
                 style={{ fontFamily: F.medium, flex: 1 }}
@@ -156,7 +156,7 @@ export default function AboutScreen({ onBack }) {
                 {link.label}
               </Text>
               <View style={S.linkArrow}>
-                <ExternalLink size={rs(13)} color="#C084FC" />
+                <ExternalLink size={rs(13)} color="#FF9F43" />
               </View>
             </TouchableOpacity>
           ))}
@@ -170,8 +170,8 @@ export default function AboutScreen({ onBack }) {
         <View style={S.techRow}>
           {['React Native', 'Expo', 'Node.js', 'MongoDB', 'Socket.IO', 'Cloudinary', 'Tamagui'].map((tech) => (
             <View key={tech} style={S.techChip}>
-              <Code size={rs(11)} color="#C084FC" />
-              <Text color="#2E2248" fontSize={rf(12)} fontWeight="600" style={{ fontFamily: F.semibold }}>
+              <Code size={rs(11)} color="#FF9F43" />
+              <Text color="#252936" fontSize={rf(12)} fontWeight="600" style={{ fontFamily: F.semibold }}>
                 {tech}
               </Text>
             </View>
@@ -214,14 +214,14 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(20),
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#2E2248',
+    backgroundColor: '#252936',
     backdropFilter: 'blur(20px)',
   },
   backBtn: {
     width: rs(40),
     height: rs(46),
     borderRadius: rs(20),
-    backgroundColor: 'rgba(40,30,60,0.8)',
+    backgroundColor: 'rgba(37,41,54,0.8)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -233,7 +233,7 @@ const S = StyleSheet.create({
     paddingBottom: rp(28),
     alignItems: 'center',
     marginBottom: rp(28),
-    shadowColor: '#2E2248',
+    shadowColor: '#252936',
     shadowOffset: { width: 0, height: rs(8) },
     shadowOpacity: 0.35,
     shadowRadius: rs(24),
@@ -242,7 +242,7 @@ const S = StyleSheet.create({
   },
   logoGradientBg: {
     width: '100%',
-    backgroundColor: '#2E2248',
+    backgroundColor: '#252936',
     paddingTop: rp(32),
     paddingBottom: rp(32),
     alignItems: 'center',
@@ -261,17 +261,17 @@ const S = StyleSheet.create({
     height: rs(110),
     borderRadius: rs(55),
     borderWidth: rs(2.5),
-    borderColor: '#C084FC',
+    borderColor: '#FF9F43',
     backgroundColor: 'transparent',
   },
   logoCircle: {
     width: rs(88),
     height: rs(88),
     borderRadius: rs(28),
-    backgroundColor: '#C084FC',
+    backgroundColor: '#FF9F43',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#C084FC',
+    shadowColor: '#FF9F43',
     shadowOffset: { width: 0, height: rs(4) },
     shadowOpacity: 0.35,
     shadowRadius: rs(16),
@@ -291,7 +291,7 @@ const S = StyleSheet.create({
     width: rs(6),
     height: rs(6),
     borderRadius: rs(3),
-    backgroundColor: '#C084FC',
+    backgroundColor: '#FF9F43',
   },
 
   /* Section title */
@@ -305,12 +305,12 @@ const S = StyleSheet.create({
     width: rs(3),
     height: rs(14),
     borderRadius: rs(2),
-    backgroundColor: '#C084FC',
+    backgroundColor: '#FF9F43',
   },
   sectionTitle: {
     fontSize: rf(11),
     fontWeight: '800',
-    color: '#2E2248',
+    color: '#252936',
     letterSpacing: 1.5,
     textTransform: 'uppercase',
     fontFamily: F.bold,
@@ -326,7 +326,7 @@ const S = StyleSheet.create({
     paddingRight: rp(16),
     paddingLeft: rp(0),
     gap: rp(14),
-    shadowColor: '#2E2248',
+    shadowColor: '#252936',
     shadowOffset: { width: 0, height: rs(2) },
     shadowOpacity: 0.04,
     shadowRadius: rs(8),
@@ -358,7 +358,7 @@ const S = StyleSheet.create({
     borderRadius: rs(20),
     marginBottom: rp(24),
     overflow: 'hidden',
-    shadowColor: '#2E2248',
+    shadowColor: '#252936',
     shadowOffset: { width: 0, height: rs(2) },
     shadowOpacity: 0.04,
     shadowRadius: rs(8),
@@ -384,7 +384,7 @@ const S = StyleSheet.create({
     width: rs(28),
     height: rs(28),
     borderRadius: rs(18),
-    backgroundColor: 'rgba(192,132,252,0.08)',
+    backgroundColor: 'rgba(255,159,67,0.08)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -405,8 +405,8 @@ const S = StyleSheet.create({
     paddingVertical: rp(8),
     gap: rp(6),
     borderWidth: 1,
-    borderColor: 'rgba(192,132,252,0.15)',
-    shadowColor: '#C084FC',
+    borderColor: 'rgba(255,159,67,0.15)',
+    shadowColor: '#FF9F43',
     shadowOffset: { width: 0, height: rs(1) },
     shadowOpacity: 0.35,
     shadowRadius: rs(4),
@@ -423,7 +423,7 @@ const S = StyleSheet.create({
     width: rs(40),
     height: rs(3),
     borderRadius: rs(2),
-    backgroundColor: 'rgba(192,132,252,0.2)',
+    backgroundColor: 'rgba(255,159,67,0.2)',
     marginBottom: rp(16),
   },
   footerRow: {

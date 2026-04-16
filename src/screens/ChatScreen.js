@@ -124,21 +124,21 @@ function AttachmentMenu({ visible, onClose, onSelectPhoto, onSelectVideo, onSele
                   flexDirection: 'row', 
                   alignItems: 'center', 
                   gap: rp(16), 
-                  backgroundColor: 'rgba(192,132,252,0.08)', 
+                  backgroundColor: 'rgba(255,159,67,0.08)', 
                   borderRadius: rs(20), 
                   padding: rp(18),
                   borderWidth: 1.5,
-                  borderColor: 'rgba(192,132,252,0.2)',
+                  borderColor: 'rgba(255,159,67,0.2)',
                 }}
               >
                 <View style={{ 
                   width: rs(56), 
                   height: rs(56), 
                   borderRadius: rs(16), 
-                  backgroundColor: '#C084FC',
+                  backgroundColor: '#FF9F43',
                   alignItems: 'center', 
                   justifyContent: 'center',
-                  shadowColor: '#C084FC',
+                  shadowColor: '#FF9F43',
                   shadowOffset: { width: 0, height: 4 },
                   shadowOpacity: 0.3,
                   shadowRadius: 8,
@@ -154,8 +154,8 @@ function AttachmentMenu({ visible, onClose, onSelectPhoto, onSelectVideo, onSele
                     Take a photo instantly
                   </Text>
                 </View>
-                <View style={{ width: rs(32), height: rs(32), borderRadius: rs(10), backgroundColor: 'rgba(192,132,252,0.15)', alignItems: 'center', justifyContent: 'center' }}>
-                  <Text color="#C084FC" fontSize={rf(18)} fontWeight="700" style={{ fontFamily: F.bold }}>›</Text>
+                <View style={{ width: rs(32), height: rs(32), borderRadius: rs(10), backgroundColor: 'rgba(255,159,67,0.15)', alignItems: 'center', justifyContent: 'center' }}>
+                  <Text color="#FF9F43" fontSize={rf(18)} fontWeight="700" style={{ fontFamily: F.bold }}>›</Text>
                 </View>
               </TouchableOpacity>
 
@@ -167,11 +167,11 @@ function AttachmentMenu({ visible, onClose, onSelectPhoto, onSelectVideo, onSele
                   onPress={() => { onClose(); onSelectPhoto(); }}
                   style={{ 
                     flex: 1,
-                    backgroundColor: 'rgba(192,132,252,0.08)', 
+                    backgroundColor: 'rgba(255,159,67,0.08)', 
                     borderRadius: rs(20), 
                     padding: rp(18),
                     borderWidth: 1.5,
-                    borderColor: 'rgba(192,132,252,0.2)',
+                    borderColor: 'rgba(255,159,67,0.2)',
                     alignItems: 'center',
                     gap: rp(12),
                   }}
@@ -180,10 +180,10 @@ function AttachmentMenu({ visible, onClose, onSelectPhoto, onSelectVideo, onSele
                     width: rs(56), 
                     height: rs(56), 
                     borderRadius: rs(16), 
-                    backgroundColor: '#C084FC',
+                    backgroundColor: '#FF9F43',
                     alignItems: 'center', 
                     justifyContent: 'center',
-                    shadowColor: '#C084FC',
+                    shadowColor: '#FF9F43',
                     shadowOffset: { width: 0, height: 4 },
                     shadowOpacity: 0.3,
                     shadowRadius: 8,
@@ -207,11 +207,11 @@ function AttachmentMenu({ visible, onClose, onSelectPhoto, onSelectVideo, onSele
                   onPress={() => { onClose(); onSelectVideo(); }}
                   style={{ 
                     flex: 1,
-                    backgroundColor: 'rgba(192,132,252,0.08)', 
+                    backgroundColor: 'rgba(255,159,67,0.08)', 
                     borderRadius: rs(20), 
                     padding: rp(18),
                     borderWidth: 1.5,
-                    borderColor: 'rgba(192,132,252,0.2)',
+                    borderColor: 'rgba(255,159,67,0.2)',
                     alignItems: 'center',
                     gap: rp(12),
                   }}
@@ -220,10 +220,10 @@ function AttachmentMenu({ visible, onClose, onSelectPhoto, onSelectVideo, onSele
                     width: rs(56), 
                     height: rs(56), 
                     borderRadius: rs(16), 
-                    backgroundColor: '#C084FC',
+                    backgroundColor: '#FF9F43',
                     alignItems: 'center', 
                     justifyContent: 'center',
-                    shadowColor: '#C084FC',
+                    shadowColor: '#FF9F43',
                     shadowOffset: { width: 0, height: 4 },
                     shadowOpacity: 0.3,
                     shadowRadius: 8,
@@ -250,7 +250,7 @@ function AttachmentMenu({ visible, onClose, onSelectPhoto, onSelectVideo, onSele
               style={{ 
                 marginHorizontal: rp(24),
                 marginTop: rp(20),
-                backgroundColor: 'rgba(192,132,252,0.06)',
+                backgroundColor: 'rgba(255,255,255,0.05)',
                 borderRadius: rs(16),
                 paddingVertical: rp(16),
                 alignItems: 'center',
@@ -330,10 +330,10 @@ function VoicePlayer({ uri, duration, fromMe }) {
   const remaining = Math.max(0, Math.ceil((totalMs - position) / 1000));
   const displaySecs = isPlaying || position > 0 ? remaining : (duration || 0);
 
-  const iconColor = fromMe ? '#FFFFFF' : '#C084FC';
-  const btnBg = fromMe ? 'rgba(255,255,255,0.2)' : 'rgba(192,132,252,0.2)';
+  const iconColor = fromMe ? '#FFFFFF' : '#FF9F43';
+  const btnBg = fromMe ? 'rgba(255,255,255,0.2)' : 'rgba(255,159,67,0.2)';
   const trackBg = fromMe ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.08)';
-  const fillBg = fromMe ? '#FFFFFF' : '#C084FC';
+  const fillBg = fromMe ? '#FFFFFF' : '#FF9F43';
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(10), minWidth: wp(45), maxWidth: wp(55) }}>
@@ -376,12 +376,12 @@ function ChatAvatar({ name, size = rs(40), profileImage }) {
   return (
     <View style={{ position: 'relative' }}>
       {profileImage ? (
-        <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)' }}>
+        <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)' }}>
           <Image source={{ uri: profileImage }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
         </View>
       ) : (
-        <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: 'rgba(192,132,252,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)' }}>
-          <Text color="#C084FC" fontSize={size * 0.4} fontWeight="700" style={{ fontFamily: F.bold }}>{initial}</Text>
+        <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: 'rgba(255,159,67,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)' }}>
+          <Text color="#FF9F43" fontSize={size * 0.4} fontWeight="700" style={{ fontFamily: F.bold }}>{initial}</Text>
         </View>
       )}
     </View>
@@ -404,7 +404,7 @@ function ImageViewerModal({ visible, uri, caption, onClose }) {
         {uri ? (
           <Image source={{ uri }} style={{ width: wp(90), height: hp(70) }} resizeMode="contain" />
         ) : (
-          <View style={{ width: wp(80), height: hp(60), backgroundColor: 'rgba(192,132,252,0.05)', borderRadius: rs(16), alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: wp(80), height: hp(60), backgroundColor: 'rgba(255,159,67,0.05)', borderRadius: rs(16), alignItems: 'center', justifyContent: 'center' }}>
             <Camera size={rs(48)} color="rgba(255,255,255,0.3)" />
             <Text color="rgba(255,255,255,0.4)" fontSize={rf(13)} marginTop={rp(12)} style={{ fontFamily: F.medium }}>Photo Preview</Text>
           </View>
@@ -412,7 +412,7 @@ function ImageViewerModal({ visible, uri, caption, onClose }) {
 
         {/* Caption */}
         {caption ? (
-          <View style={{ position: 'absolute', bottom: safeBottom + rp(30), left: rp(20), right: rp(20), backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: rs(12), padding: rp(14), borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)' }}>
+          <View style={{ position: 'absolute', bottom: safeBottom + rp(30), left: rp(20), right: rp(20), backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: rs(12), padding: rp(14), borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)' }}>
             <Text color="#FFFFFF" fontSize={rf(13)} textAlign="center" style={{ fontFamily: F.medium }}>{caption}</Text>
           </View>
         ) : null}
@@ -819,7 +819,7 @@ export default function ChatScreen({ friend, onBack, onCall }) {
             {msg.uri ? (
               <Image source={{ uri: msg.uri }} style={S.mediaImage} resizeMode="cover" />
             ) : (
-              <View style={[S.mediaImage, { backgroundColor: 'rgba(192,132,252,0.1)', alignItems: 'center', justifyContent: 'center' }]}>
+              <View style={[S.mediaImage, { backgroundColor: 'rgba(255,159,67,0.1)', alignItems: 'center', justifyContent: 'center' }]}>
                 <Camera size={rs(32)} color="rgba(255,255,255,0.4)" />
               </View>
             )}
@@ -845,7 +845,7 @@ export default function ChatScreen({ friend, onBack, onCall }) {
           {!fromMe && <ChatAvatar name={name} size={rs(32)} profileImage={friend?.profileImage} />}
           
           <View style={[S.mediaBubble, fromMe ? S.bubbleMe : S.bubbleOther]}>
-            <View style={[S.mediaImage, { backgroundColor: 'rgba(192,132,252,0.1)', alignItems: 'center', justifyContent: 'center' }]}>
+            <View style={[S.mediaImage, { backgroundColor: 'rgba(255,159,67,0.1)', alignItems: 'center', justifyContent: 'center' }]}>
               <Film size={rs(32)} color="rgba(255,255,255,0.4)" />
               <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} marginTop={rp(6)} style={{ fontFamily: F.medium }}>
                 Video {msg.dur ? `(${msg.dur}s)` : ''}
@@ -935,7 +935,7 @@ export default function ChatScreen({ friend, onBack, onCall }) {
         {/* Messages List */}
         {loading ? (
           <View style={S.loadingState}>
-            <Spinner size="large" color="#C084FC" />
+            <Spinner size="large" color="#FF9F43" />
             <Text color="rgba(255,255,255,0.6)" fontSize={rf(13)} marginTop={rp(14)} style={{ fontFamily: F.regular }}>Loading messages...</Text>
           </View>
         ) : (
@@ -988,7 +988,7 @@ export default function ChatScreen({ friend, onBack, onCall }) {
             // Normal UI
             <>
               <TouchableOpacity onPress={() => setAttachMenuOpen(true)} activeOpacity={0.7} style={S.attachBtn}>
-                <Paperclip size={rs(18)} color="#C084FC" />
+                <Paperclip size={rs(18)} color="#FF9F43" />
               </TouchableOpacity>
 
               <View style={S.inputWrap}>
@@ -1002,7 +1002,7 @@ export default function ChatScreen({ friend, onBack, onCall }) {
                   multiline
                   maxLength={1000}
                   editable={!sending}
-                  selectionColor="#C084FC"
+                  selectionColor="#FF9F43"
                   onFocus={() => {
                     setTimeout(() => {
                       scrollRef.current?.scrollToEnd?.({ animated: true });
@@ -1057,7 +1057,7 @@ export default function ChatScreen({ friend, onBack, onCall }) {
 
       {/* Friend Info Screen */}
       {infoOpen && (
-        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#231A38', zIndex: 1000 }}>
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#1A1D29', zIndex: 1000 }}>
           <FriendInfoScreen
             friend={friend}
             onBack={() => setInfoOpen(false)}
@@ -1070,25 +1070,25 @@ export default function ChatScreen({ friend, onBack, onCall }) {
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#231A38', paddingTop: safeTop },
+  root: { flex: 1, backgroundColor: '#1A1D29', paddingTop: safeTop },
 
-  particle1: { position: 'absolute', top: hp(15), left: wp(10), width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: 'rgba(192,132,252,0.2)', zIndex: 0 },
-  particle2: { position: 'absolute', top: hp(40), right: wp(15), width: rs(4), height: rs(4), borderRadius: rs(2), backgroundColor: 'rgba(168,85,247,0.15)', zIndex: 0 },
-  particle3: { position: 'absolute', bottom: hp(30), left: wp(20), width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: 'rgba(192,132,252,0.06)', zIndex: 0 },
+  particle1: { position: 'absolute', top: hp(15), left: wp(10), width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: 'rgba(255,159,67,0.2)', zIndex: 0 },
+  particle2: { position: 'absolute', top: hp(40), right: wp(15), width: rs(4), height: rs(4), borderRadius: rs(2), backgroundColor: 'rgba(255,140,26,0.15)', zIndex: 0 },
+  particle3: { position: 'absolute', bottom: hp(30), left: wp(20), width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: 'rgba(255,255,255,0.05)', zIndex: 0 },
 
-  header: { height: rs(56), paddingHorizontal: rp(16), flexDirection: 'row', alignItems: 'center', gap: rp(12), borderBottomWidth: 1, borderBottomColor: 'rgba(192,132,252,0.06)', backgroundColor: '#231A38', zIndex: 1 },
-  backBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(192,132,252,0.06)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  iconBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(192,132,252,0.06)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  header: { height: rs(56), paddingHorizontal: rp(16), flexDirection: 'row', alignItems: 'center', gap: rp(12), borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)', backgroundColor: '#1A1D29', zIndex: 1 },
+  backBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  iconBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
 
   loadingState: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   emptyState: { alignItems: 'center', paddingTop: rp(80) },
-  emptyIcon: { width: rs(80), height: rs(80), borderRadius: rs(16), backgroundColor: 'rgba(192,132,252,0.04)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(192,132,252,0.06)' },
+  emptyIcon: { width: rs(80), height: rs(80), borderRadius: rs(16), backgroundColor: 'rgba(255,255,255,0.03)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
 
   msgRow: { flexDirection: 'row', alignItems: 'flex-end', gap: rp(8), marginBottom: rp(12), maxWidth: '85%' },
   msgRowMe: { alignSelf: 'flex-end', flexDirection: 'row-reverse' },
 
   bubble: { borderRadius: rs(16), paddingHorizontal: rp(14), paddingVertical: rp(10), maxWidth: MAX_BUBBLE },
-  bubbleMe: { backgroundColor: '#C084FC', borderBottomRightRadius: rs(4) },
+  bubbleMe: { backgroundColor: '#FF9F43', borderBottomRightRadius: rs(4) },
   bubbleOther: { backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', borderBottomLeftRadius: rs(4) },
   bubbleFooter: { flexDirection: 'row', alignItems: 'center', marginTop: rp(4) },
 
@@ -1096,10 +1096,10 @@ const S = StyleSheet.create({
   mediaImage: { width: wp(65), height: wp(65), borderRadius: rs(12) },
   mediaCaption: { padding: rp(12), backgroundColor: 'rgba(0,0,0,0.3)' },
 
-  inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: rp(10), paddingHorizontal: rp(16), paddingTop: rp(12), paddingBottom: Math.max(safeBottom, rp(12)), borderTopWidth: 1, borderTopColor: 'rgba(192,132,252,0.06)', backgroundColor: '#231A38' },
-  attachBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(192,132,252,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)' },
-  inputWrap: { flex: 1, backgroundColor: 'rgba(192,132,252,0.06)', borderRadius: rs(12), paddingHorizontal: rp(14), paddingVertical: rp(10), minHeight: rs(40), maxHeight: rs(100), borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', justifyContent: 'center' },
+  inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: rp(10), paddingHorizontal: rp(16), paddingTop: rp(12), paddingBottom: Math.max(safeBottom, rp(12)), borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)', backgroundColor: '#1A1D29' },
+  attachBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(255,159,67,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)' },
+  inputWrap: { flex: 1, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: rs(12), paddingHorizontal: rp(14), paddingVertical: rp(10), minHeight: rs(40), maxHeight: rs(100), borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', justifyContent: 'center' },
   input: { color: '#FFFFFF', fontSize: rf(14), fontFamily: F.regular, minHeight: rs(20), maxHeight: rs(80), paddingVertical: 0, textAlignVertical: 'center', ...(Platform.OS === 'web' ? { outlineStyle: 'none' } : {}) },
-  sendBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: '#C084FC', alignItems: 'center', justifyContent: 'center' },
-  sendBtnDisabled: { backgroundColor: 'rgba(192,132,252,0.3)' },
+  sendBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: '#FF9F43', alignItems: 'center', justifyContent: 'center' },
+  sendBtnDisabled: { backgroundColor: 'rgba(255,159,67,0.3)' },
 });

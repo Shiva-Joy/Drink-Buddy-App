@@ -90,7 +90,7 @@ export default function FriendsScreen({ onBack, onCall, returnToFriend, missedCa
       setChatFriend({
         id: returnToFriend.id,
         name: returnToFriend.name,
-        color: returnToFriend.color || '#C084FC',
+        color: returnToFriend.color || '#FF9F43',
         profileImage: returnToFriend.profileImage,
         online: false,
       });

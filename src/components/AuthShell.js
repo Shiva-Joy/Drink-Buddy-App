@@ -79,7 +79,7 @@ const S = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: 'rgba(192,132,252,0.4)',
+    backgroundColor: 'rgba(255,159,67,0.4)',
   },
   particle2: {
     position: 'absolute',
@@ -88,7 +88,7 @@ const S = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: 'rgba(168,85,247,0.35)',
+    backgroundColor: 'rgba(255,140,26,0.35)',
   },
   particle3: {
     position: 'absolute',
@@ -97,7 +97,7 @@ const S = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: 'rgba(40,30,60,0.7)',
+    backgroundColor: 'rgba(37,41,54,0.7)',
   },
   particle4: {
     position: 'absolute',
@@ -106,7 +106,7 @@ const S = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: 'rgba(192,132,252,0.2)',
+    backgroundColor: 'rgba(255,159,67,0.2)',
   },
   particle5: {
     position: 'absolute',
@@ -115,7 +115,7 @@ const S = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 2.5,
-    backgroundColor: 'rgba(168,85,247,0.25)',
+    backgroundColor: 'rgba(255,140,26,0.25)',
   },
   particle6: {
     position: 'absolute',
@@ -145,15 +145,15 @@ const S = StyleSheet.create({
   logoGlow: {
     position: 'absolute',
     width: 110, height: 110, borderRadius: 55,
-    backgroundColor: 'rgba(192,132,252,0.1)',
+    backgroundColor: 'rgba(255,159,67,0.1)',
   },
   logoCard: {
     width: 88, height: 88, borderRadius: 28,
-    backgroundColor: 'rgba(40,30,60,0.8)',
+    backgroundColor: 'rgba(37,41,54,0.8)',
     alignItems: 'center', justifyContent: 'center',
-    borderWidth: 2, borderColor: 'rgba(192,132,252,0.25)',
+    borderWidth: 2, borderColor: 'rgba(255,159,67,0.25)',
     ...Platform.select({
-      ios: { shadowColor: '#C084FC', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.25, shadowRadius: 20 },
+      ios: { shadowColor: '#FF9F43', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.25, shadowRadius: 20 },
       android: { elevation: 10 },
     }),
   },
@@ -179,11 +179,11 @@ const S = StyleSheet.create({
   },
   dividerDot: {
     width: 6, height: 6, borderRadius: 3,
-    backgroundColor: 'rgba(192,132,252,0.6)', opacity: 0.8,
+    backgroundColor: 'rgba(255,159,67,0.6)', opacity: 0.8,
   },
   divider: {
     width: 40, height: 3, borderRadius: 1.5,
-    backgroundColor: 'rgba(192,132,252,0.6)', marginHorizontal: 10,
+    backgroundColor: 'rgba(255,159,67,0.6)', marginHorizontal: 10,
   },
 
   subtitle: {
@@ -194,18 +194,18 @@ const S = StyleSheet.create({
 
   /* Card */
   card: {
-    backgroundColor: 'rgba(40,30,60,0.8)',
+    backgroundColor: 'rgba(37,41,54,0.8)',
     borderRadius: 32, paddingHorizontal: 24, paddingTop: 36, paddingBottom: 30,
     borderWidth: 2, borderColor: 'rgba(255,255,255,0.2)',
     overflow: 'hidden',
     ...Platform.select({
-      ios: { shadowColor: '#A855F7', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.2, shadowRadius: 28 },
+      ios: { shadowColor: '#FF8C1A', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.2, shadowRadius: 28 },
       android: { elevation: 8 },
     }),
   },
   cardAccentTop: {
     position: 'absolute', top: 0, left: 30, right: 30,
     height: 4, borderBottomLeftRadius: 4, borderBottomRightRadius: 4,
-    backgroundColor: '#C084FC', opacity: 0.8,
+    backgroundColor: '#FF9F43', opacity: 0.8,
   },
 });

@@ -45,7 +45,7 @@ function FavBarCard({ bar, index, onRemove }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(14) }}>
           {/* Icon */}
           <View style={S.iconCircle}>
-            <IconComp size={rs(22)} color="#C084FC" />
+            <IconComp size={rs(22)} color="#FF9F43" />
           </View>
 
           {/* Info */}
@@ -85,7 +85,7 @@ function FavBarCard({ bar, index, onRemove }) {
           {/* Rating & Remove */}
           <View style={{ alignItems: 'flex-end', gap: rp(8) }}>
             <View style={S.ratingBadge}>
-              <Star size={rs(11)} color="#C084FC" fill="#C084FC" />
+              <Star size={rs(11)} color="#FF9F43" fill="#FF9F43" />
               <Text
                 color="#FFFFFF"
                 fontSize={rf(13)}
@@ -101,7 +101,7 @@ function FavBarCard({ bar, index, onRemove }) {
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               style={S.removeBtn}
             >
-              <Heart size={rs(14)} color="#C084FC" fill="#C084FC" />
+              <Heart size={rs(14)} color="#FF9F43" fill="#FF9F43" />
             </TouchableOpacity>
           </View>
         </View>
@@ -117,7 +117,7 @@ function FavDrinkCard({ drink, index, onRemove }) {
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: rp(14) }}>
           {/* Icon */}
           <View style={S.iconCircle}>
-            <Wine size={rs(22)} color="#C084FC" />
+            <Wine size={rs(22)} color="#FF9F43" />
           </View>
 
           {/* Info */}
@@ -159,8 +159,8 @@ function FavDrinkCard({ drink, index, onRemove }) {
                 <Star
                   key={i}
                   size={rs(13)}
-                  color={i < drink.rating ? '#C084FC' : 'rgba(255,255,255,0.2)'}
-                  fill={i < drink.rating ? '#C084FC' : 'transparent'}
+                  color={i < drink.rating ? '#FF9F43' : 'rgba(255,255,255,0.2)'}
+                  fill={i < drink.rating ? '#FF9F43' : 'transparent'}
                 />
               ))}
               <Text
@@ -194,7 +194,7 @@ function FavDrinkCard({ drink, index, onRemove }) {
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             style={S.removeBtn}
           >
-            <Heart size={rs(14)} color="#C084FC" fill="#C084FC" />
+            <Heart size={rs(14)} color="#FF9F43" fill="#FF9F43" />
           </TouchableOpacity>
         </View>
       </View>
@@ -241,7 +241,7 @@ export default function FavoritesScreen({ onBack }) {
           brand: f.drinkBrand || '',
           rating: f.drinkRating || 4,
           notes: f.drinkNotes || '',
-          color: f.drinkColor || '#C084FC',
+          color: f.drinkColor || '#FF9F43',
           savedAt: new Date(f.createdAt).toLocaleDateString(),
         })));
       }
@@ -300,9 +300,9 @@ export default function FavoritesScreen({ onBack }) {
           Favorites
         </Text>
         <View style={S.countBadge}>
-          <Heart size={rs(14)} color="#C084FC" fill="#C084FC" />
+          <Heart size={rs(14)} color="#FF9F43" fill="#FF9F43" />
           <Text
-            color="#C084FC"
+            color="#FF9F43"
             fontSize={rf(12)}
             fontWeight="700"
             style={{ fontFamily: F.bold }}
@@ -333,7 +333,7 @@ export default function FavoritesScreen({ onBack }) {
               </Text>
               <View style={[S.tabCount, active && S.tabCountActive]}>
                 <Text
-                  color={active ? '#C084FC' : 'rgba(255,255,255,0.5)'}
+                  color={active ? '#FF9F43' : 'rgba(255,255,255,0.5)'}
                   fontSize={rf(11)}
                   fontWeight="700"
                   style={{ fontFamily: F.bold }}
@@ -422,35 +422,35 @@ export default function FavoritesScreen({ onBack }) {
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#231A38', paddingTop: safeTop },
+  root: { flex: 1, backgroundColor: '#1A1D29', paddingTop: safeTop },
 
-  particle1: { position: 'absolute', top: hp(10), left: wp(10), width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: 'rgba(192,132,252,0.2)' },
-  particle2: { position: 'absolute', top: hp(30), right: wp(15), width: rs(4), height: rs(4), borderRadius: rs(2), backgroundColor: 'rgba(168,85,247,0.15)' },
-  particle3: { position: 'absolute', top: hp(60), left: wp(20), width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: 'rgba(192,132,252,0.06)' },
-  particle4: { position: 'absolute', bottom: hp(20), right: wp(10), width: rs(5), height: rs(5), borderRadius: rs(2.5), backgroundColor: 'rgba(192,132,252,0.15)' },
+  particle1: { position: 'absolute', top: hp(10), left: wp(10), width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: 'rgba(255,159,67,0.2)' },
+  particle2: { position: 'absolute', top: hp(30), right: wp(15), width: rs(4), height: rs(4), borderRadius: rs(2), backgroundColor: 'rgba(255,140,26,0.15)' },
+  particle3: { position: 'absolute', top: hp(60), left: wp(20), width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: 'rgba(255,255,255,0.05)' },
+  particle4: { position: 'absolute', bottom: hp(20), right: wp(10), width: rs(5), height: rs(5), borderRadius: rs(2.5), backgroundColor: 'rgba(255,159,67,0.15)' },
 
-  header: { height: rs(56), paddingHorizontal: rp(20), flexDirection: 'row', alignItems: 'center', gap: rp(12), borderBottomWidth: 1, borderBottomColor: 'rgba(192,132,252,0.06)' },
-  backBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(192,132,252,0.06)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  countBadge: { flexDirection: 'row', alignItems: 'center', gap: rp(6), backgroundColor: 'rgba(192,132,252,0.1)', paddingHorizontal: rp(12), paddingVertical: rp(6), borderRadius: rs(12), borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)' },
+  header: { height: rs(56), paddingHorizontal: rp(20), flexDirection: 'row', alignItems: 'center', gap: rp(12), borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
+  backBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  countBadge: { flexDirection: 'row', alignItems: 'center', gap: rp(6), backgroundColor: 'rgba(255,159,67,0.1)', paddingHorizontal: rp(12), paddingVertical: rp(6), borderRadius: rs(12), borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)' },
 
   tabsContainer: { flexDirection: 'row', gap: rp(8), paddingHorizontal: rp(20), paddingTop: rp(16), paddingBottom: rp(4) },
-  tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: rp(8), paddingVertical: rp(10), borderRadius: rs(12), backgroundColor: 'rgba(192,132,252,0.04)', borderWidth: 1, borderColor: 'rgba(192,132,252,0.06)' },
-  tabActive: { backgroundColor: 'rgba(192,132,252,0.15)', borderColor: 'rgba(192,132,252,0.3)' },
-  tabCount: { backgroundColor: 'rgba(192,132,252,0.06)', borderRadius: rs(8), paddingHorizontal: rp(8), paddingVertical: rp(2), minWidth: rs(24), alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  tabCountActive: { backgroundColor: 'rgba(255,255,255,0.1)', borderColor: 'rgba(192,132,252,0.3)' },
+  tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: rp(8), paddingVertical: rp(10), borderRadius: rs(12), backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  tabActive: { backgroundColor: 'rgba(255,159,67,0.15)', borderColor: 'rgba(255,159,67,0.3)' },
+  tabCount: { backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: rs(8), paddingHorizontal: rp(8), paddingVertical: rp(2), minWidth: rs(24), alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  tabCountActive: { backgroundColor: 'rgba(255,255,255,0.1)', borderColor: 'rgba(255,159,67,0.3)' },
 
-  card: { backgroundColor: 'rgba(192,132,252,0.04)', borderRadius: rs(12), padding: rp(14), borderWidth: 1, borderColor: 'rgba(192,132,252,0.06)' },
+  card: { backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: rs(12), padding: rp(14), borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
 
-  iconCircle: { width: rs(48), height: rs(48), borderRadius: rs(12), backgroundColor: 'rgba(192,132,252,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)' },
+  iconCircle: { width: rs(48), height: rs(48), borderRadius: rs(12), backgroundColor: 'rgba(255,159,67,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)' },
 
-  typePill: { backgroundColor: 'rgba(192,132,252,0.06)', paddingHorizontal: rp(8), paddingVertical: rp(3), borderRadius: rs(6), borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  typePill: { backgroundColor: 'rgba(255,255,255,0.05)', paddingHorizontal: rp(8), paddingVertical: rp(3), borderRadius: rs(6), borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
 
-  ratingBadge: { flexDirection: 'row', alignItems: 'center', gap: rp(4), backgroundColor: 'rgba(192,132,252,0.1)', paddingHorizontal: rp(8), paddingVertical: rp(4), borderRadius: rs(8), borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)' },
+  ratingBadge: { flexDirection: 'row', alignItems: 'center', gap: rp(4), backgroundColor: 'rgba(255,159,67,0.1)', paddingHorizontal: rp(8), paddingVertical: rp(4), borderRadius: rs(8), borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)' },
 
-  removeBtn: { width: rs(32), height: rs(32), borderRadius: rs(10), backgroundColor: 'rgba(192,132,252,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)' },
+  removeBtn: { width: rs(32), height: rs(32), borderRadius: rs(10), backgroundColor: 'rgba(255,159,67,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)' },
 
-  notesBox: { marginTop: rp(8), backgroundColor: 'rgba(192,132,252,0.04)', borderRadius: rs(8), padding: rp(10), borderWidth: 1, borderColor: 'rgba(192,132,252,0.06)', borderLeftWidth: rs(2), borderLeftColor: '#C084FC' },
+  notesBox: { marginTop: rp(8), backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: rs(8), padding: rp(10), borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', borderLeftWidth: rs(2), borderLeftColor: '#FF9F43' },
 
   emptyState: { alignItems: 'center', paddingVertical: rp(60) },
-  emptyIcon: { width: rs(80), height: rs(80), borderRadius: rs(16), backgroundColor: 'rgba(192,132,252,0.04)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(192,132,252,0.06)' },
+  emptyIcon: { width: rs(80), height: rs(80), borderRadius: rs(16), backgroundColor: 'rgba(255,255,255,0.03)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
 });

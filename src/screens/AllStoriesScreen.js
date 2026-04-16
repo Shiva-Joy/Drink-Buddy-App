@@ -18,12 +18,12 @@ import StoryViewerScreen from './StoryViewerScreen';
 const { width: SW } = Dimensions.get('window');
 
 // Rainbow gradient for unseen stories (Instagram-style)
-const UNSEEN_GRADIENT = ['#C084FC', '#EC4899', '#EC4899', '#8B5CF6'];
+const UNSEEN_GRADIENT = ['#FF9F43', '#FF6B35', '#EC4899', '#8B5CF6'];
 const SEEN_GRADIENT = ['rgba(255,255,255,0.15)', 'rgba(255,255,255,0.08)'];
 
 // Pastel background colors for avatar fallback (when no profile image)
 const AVATAR_COLORS = [
-  '#C084FC', '#3B82F6', '#10B981', '#8B5CF6', '#EC4899',
+  '#FF9F43', '#3B82F6', '#10B981', '#8B5CF6', '#EC4899',
   '#F59E0B', '#06B6D4', '#EF4444', '#6366F1', '#14B8A6',
 ];
 function colorForName(name = '') {
@@ -142,7 +142,7 @@ function StoryCircle({ group, isMine, userId, onPress, onAddPress, delay = 0 }) 
       {timeAgo ? (
         <Text style={S.time}>{timeAgo}</Text>
       ) : isMine && !count ? (
-        <Text style={[S.time, { color: '#C084FC' }]}>Add story</Text>
+        <Text style={[S.time, { color: '#FF9F43' }]}>Add story</Text>
       ) : null}
     </Animated.View>
   );
@@ -277,9 +277,9 @@ export default function AllStoriesScreen({ onBack }) {
         </View>
         <TouchableOpacity activeOpacity={0.7} onPress={handleAddStory} style={S.addBtnHeader}>
           {uploading ? (
-            <Spinner size="small" color="#C084FC" />
+            <Spinner size="small" color="#FF9F43" />
           ) : (
-            <Camera size={rs(18)} color="#C084FC" />
+            <Camera size={rs(18)} color="#FF9F43" />
           )}
         </TouchableOpacity>
       </View>
@@ -288,12 +288,12 @@ export default function AllStoriesScreen({ onBack }) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={S.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#C084FC" />
+          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#FF9F43" />
         }
       >
         {loading ? (
           <View style={S.loadingWrap}>
-            <Spinner size="large" color="#C084FC" />
+            <Spinner size="large" color="#FF9F43" />
             <Text color="rgba(255,255,255,0.5)" fontSize={rf(12)} marginTop={rp(16)} style={{ fontFamily: F.medium }}>
               Loading stories...
             </Text>
@@ -340,7 +340,7 @@ export default function AllStoriesScreen({ onBack }) {
             {!myStory && stories.length === 0 && (
               <View style={S.emptyWrap}>
                 <View style={S.emptyIconBig}>
-                  <Camera size={rs(40)} color="rgba(192,132,252,0.7)" />
+                  <Camera size={rs(40)} color="rgba(255,159,67,0.7)" />
                 </View>
                 <Text color="#FFFFFF" fontSize={rf(18)} fontWeight="800" style={{ fontFamily: F.bold, marginTop: rp(20) }}>
                   No Stories Yet
@@ -360,7 +360,7 @@ export default function AllStoriesScreen({ onBack }) {
 const S = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#1A1028',
+    backgroundColor: '#0F1118',
     paddingTop: safeTop,
   },
 
@@ -376,7 +376,7 @@ const S = StyleSheet.create({
     width: rs(42),
     height: rs(42),
     borderRadius: rs(14),
-    backgroundColor: 'rgba(192,132,252,0.06)',
+    backgroundColor: 'rgba(255,255,255,0.05)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
     alignItems: 'center',
@@ -386,9 +386,9 @@ const S = StyleSheet.create({
     width: rs(42),
     height: rs(42),
     borderRadius: rs(14),
-    backgroundColor: 'rgba(192,132,252,0.12)',
+    backgroundColor: 'rgba(255,159,67,0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(192,132,252,0.28)',
+    borderColor: 'rgba(255,159,67,0.28)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -416,7 +416,7 @@ const S = StyleSheet.create({
     width: rs(3),
     height: rs(12),
     borderRadius: rs(2),
-    backgroundColor: '#C084FC',
+    backgroundColor: '#FF9F43',
   },
 
   /* Circular grid */
@@ -440,7 +440,7 @@ const S = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: CIRCLE_SIZE / 2,
-    backgroundColor: '#1A1028',
+    backgroundColor: '#0F1118',
     padding: rs(3),
     alignItems: 'center',
     justifyContent: 'center',
@@ -512,9 +512,9 @@ const S = StyleSheet.create({
     width: rs(26),
     height: rs(26),
     borderRadius: rs(13),
-    backgroundColor: '#C084FC',
+    backgroundColor: '#FF9F43',
     borderWidth: 3,
-    borderColor: '#1A1028',
+    borderColor: '#0F1118',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -528,9 +528,9 @@ const S = StyleSheet.create({
     height: rs(22),
     borderRadius: rs(11),
     paddingHorizontal: rs(6),
-    backgroundColor: '#C084FC',
+    backgroundColor: '#FF9F43',
     borderWidth: 2,
-    borderColor: '#1A1028',
+    borderColor: '#0F1118',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -568,9 +568,9 @@ const S = StyleSheet.create({
     width: rs(96),
     height: rs(96),
     borderRadius: rs(48),
-    backgroundColor: 'rgba(192,132,252,0.08)',
+    backgroundColor: 'rgba(255,159,67,0.08)',
     borderWidth: 2,
-    borderColor: 'rgba(192,132,252,0.2)',
+    borderColor: 'rgba(255,159,67,0.2)',
     alignItems: 'center',
     justifyContent: 'center',
   },

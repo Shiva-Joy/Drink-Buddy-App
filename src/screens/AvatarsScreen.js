@@ -134,7 +134,7 @@ export default function AvatarsScreen({ currentAvatarId, onSelect, onBack }) {
 
   return (
     <View style={S.root}>
-      <LinearGradient colors={['#231A38', '#1E1630']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#1A1D29', '#13151E']} style={StyleSheet.absoluteFill} />
 
       {/* Header */}
       <Animated.View style={[S.header, { opacity: fadeIn, transform: [{ translateY: slideUp }] }]}>
@@ -143,7 +143,7 @@ export default function AvatarsScreen({ currentAvatarId, onSelect, onBack }) {
         </TouchableOpacity>
         <View style={{ flex: 1, alignItems: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6) }}>
-            <Sparkles size={rs(14)} color="#C084FC" />
+            <Sparkles size={rs(14)} color="#FF9F43" />
             <Text style={S.title}>Pick Your Vibe</Text>
           </View>
           <Text style={S.subtitle}>{AVATARS.length} unique avatars</Text>
@@ -209,7 +209,7 @@ export default function AvatarsScreen({ currentAvatarId, onSelect, onBack }) {
             })()}
           </View>
           <TouchableOpacity activeOpacity={0.8} onPress={handleConfirm} style={S.confirmBtn}>
-            <Check size={rs(16)} color="#231A38" />
+            <Check size={rs(16)} color="#1A1D29" />
             <Text style={S.confirmText}>Use This</Text>
           </TouchableOpacity>
         </Animated.View>
@@ -219,7 +219,7 @@ export default function AvatarsScreen({ currentAvatarId, onSelect, onBack }) {
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#231A38' },
+  root: { flex: 1, backgroundColor: '#1A1D29' },
 
   // Header
   header: {
@@ -229,7 +229,7 @@ const S = StyleSheet.create({
   },
   backBtn: {
     width: rs(44), height: rs(44), borderRadius: rs(14),
-    backgroundColor: 'rgba(192,132,252,0.06)',
+    backgroundColor: 'rgba(255,255,255,0.05)',
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     alignItems: 'center', justifyContent: 'center',
   },
@@ -240,7 +240,7 @@ const S = StyleSheet.create({
   searchBox: {
     flexDirection: 'row', alignItems: 'center', gap: rp(10),
     marginHorizontal: rp(20), marginBottom: rp(16),
-    backgroundColor: 'rgba(192,132,252,0.06)', borderRadius: rs(14),
+    backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: rs(14),
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     paddingHorizontal: rp(14), height: rs(46),
   },
@@ -313,7 +313,7 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(20), paddingTop: rp(16),
     paddingBottom: safeBottom + rp(16),
     backgroundColor: 'rgba(15,17,24,0.95)',
-    borderTopWidth: 1, borderTopColor: 'rgba(192,132,252,0.07)',
+    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)',
     flexDirection: 'row', alignItems: 'center', gap: rp(12),
   },
   selectedPreview: {
@@ -331,12 +331,12 @@ const S = StyleSheet.create({
   },
   confirmBtn: {
     flexDirection: 'row', alignItems: 'center', gap: rp(6),
-    backgroundColor: '#C084FC', paddingHorizontal: rp(18), paddingVertical: rp(12),
+    backgroundColor: '#FF9F43', paddingHorizontal: rp(18), paddingVertical: rp(12),
     borderRadius: rs(14),
-    shadowColor: '#C084FC', shadowOffset: { width: 0, height: 4 },
+    shadowColor: '#FF9F43', shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3, shadowRadius: 8, elevation: 6,
   },
   confirmText: {
-    color: '#231A38', fontSize: rf(13), fontWeight: '900', fontFamily: F.bold,
+    color: '#1A1D29', fontSize: rf(13), fontWeight: '900', fontFamily: F.bold,
   },
 });
