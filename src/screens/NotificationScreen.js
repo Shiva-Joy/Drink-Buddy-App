@@ -495,7 +495,7 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1A1D29' },
+  root: { flex: 1, backgroundColor: '#231A38' },
 
   /* Particles */
   particle1: { position: 'absolute', top: hp(10), left: wp(10), width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: 'rgba(192,132,252,0.2)' },
@@ -507,7 +507,7 @@ const S = StyleSheet.create({
     paddingTop: safeTop,
     paddingBottom: rp(12),
     paddingHorizontal: rp(20),
-    backgroundColor: '#1A1D29',
+    backgroundColor: '#231A38',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255,255,255,0.05)',
   },
@@ -606,11 +606,11 @@ const S = StyleSheet.create({
   },
   notifDividerTop: {
     height: 1,
-    backgroundColor: 'rgba(37,41,54,0.7)',
+    backgroundColor: 'rgba(40,30,60,0.7)',
   },
   notifDividerBottom: {
     height: 1,
-    backgroundColor: 'rgba(37,41,54,0.7)',
+    backgroundColor: 'rgba(40,30,60,0.7)',
   },
 
   /* Icon */
@@ -676,7 +676,7 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(20),
     paddingVertical: rp(18),
     borderRadius: rs(20),
-    backgroundColor: 'rgba(37,41,54,0.7)',
+    backgroundColor: 'rgba(40,30,60,0.7)',
     borderWidth: 1,
     borderColor: 'rgba(192,132,252,0.2)',
   },
@@ -687,7 +687,7 @@ const S = StyleSheet.create({
     marginTop: rp(6),
     padding: rp(8),
     borderRadius: rs(20),
-    backgroundColor: 'rgba(37,41,54,0.7)',
+    backgroundColor: 'rgba(40,30,60,0.7)',
   },
 
   /* Loading state */
@@ -733,7 +733,7 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(24),
     paddingVertical: rp(16),
     borderRadius: rs(24),
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.2)',
   },

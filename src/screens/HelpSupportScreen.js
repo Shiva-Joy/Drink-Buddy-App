@@ -69,7 +69,7 @@ function FAQItem({ item, isOpen, onToggle }) {
             <item.icon size={rs(17)} color={item.color} />
           </View>
           <Text
-            color="#252936"
+            color="#2E2248"
             fontSize={rf(14)}
             fontWeight="600"
             style={{ fontFamily: F.semibold, flex: 1, lineHeight: rf(21) }}
@@ -112,10 +112,10 @@ export default function HelpSupportScreen({ onBack }) {
         {/* ── Header ── */}
         <View style={S.header}>
         <TouchableOpacity onPress={onBack} activeOpacity={0.6} style={S.backBtn}>
-          <ArrowLeft size={rs(20)} color="#252936" />
+          <ArrowLeft size={rs(20)} color="#2E2248" />
         </TouchableOpacity>
         <Text
-          color="#252936"
+          color="#2E2248"
           fontSize={rf(20)}
           fontWeight="700"
           style={{ fontFamily: F.bold, flex: 1, textAlign: 'center' }}
@@ -193,7 +193,7 @@ export default function HelpSupportScreen({ onBack }) {
                 <Mail size={rs(19)} color="#C084FC" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text color="#252936" fontSize={rf(14)} fontWeight="600" style={{ fontFamily: F.semibold }}>
+                <Text color="#2E2248" fontSize={rf(14)} fontWeight="600" style={{ fontFamily: F.semibold }}>
                   Email Support
                 </Text>
                 <Text color="#9CA3AF" fontSize={rf(12)} fontWeight="400" style={{ fontFamily: F.regular, marginTop: rp(2) }}>
@@ -212,7 +212,7 @@ export default function HelpSupportScreen({ onBack }) {
                 <MessageCircle size={rs(19)} color="#C084FC" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text color="#252936" fontSize={rf(14)} fontWeight="600" style={{ fontFamily: F.semibold }}>
+                <Text color="#2E2248" fontSize={rf(14)} fontWeight="600" style={{ fontFamily: F.semibold }}>
                   Live Chat
                 </Text>
                 <Text color="#9CA3AF" fontSize={rf(12)} fontWeight="400" style={{ fontFamily: F.regular, marginTop: rp(2) }}>
@@ -231,7 +231,7 @@ export default function HelpSupportScreen({ onBack }) {
                 <Phone size={rs(19)} color="#3B82F6" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text color="#252936" fontSize={rf(14)} fontWeight="600" style={{ fontFamily: F.semibold }}>
+                <Text color="#2E2248" fontSize={rf(14)} fontWeight="600" style={{ fontFamily: F.semibold }}>
                   Call Us
                 </Text>
                 <Text color="#9CA3AF" fontSize={rf(12)} fontWeight="400" style={{ fontFamily: F.regular, marginTop: rp(2) }}>
@@ -252,7 +252,7 @@ export default function HelpSupportScreen({ onBack }) {
               <Star size={rs(22)} color="#C084FC" fill="#C084FC" />
             </View>
             <View style={{ flex: 1, marginLeft: rp(14) }}>
-              <Text color="#252936" fontSize={rf(15)} fontWeight="700" style={{ fontFamily: F.bold }}>
+              <Text color="#2E2248" fontSize={rf(15)} fontWeight="700" style={{ fontFamily: F.bold }}>
                 Rate Drink Buddy
               </Text>
               <Text color="#92800E" fontSize={rf(12)} fontWeight="400" style={{ fontFamily: F.regular, marginTop: rp(2) }}>
@@ -336,7 +336,7 @@ const S = StyleSheet.create({
     width: rs(100),
     height: rs(100),
     borderRadius: rs(50),
-    backgroundColor: 'rgba(37,41,54,0.7)',
+    backgroundColor: 'rgba(40,30,60,0.7)',
   },
   heroCircle2: {
     position: 'absolute',
@@ -345,13 +345,13 @@ const S = StyleSheet.create({
     width: rs(80),
     height: rs(80),
     borderRadius: rs(40),
-    backgroundColor: 'rgba(37,41,54,0.7)',
+    backgroundColor: 'rgba(40,30,60,0.7)',
   },
   heroIconOuter: {
     width: rs(64),
     height: rs(64),
     borderRadius: rs(32),
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -74,7 +74,7 @@ const pad = n => String(n).padStart(2, '0');
 const THEMES = {
   classic: {
     id: 'classic', label: 'Classic', icon: '🍷',
-    gradient: ['#1F1B0F', '#1A1D29', '#0A0A0F'],
+    gradient: ['#1F1B0F', '#231A38', '#100A18'],
     accent: '#C084FC',
     description: 'Calm orange vibes',
   },
@@ -569,9 +569,9 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
   // PHASE: SETUP — Simple stacked layout (no overlap)
   // ════════════════════════════════════
   if (phase === 'setup') return (
-    <View style={{ flex: 1, backgroundColor: '#0F1118' }}>
+    <View style={{ flex: 1, backgroundColor: '#1A1028' }}>
       {/* Header */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingTop: safeTop + rp(10), paddingHorizontal: rp(16), paddingBottom: rp(12), backgroundColor: '#0F1118' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingTop: safeTop + rp(10), paddingHorizontal: rp(16), paddingBottom: rp(12), backgroundColor: '#1A1028' }}>
         <TouchableOpacity onPress={onBack} style={S.hdrBtn}><ArrowLeft size={rs(20)} color="#FFF" /></TouchableOpacity>
         <Text color="#FFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold, marginLeft: rp(12) }}>New Session</Text>
       </View>
@@ -641,11 +641,11 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
       </ScrollView>
 
       {/* Fixed Start button at bottom */}
-      <View style={{ paddingHorizontal: rp(20), paddingBottom: safeBottom + rp(14), paddingTop: rp(12), backgroundColor: '#0F1118', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' }}>
+      <View style={{ paddingHorizontal: rp(20), paddingBottom: safeBottom + rp(14), paddingTop: rp(12), backgroundColor: '#1A1028', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' }}>
         <TouchableOpacity onPress={doStart} disabled={loading} activeOpacity={0.9}
           style={{ backgroundColor: themeObj.accent, borderRadius: rs(16), paddingVertical: rp(16), alignItems: 'center', shadowColor: themeObj.accent, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 12, elevation: 8 }}>
-          {loading ? <Spinner size="small" color="#0F1118" /> : (
-            <Text color="#0F1118" fontSize={rf(16)} fontWeight="900" style={{ fontFamily: F.bold }}>Start Session</Text>
+          {loading ? <Spinner size="small" color="#1A1028" /> : (
+            <Text color="#1A1028" fontSize={rf(16)} fontWeight="900" style={{ fontFamily: F.bold }}>Start Session</Text>
           )}
         </TouchableOpacity>
       </View>
@@ -1020,7 +1020,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
 
             <View style={S.foot}>
               <TouchableOpacity onPress={doSave} disabled={saving || !rating} style={[S.mainBtn, { backgroundColor: themeObj.accent, shadowColor: themeObj.accent, opacity: !rating ? 0.4 : 1 }]}>
-                {saving ? <Spinner size="small" color="#1A1D29" /> : <Text color="#1A1D29" fontSize={rf(16)} fontWeight="900" style={{ fontFamily: F.bold }}>Save Session</Text>}
+                {saving ? <Spinner size="small" color="#231A38" /> : <Text color="#231A38" fontSize={rf(16)} fontWeight="900" style={{ fontFamily: F.bold }}>Save Session</Text>}
               </TouchableOpacity>
             </View>
           </View>
@@ -1094,7 +1094,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0F1118' },
+  root: { flex: 1, backgroundColor: '#1A1028' },
   container: { flex: 1 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: rp(20) },
 
@@ -1304,7 +1304,7 @@ const S = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.03)',
   },
 
-  foot: { paddingHorizontal: rp(20), paddingBottom: safeBottom + rp(14), paddingTop: rp(12), backgroundColor: '#0F1118', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.04)' },
+  foot: { paddingHorizontal: rp(20), paddingBottom: safeBottom + rp(14), paddingTop: rp(12), backgroundColor: '#1A1028', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.04)' },
   mainBtn: { borderRadius: rs(16), paddingVertical: rp(15), alignItems: 'center', justifyContent: 'center', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 12, elevation: 8 },
 
   // ── Done ──

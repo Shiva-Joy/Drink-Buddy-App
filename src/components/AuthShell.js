@@ -97,7 +97,7 @@ const S = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: 'rgba(37,41,54,0.7)',
+    backgroundColor: 'rgba(40,30,60,0.7)',
   },
   particle4: {
     position: 'absolute',
@@ -149,7 +149,7 @@ const S = StyleSheet.create({
   },
   logoCard: {
     width: 88, height: 88, borderRadius: 28,
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 2, borderColor: 'rgba(192,132,252,0.25)',
     ...Platform.select({
@@ -194,7 +194,7 @@ const S = StyleSheet.create({
 
   /* Card */
   card: {
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     borderRadius: 32, paddingHorizontal: 24, paddingTop: 36, paddingBottom: 30,
     borderWidth: 2, borderColor: 'rgba(255,255,255,0.2)',
     overflow: 'hidden',

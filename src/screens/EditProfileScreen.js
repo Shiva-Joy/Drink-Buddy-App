@@ -563,7 +563,7 @@ export default function EditProfileScreen({ onBack }) {
 const ES = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#1A1D29',
+    backgroundColor: '#231A38',
     paddingTop: safeTop,
   },
 
@@ -573,7 +573,7 @@ const ES = StyleSheet.create({
     paddingHorizontal: rp(18),
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(26,29,41,0.95)',
+    backgroundColor: 'rgba(30,22,48,0.95)',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(192,132,252,0.15)',
   },
@@ -618,7 +618,7 @@ const ES = StyleSheet.create({
     borderWidth: rs(3),
     borderColor: '#C084FC',
     padding: rs(2),
-    backgroundColor: '#1A1D29',
+    backgroundColor: '#231A38',
     overflow: 'hidden',
   },
   avatarInner: {
@@ -648,7 +648,7 @@ const ES = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: rs(3),
-    borderColor: '#1A1D29',
+    borderColor: '#231A38',
   },
   photoBtn: {
     flexDirection: 'row', alignItems: 'center', gap: rp(6),
@@ -661,13 +661,13 @@ const ES = StyleSheet.create({
   uploadOverlay: {
     position: 'absolute',
     top: 0, left: 0, right: 0, bottom: 0,
-    backgroundColor: 'rgba(26,29,41,0.9)',
+    backgroundColor: 'rgba(30,22,48,0.9)',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 10,
   },
   uploadCard: {
-    backgroundColor: 'rgba(26,29,41,0.95)',
+    backgroundColor: 'rgba(30,22,48,0.95)',
     borderRadius: rs(14),
     paddingHorizontal: rp(24),
     paddingVertical: rp(20),

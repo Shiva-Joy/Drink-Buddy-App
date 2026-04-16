@@ -375,7 +375,7 @@ export default function CallScreen({ callData, onEnd }) {
 
         {/* Name */}
         <Text
-          color="#252936"
+          color="#2E2248"
           fontSize={rf(28)}
           fontWeight="900"
           marginBottom={rs(6)}
@@ -418,14 +418,14 @@ export default function CallScreen({ callData, onEnd }) {
         {(isRinging || isActive) && (
           <View style={styles.controlsRow}>
             <ControlButton
-              icon={muted ? <MicOff size={rs(22)} color="#EF4444" /> : <Mic size={rs(22)} color="#252936" />}
+              icon={muted ? <MicOff size={rs(22)} color="#EF4444" /> : <Mic size={rs(22)} color="#2E2248" />}
               label={muted ? 'Unmute' : 'Mute'}
               active={muted}
               activeColor="#FEE2E2"
               onPress={handleMute}
             />
             <ControlButton
-              icon={speakerOn ? <Volume2 size={rs(22)} color="#C084FC" /> : <VolumeX size={rs(22)} color="#252936" />}
+              icon={speakerOn ? <Volume2 size={rs(22)} color="#C084FC" /> : <VolumeX size={rs(22)} color="#2E2248" />}
               label="Speaker"
               active={speakerOn}
               activeColor="#DCFCE7"
@@ -433,7 +433,7 @@ export default function CallScreen({ callData, onEnd }) {
             />
             {type === 'video' && (
               <ControlButton
-                icon={videoEnabled ? <Video size={rs(22)} color="#252936" /> : <VideoOff size={rs(22)} color="#EF4444" />}
+                icon={videoEnabled ? <Video size={rs(22)} color="#2E2248" /> : <VideoOff size={rs(22)} color="#EF4444" />}
                 label="Camera"
                 active={!videoEnabled}
                 activeColor="#FEE2E2"
@@ -462,7 +462,7 @@ export default function CallScreen({ callData, onEnd }) {
               )}
               <ActionButton
                 color="#F0F1F3"
-                icon={<RotateCcw size={rs(22)} color="#252936" />}
+                icon={<RotateCcw size={rs(22)} color="#2E2248" />}
                 label="Close"
                 onPress={() => onEnd?.({
                   missed: status !== 'ended',
@@ -492,7 +492,7 @@ function ControlButton({ icon, label, active, activeColor, onPress }) {
       ]}>
         {icon}
       </View>
-      <Text color={active ? '#252936' : '#9CA3AF'} fontSize={rf(10)} fontWeight="700" letterSpacing={0.2}>{label}</Text>
+      <Text color={active ? '#2E2248' : '#9CA3AF'} fontSize={rf(10)} fontWeight="700" letterSpacing={0.2}>{label}</Text>
     </TouchableOpacity>
   );
 }

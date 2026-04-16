@@ -60,7 +60,7 @@ export default function SplashScreen() {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['#0F1117', '#1A1D29', '#252A3A']}
+        colors={['#0F1117', '#231A38', '#252A3A']}
         style={styles.gradient}
       >
         {/* Animated circles background */}

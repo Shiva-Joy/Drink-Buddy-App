@@ -372,7 +372,7 @@ function RoomDetailsScreen({ room, onBack }) {
                     )}
                     {isHost && (
                       <View style={D.memHostBadge}>
-                        <Crown size={rs(8)} color="#1A1D29" />
+                        <Crown size={rs(8)} color="#231A38" />
                       </View>
                     )}
                   </View>
@@ -484,13 +484,13 @@ function RoomDetailsScreen({ room, onBack }) {
 /* ═══ ROOM DETAILS STYLES - MODERN MINIMALISTIC ═══ */
 const D = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden' },
-  loadWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1A1D29' },
+  loadWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#231A38' },
 
   // Header
   hdr: {
     paddingTop: safeTop + rp(10), paddingBottom: rp(14), paddingHorizontal: rp(20),
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#1A1D29',
+    backgroundColor: '#231A38',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255,255,255,0.05)',
   },
@@ -518,7 +518,7 @@ const D = StyleSheet.create({
   // Tabs
   detailTabs: {
     flexDirection: 'row', paddingHorizontal: rp(20), paddingVertical: rp(12),
-    backgroundColor: '#1A1D29',
+    backgroundColor: '#231A38',
     borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)',
     gap: rp(12),
   },
@@ -546,7 +546,7 @@ const D = StyleSheet.create({
   },
 
   // Content
-  content: { paddingTop: rp(16), paddingBottom: safeBottom + rp(24), backgroundColor: '#1A1D29' },
+  content: { paddingTop: rp(16), paddingBottom: safeBottom + rp(24), backgroundColor: '#231A38' },
 
   // Stats Grid
   statsGrid: {
@@ -1447,7 +1447,7 @@ const S = StyleSheet.create({
   },
   tabTrack: {
     flexDirection: 'row', 
-    backgroundColor: 'rgba(26,29,41,0.6)', 
+    backgroundColor: 'rgba(30,22,48,0.6)', 
     borderRadius: rs(14),
     padding: rp(4),
     gap: rp(4),
@@ -1474,7 +1474,7 @@ const S = StyleSheet.create({
   /* Stats Bar - Browse Tab */
   statsBar: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(14),
     padding: rp(14),
     marginBottom: rp(12),
@@ -1507,7 +1507,7 @@ const S = StyleSheet.create({
     marginBottom: rp(12),
   },
   histStatCard: {
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(14),
     padding: rp(14),
     alignItems: 'center',
@@ -1526,7 +1526,7 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(14),
     padding: rp(16),
     marginBottom: rp(12),
@@ -1554,7 +1554,7 @@ const S = StyleSheet.create({
 
   /* Join Card - Modern Minimalistic */
   joinCard: {
-    backgroundColor: 'rgba(26,29,41,0.6)', paddingHorizontal: rp(16), paddingVertical: rp(14),
+    backgroundColor: 'rgba(30,22,48,0.6)', paddingHorizontal: rp(16), paddingVertical: rp(14),
     borderRadius: rs(14),
     marginBottom: rp(12),
     borderWidth: 1,
@@ -1619,7 +1619,7 @@ const S = StyleSheet.create({
 
   /* Room Card - Modern Minimalistic */
   roomCard: {
-    backgroundColor: 'rgba(26,29,41,0.6)', borderRadius: rs(14),
+    backgroundColor: 'rgba(30,22,48,0.6)', borderRadius: rs(14),
     overflow: 'hidden',
     marginBottom: rp(10),
     borderWidth: 1,
@@ -1633,13 +1633,13 @@ const S = StyleSheet.create({
   roomCardInner: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: rp(14), paddingVertical: rp(14) },
   roomAvatar: {
     width: rs(44), height: rs(44), borderRadius: rs(14),
-    backgroundColor: 'rgba(37,41,54,0.7)', borderWidth: 1, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(40,30,60,0.7)', borderWidth: 1, alignItems: 'center', justifyContent: 'center',
     borderColor: 'rgba(192,132,252,0.15)',
   },
   roomLiveDot: {
     position: 'absolute', top: -rp(2), right: -rp(2),
     width: rs(12), height: rs(12), borderRadius: rs(6),
-    backgroundColor: '#C084FC', borderWidth: 2, borderColor: 'rgba(26,29,41,1)',
+    backgroundColor: '#C084FC', borderWidth: 2, borderColor: 'rgba(30,22,48,1)',
   },
   roomPrivIcon: {
     width: rs(18), height: rs(18), borderRadius: rs(6),
@@ -1653,7 +1653,7 @@ const S = StyleSheet.create({
   roomLiveDotSm: { width: rs(5), height: rs(5), borderRadius: rs(3), backgroundColor: '#C084FC' },
   roomMetaPill: {
     flexDirection: 'row', alignItems: 'center', gap: rp(3),
-    backgroundColor: 'rgba(37,41,54,0.7)', borderRadius: rs(6),
+    backgroundColor: 'rgba(40,30,60,0.7)', borderRadius: rs(6),
     paddingHorizontal: rp(6), paddingVertical: rp(2),
     borderWidth: 1, borderColor: 'rgba(192,132,252,0.15)',
   },
@@ -1669,7 +1669,7 @@ const S = StyleSheet.create({
 
   /* History Card - Modern Minimalistic */
   histCard: {
-    backgroundColor: 'rgba(26,29,41,0.6)', borderRadius: rs(14),
+    backgroundColor: 'rgba(30,22,48,0.6)', borderRadius: rs(14),
     marginBottom: rp(10),
     borderWidth: 1,
     borderBottomWidth: 2,
@@ -1678,13 +1678,13 @@ const S = StyleSheet.create({
   histCardInner: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: rp(14), paddingVertical: rp(14) },
   histAvatar: {
     width: rs(40), height: rs(40), borderRadius: rs(12),
-    backgroundColor: 'rgba(37,41,54,0.7)', borderWidth: 1, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(40,30,60,0.7)', borderWidth: 1, alignItems: 'center', justifyContent: 'center',
     borderColor: 'rgba(192,132,252,0.15)',
   },
   histDoneBadge: {
     position: 'absolute', bottom: -rp(2), right: -rp(2),
     width: rs(16), height: rs(16), borderRadius: rs(8),
-    backgroundColor: '#C084FC', borderWidth: 2, borderColor: 'rgba(26,29,41,1)',
+    backgroundColor: '#C084FC', borderWidth: 2, borderColor: 'rgba(30,22,48,1)',
     alignItems: 'center', justifyContent: 'center',
   },
   histPriv: {
@@ -1705,7 +1705,7 @@ const S = StyleSheet.create({
   /* History Tab Bar - Redesigned */
   histTabBar: { 
     flexDirection: 'row',
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(14),
     padding: rp(4),
     marginBottom: rp(12),
@@ -1747,7 +1747,7 @@ const S = StyleSheet.create({
   },
 
   formCard: {
-    backgroundColor: 'rgba(26,29,41,0.6)', borderRadius: rs(14), paddingHorizontal: rp(16), paddingVertical: rp(16),
+    backgroundColor: 'rgba(30,22,48,0.6)', borderRadius: rs(14), paddingHorizontal: rp(16), paddingVertical: rp(16),
     marginBottom: rp(12),
     borderWidth: 1,
     borderBottomWidth: 2,
@@ -1774,12 +1774,12 @@ const S = StyleSheet.create({
   catPill: {
     flexDirection: 'row', alignItems: 'center', gap: rp(6),
     paddingHorizontal: rp(14), paddingVertical: rp(10), borderRadius: rs(12),
-    backgroundColor: 'rgba(37,41,54,0.7)', borderWidth: 1, borderColor: 'rgba(192,132,252,0.15)',
+    backgroundColor: 'rgba(40,30,60,0.7)', borderWidth: 1, borderColor: 'rgba(192,132,252,0.15)',
   },
 
   sizeCard: {
     height: rs(100), alignItems: 'center', justifyContent: 'center', gap: rp(2),
-    backgroundColor: 'rgba(37,41,54,0.7)', borderRadius: rs(14),
+    backgroundColor: 'rgba(40,30,60,0.7)', borderRadius: rs(14),
     borderWidth: 1, borderColor: 'rgba(192,132,252,0.15)',
   },
   sizeCardOn: {
@@ -1796,7 +1796,7 @@ const S = StyleSheet.create({
   privIconWrap: { width: rs(44), height: rs(44), borderRadius: rs(14), alignItems: 'center', justifyContent: 'center' },
   toggle: {
     width: rs(44), height: rs(26), borderRadius: rs(14),
-    backgroundColor: 'rgba(37,41,54,0.8)', justifyContent: 'center', paddingHorizontal: rp(2),
+    backgroundColor: 'rgba(40,30,60,0.8)', justifyContent: 'center', paddingHorizontal: rp(2),
   },
   toggleOn: { backgroundColor: '#C084FC' },
   toggleKnob: { width: rs(20), height: rs(20), borderRadius: rs(10), backgroundColor: 'rgba(255,255,255,0.8)', alignSelf: 'flex-start' },

@@ -18,9 +18,9 @@ export const DS_COLORS = {
 
   // Background — deep purple-black
   background: {
-    primary: '#0D0B14',
+    primary: '#150E20',
     secondary: 'rgba(22,18,37,0.9)',
-    tertiary: 'rgba(30,23,53,0.6)',
+    tertiary: 'rgba(35,26,56,0.6)',
   },
 
   // Text

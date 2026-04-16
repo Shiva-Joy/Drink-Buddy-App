@@ -324,7 +324,7 @@ export default function AchievementsScreen({ onBack }) {
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1A1D29', paddingTop: safeTop },
+  root: { flex: 1, backgroundColor: '#231A38', paddingTop: safeTop },
 
   particle1: { position: 'absolute', top: hp(10), left: wp(10), width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: 'rgba(192,132,252,0.2)' },
   particle2: { position: 'absolute', top: hp(30), right: wp(15), width: rs(4), height: rs(4), borderRadius: rs(2), backgroundColor: 'rgba(168,85,247,0.15)' },

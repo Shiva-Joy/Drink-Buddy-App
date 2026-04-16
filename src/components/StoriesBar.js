@@ -106,7 +106,7 @@ function StoryAvatar({ name, color, size = 64, seen, profileImage, isAdd, upload
       </Animated.View>
 
       <Text
-        color={isAdd ? '#8A8595' : seen ? '#9CA3AF' : '#252936'}
+        color={isAdd ? '#8A8595' : seen ? '#9CA3AF' : '#2E2248'}
         fontSize={rf(10)}
         fontWeight={isAdd || seen ? '600' : '700'}
         numberOfLines={1}

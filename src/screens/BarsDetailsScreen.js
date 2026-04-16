@@ -132,7 +132,7 @@ export default function BarsDetailsScreen({ bar, onBack }) {
         ) : (
           <View style={S.heroFallback}>
             <TouchableOpacity activeOpacity={0.7} onPress={onBack}
-              style={[S.heroBackBtn, { top: safeTop + rp(8), backgroundColor: 'rgba(37,41,54,0.8)' }]}>
+              style={[S.heroBackBtn, { top: safeTop + rp(8), backgroundColor: 'rgba(40,30,60,0.8)' }]}>
               <ArrowLeft size={rs(18)} color="#FFFFFF" />
             </TouchableOpacity>
             <View style={S.heroIconWrap}>
@@ -401,7 +401,7 @@ export default function BarsDetailsScreen({ bar, onBack }) {
 const S = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#1A1D29',
+    backgroundColor: '#231A38',
   },
 
   /* Hero - Modern Minimalistic */
@@ -409,7 +409,7 @@ const S = StyleSheet.create({
     height: rs(280),
     position: 'relative',
     overflow: 'hidden',
-    backgroundColor: '#252936',
+    backgroundColor: '#2E2248',
   },
   heroImg: {
     width: '100%',
@@ -471,7 +471,7 @@ const S = StyleSheet.create({
   },
   heroFallback: {
     height: rs(280),
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -491,7 +491,7 @@ const S = StyleSheet.create({
   nameCard: {
     marginHorizontal: rp(18),
     marginTop: -rs(50),
-    backgroundColor: 'rgba(26,29,41,0.95)',
+    backgroundColor: 'rgba(30,22,48,0.95)',
     borderRadius: rs(16),
     padding: rp(18),
     borderWidth: 1,
@@ -535,7 +535,7 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(6),
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(12),
     paddingHorizontal: rp(12),
     paddingVertical: rp(10),
@@ -552,7 +552,7 @@ const S = StyleSheet.create({
 
   /* About Card - Modern */
   aboutCard: {
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(14),
     padding: rp(16),
     borderWidth: 1,
@@ -564,7 +564,7 @@ const S = StyleSheet.create({
   /* Amenities - Modern Cards */
   amenityItem: {
     alignItems: 'center',
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(14),
     paddingVertical: rp(14),
     paddingHorizontal: rp(6),
@@ -622,7 +622,7 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(10),
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(14),
     paddingVertical: rp(14),
     paddingHorizontal: rp(14),
@@ -667,7 +667,7 @@ const S = StyleSheet.create({
     borderRadius: rs(8),
   },
   reviewCard: {
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(14),
     paddingVertical: rp(14),
     paddingHorizontal: rp(14),
@@ -707,7 +707,7 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(18),
     paddingTop: rp(14),
     paddingBottom: safeBottom + rp(14),
-    backgroundColor: 'rgba(26,29,41,0.95)',
+    backgroundColor: 'rgba(30,22,48,0.95)',
     borderTopWidth: 1,
     borderTopColor: 'rgba(192,132,252,0.15)',
   },
@@ -729,7 +729,7 @@ const S = StyleSheet.create({
     flex: 1,
     height: rs(50),
     borderRadius: rs(14),
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -741,7 +741,7 @@ const S = StyleSheet.create({
   /* Modal - Modern */
   modalBg: {
     flex: 1,
-    backgroundColor: 'rgba(26,29,41,0.98)',
+    backgroundColor: 'rgba(30,22,48,0.98)',
     justifyContent: 'center',
     alignItems: 'center',
   },

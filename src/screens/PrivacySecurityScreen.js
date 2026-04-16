@@ -572,7 +572,7 @@ export default function PrivacySecurityScreen({ onBack }) {
 const S = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#1A1D29',
+    backgroundColor: '#231A38',
     paddingTop: safeTop,
   },
   header: {
@@ -580,7 +580,7 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(18),
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(26,29,41,0.95)',
+    backgroundColor: 'rgba(30,22,48,0.95)',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(192,132,252,0.15)',
   },
@@ -599,7 +599,7 @@ const S = StyleSheet.create({
   shieldBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(14),
     padding: rp(16),
     marginBottom: rp(20),
@@ -642,7 +642,7 @@ const S = StyleSheet.create({
     fontFamily: F.bold,
   },
   sectionCard: {
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(14),
     marginBottom: rp(14),
     overflow: 'hidden',
@@ -653,7 +653,7 @@ const S = StyleSheet.create({
 
   /* Danger zone card - Modern */
   dangerCard: {
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(14),
     marginBottom: rp(14),
     overflow: 'hidden',
@@ -710,7 +710,7 @@ const S = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: rs(360),
-    backgroundColor: 'rgba(26,29,41,0.95)',
+    backgroundColor: 'rgba(30,22,48,0.95)',
     borderRadius: rs(16),
     borderWidth: 1,
     borderBottomWidth: 2,
@@ -740,7 +740,7 @@ const S = StyleSheet.create({
   premiumInputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(37,41,54,0.6)',
+    backgroundColor: 'rgba(40,30,60,0.6)',
     borderRadius: rs(12),
     borderWidth: 1,
     borderColor: 'rgba(192,132,252,0.15)',
@@ -828,7 +828,7 @@ const S = StyleSheet.create({
   deleteInputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(37,41,54,0.6)',
+    backgroundColor: 'rgba(40,30,60,0.6)',
     borderRadius: rs(12),
     borderWidth: 1,
     borderColor: 'rgba(229,57,53,0.2)',
@@ -858,7 +858,7 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(10),
-    backgroundColor: 'rgba(37,41,54,0.6)',
+    backgroundColor: 'rgba(40,30,60,0.6)',
     borderRadius: rs(12),
     padding: rp(12),
     marginBottom: rp(8),

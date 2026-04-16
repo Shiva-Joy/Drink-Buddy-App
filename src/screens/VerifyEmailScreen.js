@@ -185,7 +185,7 @@ export default function VerifyEmailScreen({ email, prefilledOtp, onVerified, onG
 
   return (
     <View style={S.root}>
-      <LiquidWave height={hp(35)} color1="#C084FC" color2="#A855F7" waveColor="#1A1A1A" />
+      <LiquidWave height={hp(35)} color1="#C084FC" color2="#A855F7" waveColor="#1A1028" />
 
       <View style={S.patternOverlay}>
         <View style={[S.patternShape, { top: hp(8), left: '15%' }]} />
@@ -309,18 +309,18 @@ export default function VerifyEmailScreen({ email, prefilledOtp, onVerified, onG
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1A1A1A' },
+  root: { flex: 1, backgroundColor: '#1A1028' },
   patternOverlay: { position: 'absolute', top: 0, left: 0, right: 0, height: hp(35) },
   patternShape: { position: 'absolute', width: rs(40), height: rs(40), borderRadius: rs(20), borderWidth: rs(1.5), borderColor: 'rgba(255,255,255,0.2)' },
   scrollContent: { flexGrow: 1, justifyContent: 'flex-end' },
   contentSection: {
-    backgroundColor: '#1A1A1A', borderTopLeftRadius: rs(32), borderTopRightRadius: rs(32),
+    backgroundColor: '#1A1028', borderTopLeftRadius: rs(32), borderTopRightRadius: rs(32),
     paddingTop: rp(36), paddingHorizontal: rp(28), paddingBottom: safeBottom + rp(30),
     minHeight: hp(65), alignItems: 'center',
   },
   backButton: {
     width: rs(40), height: rs(40), borderRadius: rs(12),
-    backgroundColor: '#2A2A2A', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: '#2E2248', alignItems: 'center', justifyContent: 'center',
     marginBottom: rp(16), alignSelf: 'flex-start',
   },
 
@@ -364,8 +364,8 @@ const S = StyleSheet.create({
   otpRow: { flexDirection: 'row', justifyContent: 'center', gap: rp(8), marginBottom: rp(24), width: '100%', paddingHorizontal: rp(4) },
   otpBox: {
     flex: 1, maxWidth: rs(52), height: rs(60),
-    backgroundColor: '#2A2A2A', borderRadius: rs(12),
-    borderWidth: rs(1.5), borderColor: '#3A3A3A',
+    backgroundColor: '#2E2248', borderRadius: rs(12),
+    borderWidth: rs(1.5), borderColor: '#3D2F55',
     alignItems: 'center', justifyContent: 'center',
   },
   otpBoxFilled: { borderColor: '#C084FC', backgroundColor: 'rgba(192,132,252,0.08)' },

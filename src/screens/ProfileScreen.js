@@ -126,7 +126,7 @@ export default function ProfileScreen({ onLogout }) {
         <Animated.View style={[S.heroSection, { opacity: fadeIn }]}>
           {/* Background Gradient */}
           <LinearGradient
-            colors={[heroColor, heroColorDark, '#1A1A1A']}
+            colors={[heroColor, heroColorDark, '#1A1028']}
             locations={[0, 0.55, 1]}
             start={{ x: 0, y: 0 }}
             end={{ x: 0, y: 1 }}
@@ -339,7 +339,7 @@ export default function ProfileScreen({ onLogout }) {
 const S = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#1A1028',
   },
 
   /* ====== Hero Section - Modern ====== */
@@ -422,7 +422,7 @@ const S = StyleSheet.create({
     borderWidth: rs(4),
     borderColor: '#FFFFFF',
     overflow: 'hidden',
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     position: 'relative',
     ...Platform.select({
       ios: {
@@ -470,7 +470,7 @@ const S = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: rs(3),
-    borderColor: '#1A1A1A',
+    borderColor: '#1A1028',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
@@ -531,7 +531,7 @@ const S = StyleSheet.create({
   statCard: {
     flex: 1,
     alignItems: 'center',
-    backgroundColor: 'rgba(26,29,41,0.9)',
+    backgroundColor: 'rgba(30,22,48,0.9)',
     borderRadius: rs(16),
     paddingVertical: rp(16),
     paddingHorizontal: rp(8),
@@ -560,7 +560,7 @@ const S = StyleSheet.create({
   aboutCard: {
     marginHorizontal: rp(18),
     marginTop: rp(18),
-    backgroundColor: 'rgba(26,29,41,0.8)',
+    backgroundColor: 'rgba(30,22,48,0.8)',
     borderRadius: rs(16),
     padding: rp(16),
     borderWidth: 1,
@@ -604,7 +604,7 @@ const S = StyleSheet.create({
   infoChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(37,41,54,0.6)',
+    backgroundColor: 'rgba(40,30,60,0.6)',
     borderRadius: rs(12),
     paddingHorizontal: rp(10),
     paddingVertical: rp(5),
@@ -637,7 +637,7 @@ const S = StyleSheet.create({
     marginTop: rp(20),
   },
   menuCard: {
-    backgroundColor: 'rgba(26,29,41,0.8)',
+    backgroundColor: 'rgba(30,22,48,0.8)',
     borderRadius: rs(16),
     marginHorizontal: rp(18),
     overflow: 'hidden',

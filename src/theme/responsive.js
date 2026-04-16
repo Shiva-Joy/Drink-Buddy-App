@@ -63,14 +63,14 @@ export const colors = {
   primaryLight: '#D8B4FE',
 
   bg: {
-    primary: '#0D0B14',     // Deep purple-black
-    secondary: '#161225',   // Card bg
-    tertiary: '#1E1735',    // Lighter card
-    dark: '#0A0814',        // Darkest
-    darkAlt: '#12101E',     // Alt dark
-    card: '#161225',        // Card background
-    cardDark: '#12101E',    // Dark cards
-    cardLight: '#1E1735',   // Light card
+    primary: '#150E20',     // Deep purple-black
+    secondary: '#1E1630',   // Card bg
+    tertiary: '#281E42',    // Lighter card
+    dark: '#100A18',        // Darkest
+    darkAlt: '#1A1028',     // Alt dark
+    card: '#1E1630',        // Card background
+    cardDark: '#1A1028',    // Dark cards
+    cardLight: '#281E42',   // Light card
     overlay: 'rgba(0,0,0,0.7)',
     overlayLight: 'rgba(192,132,252,0.15)',
   },

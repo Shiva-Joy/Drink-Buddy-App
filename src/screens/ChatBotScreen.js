@@ -236,7 +236,7 @@ export default function ChatBotScreen({ onBack }) {
 
   return (
     <View style={S.root}>
-      <LinearGradient colors={['#1A1D29', '#13151E', '#0A0A0F']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#231A38', '#1E1630', '#100A18']} style={StyleSheet.absoluteFill} />
 
       {/* ─── Minimal Header ─── */}
       <View style={S.header}>
@@ -320,7 +320,7 @@ export default function ChatBotScreen({ onBack }) {
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0F1118' },
+  root: { flex: 1, backgroundColor: '#1A1028' },
 
   header: {
     flexDirection: 'row', alignItems: 'center', gap: rp(12),

@@ -134,7 +134,7 @@ export default function AvatarsScreen({ currentAvatarId, onSelect, onBack }) {
 
   return (
     <View style={S.root}>
-      <LinearGradient colors={['#1A1D29', '#13151E']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#231A38', '#1E1630']} style={StyleSheet.absoluteFill} />
 
       {/* Header */}
       <Animated.View style={[S.header, { opacity: fadeIn, transform: [{ translateY: slideUp }] }]}>
@@ -209,7 +209,7 @@ export default function AvatarsScreen({ currentAvatarId, onSelect, onBack }) {
             })()}
           </View>
           <TouchableOpacity activeOpacity={0.8} onPress={handleConfirm} style={S.confirmBtn}>
-            <Check size={rs(16)} color="#1A1D29" />
+            <Check size={rs(16)} color="#231A38" />
             <Text style={S.confirmText}>Use This</Text>
           </TouchableOpacity>
         </Animated.View>
@@ -219,7 +219,7 @@ export default function AvatarsScreen({ currentAvatarId, onSelect, onBack }) {
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1A1D29' },
+  root: { flex: 1, backgroundColor: '#231A38' },
 
   // Header
   header: {
@@ -337,6 +337,6 @@ const S = StyleSheet.create({
     shadowOpacity: 0.3, shadowRadius: 8, elevation: 6,
   },
   confirmText: {
-    color: '#1A1D29', fontSize: rf(13), fontWeight: '900', fontFamily: F.bold,
+    color: '#231A38', fontSize: rf(13), fontWeight: '900', fontFamily: F.bold,
   },
 });

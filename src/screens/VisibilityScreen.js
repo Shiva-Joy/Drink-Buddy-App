@@ -79,7 +79,7 @@ export default function VisibilityScreen({ onBack }) {
         {/* HEADER */}
         <View style={S.header}>
           <TouchableOpacity onPress={onBack} activeOpacity={0.7} style={S.backBtn}>
-            <ArrowLeft size={rs(18)} color="#252936" />
+            <ArrowLeft size={rs(18)} color="#2E2248" />
           </TouchableOpacity>
           <View style={S.headerCenter}>
             <Text style={S.headerTitle}>Visibility</Text>
@@ -187,7 +187,7 @@ const S = StyleSheet.create({
     backdropFilter: 'blur(20px)',
   },
   headerTitle: {
-    color: '#252936',
+    color: '#2E2248',
     fontSize: rf(18),
     fontFamily: F.bold,
     backdropFilter: 'blur(20px)',
@@ -247,7 +247,7 @@ const S = StyleSheet.create({
     borderColor: 'rgba(192,132,252,0.15)',
   },
   infoTitle: {
-    color: '#252936',
+    color: '#2E2248',
     fontSize: rf(16),
     fontFamily: F.bold,
     marginBottom: rp(6),
@@ -348,7 +348,7 @@ const S = StyleSheet.create({
     gap: rs(2),
   },
   itemLabel: {
-    color: '#252936',
+    color: '#2E2248',
     fontSize: rf(13),
     fontFamily: F.bold,
   },

@@ -1057,7 +1057,7 @@ export default function ChatScreen({ friend, onBack, onCall }) {
 
       {/* Friend Info Screen */}
       {infoOpen && (
-        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#1A1D29', zIndex: 1000 }}>
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#231A38', zIndex: 1000 }}>
           <FriendInfoScreen
             friend={friend}
             onBack={() => setInfoOpen(false)}
@@ -1070,13 +1070,13 @@ export default function ChatScreen({ friend, onBack, onCall }) {
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1A1D29', paddingTop: safeTop },
+  root: { flex: 1, backgroundColor: '#231A38', paddingTop: safeTop },
 
   particle1: { position: 'absolute', top: hp(15), left: wp(10), width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: 'rgba(192,132,252,0.2)', zIndex: 0 },
   particle2: { position: 'absolute', top: hp(40), right: wp(15), width: rs(4), height: rs(4), borderRadius: rs(2), backgroundColor: 'rgba(168,85,247,0.15)', zIndex: 0 },
   particle3: { position: 'absolute', bottom: hp(30), left: wp(20), width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: 'rgba(255,255,255,0.05)', zIndex: 0 },
 
-  header: { height: rs(56), paddingHorizontal: rp(16), flexDirection: 'row', alignItems: 'center', gap: rp(12), borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)', backgroundColor: '#1A1D29', zIndex: 1 },
+  header: { height: rs(56), paddingHorizontal: rp(16), flexDirection: 'row', alignItems: 'center', gap: rp(12), borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)', backgroundColor: '#231A38', zIndex: 1 },
   backBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
   iconBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
 
@@ -1096,7 +1096,7 @@ const S = StyleSheet.create({
   mediaImage: { width: wp(65), height: wp(65), borderRadius: rs(12) },
   mediaCaption: { padding: rp(12), backgroundColor: 'rgba(0,0,0,0.3)' },
 
-  inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: rp(10), paddingHorizontal: rp(16), paddingTop: rp(12), paddingBottom: Math.max(safeBottom, rp(12)), borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)', backgroundColor: '#1A1D29' },
+  inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: rp(10), paddingHorizontal: rp(16), paddingTop: rp(12), paddingBottom: Math.max(safeBottom, rp(12)), borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)', backgroundColor: '#231A38' },
   attachBtn: { width: rs(40), height: rs(40), borderRadius: rs(12), backgroundColor: 'rgba(192,132,252,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)' },
   inputWrap: { flex: 1, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: rs(12), paddingHorizontal: rp(14), paddingVertical: rp(10), minHeight: rs(40), maxHeight: rs(100), borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', justifyContent: 'center' },
   input: { color: '#FFFFFF', fontSize: rf(14), fontFamily: F.regular, minHeight: rs(20), maxHeight: rs(80), paddingVertical: 0, textAlignVertical: 'center', ...(Platform.OS === 'web' ? { outlineStyle: 'none' } : {}) },

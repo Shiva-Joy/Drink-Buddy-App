@@ -1181,7 +1181,7 @@ export default function HomeTabs({ onLogout }) {
    ═══  STYLES  ═══
    ═══════════════════════════════════════ */
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1A1D29', overflow: 'hidden', maxWidth: '100%', width: '100%' },
+  root: { flex: 1, backgroundColor: '#231A38', overflow: 'hidden', maxWidth: '100%', width: '100%' },
 
   /* ── Tab Bar - Full Width Design ── */
   tabBarContainer: {
@@ -1280,7 +1280,7 @@ const S = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 4,
-    borderColor: '#1A1D29',
+    borderColor: '#231A38',
     ...Platform.select({
       ios: {
         shadowColor: '#C084FC',
@@ -1638,7 +1638,7 @@ const S = StyleSheet.create({
 
   /* ── Activity List - Enhanced ── */
   activityList: {
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(14),
     marginTop: rp(14),
     borderWidth: 1,
@@ -1676,7 +1676,7 @@ const S = StyleSheet.create({
   emptyActivity: {
     paddingVertical: rp(32),
     alignItems: 'center',
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(14),
     marginTop: rp(14),
     borderWidth: 1,
@@ -1701,7 +1701,7 @@ const S = StyleSheet.create({
   },
   pickerSheet: {
     width: '100%', maxWidth: rs(440),
-    backgroundColor: 'rgba(26,29,41,0.95)', borderTopLeftRadius: rs(20), borderTopRightRadius: rs(20),
+    backgroundColor: 'rgba(30,22,48,0.95)', borderTopLeftRadius: rs(20), borderTopRightRadius: rs(20),
     paddingHorizontal: rp(20), paddingTop: rp(14),
     paddingBottom: safeBottom + rp(18),
     borderWidth: 1, borderColor: 'rgba(192,132,252,0.2)',

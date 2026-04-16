@@ -21,23 +21,23 @@ export const T = {
   accentDark: '#EC4899',
 
   // Backgrounds — deep purple-black
-  bg: '#0D0B14',
-  bgCard: '#161225',
-  bgCardLight: '#1E1735',
-  bgElevated: '#231C3D',
-  bgGlass: 'rgba(30,23,53,0.7)',
+  bg: '#150E20',
+  bgCard: '#1E1630',
+  bgCardLight: '#281E42',
+  bgElevated: '#2E2248',
+  bgGlass: 'rgba(35,26,56,0.7)',
   bgGlassBorder: 'rgba(192,132,252,0.12)',
   bgInput: 'rgba(255,255,255,0.04)',
   bgInputBorder: 'rgba(255,255,255,0.08)',
 
   // Gradients
-  gradientBg: ['#0D0B14', '#12101E', '#0A0814'],
+  gradientBg: ['#150E20', '#1A1028', '#100A18'],
   gradientCard: ['rgba(192,132,252,0.12)', 'rgba(244,114,182,0.08)'],
-  gradientHero: ['#C084FC', '#F472B6', '#0D0B14'],
+  gradientHero: ['#C084FC', '#F472B6', '#150E20'],
   gradientPrimary: ['#C084FC', '#A855F7'],
   gradientPink: ['#F472B6', '#EC4899'],
   gradientAccent: ['#C084FC', '#F472B6'],
-  gradientDark: ['#161225', '#0D0B14'],
+  gradientDark: ['#1E1630', '#150E20'],
 
   // Text
   text: '#FFFFFF',
@@ -68,7 +68,7 @@ export const T = {
 
   // Glass card style — reusable
   glass: {
-    backgroundColor: 'rgba(30,23,53,0.65)',
+    backgroundColor: 'rgba(35,26,56,0.65)',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: 'rgba(192,132,252,0.12)',
@@ -76,7 +76,7 @@ export const T = {
 
   // Soft card style
   card: {
-    backgroundColor: '#161225',
+    backgroundColor: '#1E1630',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.06)',
@@ -86,7 +86,7 @@ export const T = {
   btnPrimary: {
     backgroundColor: '#C084FC',
   },
-  btnPrimaryText: '#0D0B14',
+  btnPrimaryText: '#150E20',
   btnSecondary: {
     backgroundColor: 'rgba(192,132,252,0.15)',
     borderWidth: 1,
@@ -102,7 +102,7 @@ export const T = {
 // ── Helper: create a glass card style with custom opacity ──
 export function glassStyle(opacity = 0.65, borderOpacity = 0.12) {
   return {
-    backgroundColor: `rgba(30,23,53,${opacity})`,
+    backgroundColor: `rgba(35,26,56,${opacity})`,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: `rgba(192,132,252,${borderOpacity})`,

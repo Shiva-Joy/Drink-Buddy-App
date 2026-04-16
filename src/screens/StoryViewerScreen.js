@@ -177,7 +177,7 @@ export default function StoryViewerScreen({ storyGroups, initialIndex = 0, onClo
             /* Demo / Placeholder */
             <View style={{
               flex: 1,
-              backgroundColor: '#0A0A0F',
+              backgroundColor: '#100A18',
               alignItems: 'center',
               justifyContent: 'center',
             }}>
@@ -273,7 +273,7 @@ export default function StoryViewerScreen({ storyGroups, initialIndex = 0, onClo
                     flex: 1,
                     height: 3,
                     borderRadius: 3,
-                    backgroundColor: 'rgba(37,41,54,0.8)',
+                    backgroundColor: 'rgba(40,30,60,0.8)',
                     overflow: 'hidden',
                   }}
                 >
@@ -346,7 +346,7 @@ export default function StoryViewerScreen({ storyGroups, initialIndex = 0, onClo
 
               {paused && (
                 <View style={{
-                  backgroundColor: 'rgba(37,41,54,0.7)',
+                  backgroundColor: 'rgba(40,30,60,0.7)',
                   borderRadius: 18,
                   paddingHorizontal: 10,
                   paddingVertical: 5,
@@ -363,7 +363,7 @@ export default function StoryViewerScreen({ storyGroups, initialIndex = 0, onClo
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: 5,
-                    backgroundColor: 'rgba(37,41,54,0.7)',
+                    backgroundColor: 'rgba(40,30,60,0.7)',
                     borderRadius: 16,
                     paddingHorizontal: 11,
                     paddingVertical: 6,
@@ -396,7 +396,7 @@ export default function StoryViewerScreen({ storyGroups, initialIndex = 0, onClo
                   width: 38,
                   height: 38,
                   borderRadius: 19,
-                  backgroundColor: 'rgba(37,41,54,0.7)',
+                  backgroundColor: 'rgba(40,30,60,0.7)',
                   borderWidth: 0.5,
                   borderColor: 'rgba(255,255,255,0.1)',
                   alignItems: 'center',

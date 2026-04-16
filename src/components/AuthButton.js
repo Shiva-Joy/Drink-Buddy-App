@@ -50,7 +50,7 @@ const S = StyleSheet.create({
     }),
   },
   btnOutline: {
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     borderWidth: 1.5,
     borderColor: 'rgba(192,132,252,0.25)',
     ...Platform.select({

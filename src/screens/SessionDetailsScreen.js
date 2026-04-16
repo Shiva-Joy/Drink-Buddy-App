@@ -245,7 +245,7 @@ export default function SessionDetailsScreen({ session, onBack }) {
 
   return (
     <View style={ST.root}>
-      <LinearGradient colors={['#1A1D29', '#13151E', '#0A0A0F']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#231A38', '#1E1630', '#100A18']} style={StyleSheet.absoluteFill} />
 
       {/* ─── Header ─── */}
       <View style={ST.header}>
@@ -453,7 +453,7 @@ export default function SessionDetailsScreen({ session, onBack }) {
 }
 
 const ST = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0F1118' },
+  root: { flex: 1, backgroundColor: '#1A1028' },
 
   // Header — no fixed height; lets the content + safe area determine size
   header: {

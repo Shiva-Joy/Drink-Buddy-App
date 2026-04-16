@@ -360,7 +360,7 @@ export default function AllStoriesScreen({ onBack }) {
 const S = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#0F1118',
+    backgroundColor: '#1A1028',
     paddingTop: safeTop,
   },
 
@@ -440,7 +440,7 @@ const S = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: CIRCLE_SIZE / 2,
-    backgroundColor: '#0F1118',
+    backgroundColor: '#1A1028',
     padding: rs(3),
     alignItems: 'center',
     justifyContent: 'center',
@@ -514,7 +514,7 @@ const S = StyleSheet.create({
     borderRadius: rs(13),
     backgroundColor: '#C084FC',
     borderWidth: 3,
-    borderColor: '#0F1118',
+    borderColor: '#1A1028',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -530,7 +530,7 @@ const S = StyleSheet.create({
     paddingHorizontal: rs(6),
     backgroundColor: '#C084FC',
     borderWidth: 2,
-    borderColor: '#0F1118',
+    borderColor: '#1A1028',
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -636,7 +636,7 @@ export default function RoomScreen({ roomData, onBack, onPickDrink, onStartSessi
                       )}
                       {isMemHost && (
                         <View style={S.crownBadgeModern}>
-                          <Crown size={rs(7)} color="#1A1D29" />
+                          <Crown size={rs(7)} color="#231A38" />
                         </View>
                       )}
                     </View>
@@ -671,7 +671,7 @@ export default function RoomScreen({ roomData, onBack, onPickDrink, onStartSessi
                     {/* Status Indicator */}
                     <View style={[S.statusIndicatorModern, d?.isReady && S.statusIndicatorReady]}>
                       {d?.isReady ? (
-                        <Check size={rs(11)} color="#1A1D29" />
+                        <Check size={rs(11)} color="#231A38" />
                       ) : (
                         <Clock size={rs(11)} color="rgba(255,255,255,0.4)" />
                       )}
@@ -1054,14 +1054,14 @@ const S = StyleSheet.create({
   },
   backBtnModern: {
     width: rs(40), height: rs(40), borderRadius: rs(12),
-    backgroundColor: 'rgba(37,41,54,0.9)',
+    backgroundColor: 'rgba(40,30,60,0.9)',
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.1)',
   },
   iconBtnModern: {
     width: rs(40), height: rs(40), borderRadius: rs(12),
-    backgroundColor: 'rgba(37,41,54,0.9)',
+    backgroundColor: 'rgba(40,30,60,0.9)',
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.1)',
@@ -1092,7 +1092,7 @@ const S = StyleSheet.create({
   },
   backBtn: {
     width: rs(42), height: rs(48), borderRadius: rs(18),
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.18)',
   },
@@ -1107,13 +1107,13 @@ const S = StyleSheet.create({
   liveDotTiny: { width: rs(8), height: rs(8), borderRadius: rs(4), backgroundColor: '#C084FC' },
   shareBtn: {
     width: rs(42), height: rs(48), borderRadius: rs(18),
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.18)',
   },
   menuBtn: {
     width: rs(42), height: rs(48), borderRadius: rs(18),
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.18)',
   },
@@ -1191,7 +1191,7 @@ const S = StyleSheet.create({
 
   /* Tabs */
   tabContainer: {
-    backgroundColor: 'rgba(26,29,41,0.95)',
+    backgroundColor: 'rgba(30,22,48,0.95)',
     borderBottomWidth: 2, 
     borderBottomColor: 'rgba(192,132,252,0.2)',
     shadowColor: '#C084FC',
@@ -1215,7 +1215,7 @@ const S = StyleSheet.create({
     gap: rp(7),
     paddingHorizontal: rp(16), 
     paddingVertical: rp(10),
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     borderWidth: 2, 
     borderColor: 'rgba(192,132,252,0.2)',
     shadowColor: '#C084FC',
@@ -1255,7 +1255,7 @@ const S = StyleSheet.create({
 
   /* Room Info Card */
   roomInfoCard: {
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     paddingVertical: rp(14), 
     paddingHorizontal: rp(16),
     marginBottom: rp(12),
@@ -1294,7 +1294,7 @@ const S = StyleSheet.create({
   drinkCTA: {
     flexDirection: 'row', 
     alignItems: 'center',
-    backgroundColor: 'rgba(37,41,54,0.8)', 
+    backgroundColor: 'rgba(40,30,60,0.8)', 
     borderRadius: rs(16),
     height: rs(72),
     paddingHorizontal: rp(14),
@@ -1330,7 +1330,7 @@ const S = StyleSheet.create({
 
   /* Progress */
   progressCard: {
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     paddingVertical: rp(16), 
     paddingHorizontal: rp(14),
     marginBottom: rp(12),
@@ -1445,7 +1445,7 @@ const S = StyleSheet.create({
   mCard: {
     flexDirection: 'row', 
     alignItems: 'center',
-    backgroundColor: 'rgba(37,41,54,0.8)', 
+    backgroundColor: 'rgba(40,30,60,0.8)', 
     borderRadius: rs(16), 
     paddingHorizontal: rp(14), 
     paddingVertical: rp(12),
@@ -1489,7 +1489,7 @@ const S = StyleSheet.create({
     alignItems: 'center', 
     justifyContent: 'center',
     borderWidth: 2.5, 
-    borderColor: '#1A1D29',
+    borderColor: '#231A38',
     shadowColor: '#C084FC',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.6,
@@ -1508,7 +1508,7 @@ const S = StyleSheet.create({
   },
   statusDot: {
     width: rs(38), height: rs(50), borderRadius: rs(20),
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 1.5, borderColor: 'rgba(192,132,252,0.2)',
   },
@@ -1625,7 +1625,7 @@ const S = StyleSheet.create({
   levelPill: {
     flexDirection: 'row', alignItems: 'center', gap: rp(8),
     borderRadius: rs(24), paddingHorizontal: rp(20), paddingVertical: rp(18),
-    backgroundColor: 'rgba(37,41,54,0.7)',
+    backgroundColor: 'rgba(40,30,60,0.7)',
     borderWidth: 1.5, borderColor: 'rgba(192,132,252,0.2)',
   },
 
@@ -1633,7 +1633,7 @@ const S = StyleSheet.create({
   sRow: {
     flexDirection: 'row', 
     alignItems: 'center',
-    backgroundColor: 'rgba(37,41,54,0.8)', 
+    backgroundColor: 'rgba(40,30,60,0.8)', 
     borderRadius: rs(16), 
     paddingHorizontal: rp(14), 
     paddingVertical: rp(12),
@@ -1659,7 +1659,7 @@ const S = StyleSheet.create({
     width: rs(38), 
     height: rs(38), 
     borderRadius: rs(12),
-    backgroundColor: 'rgba(37,41,54,0.9)',
+    backgroundColor: 'rgba(40,30,60,0.9)',
     alignItems: 'center', 
     justifyContent: 'center',
     borderWidth: 2, 
@@ -1676,7 +1676,7 @@ const S = StyleSheet.create({
     borderBottomRightRadius: rs(4),
   },
   bblOtherModern: {
-    backgroundColor: 'rgba(37,41,54,0.9)',
+    backgroundColor: 'rgba(40,30,60,0.9)',
     borderBottomLeftRadius: rs(4),
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.1)',
@@ -1694,7 +1694,7 @@ const S = StyleSheet.create({
   chatEmptyModern: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: hp(10) },
   chatEmptyIconModern: {
     width: rs(64), height: rs(64), borderRadius: rs(20),
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.1)',
@@ -1709,7 +1709,7 @@ const S = StyleSheet.create({
   },
   chatInputWrapModern: {
     flex: 1, height: rs(44), borderRadius: rs(14),
-    backgroundColor: 'rgba(37,41,54,0.9)',
+    backgroundColor: 'rgba(40,30,60,0.9)',
     paddingHorizontal: rp(14), justifyContent: 'center',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.1)',
@@ -1738,7 +1738,7 @@ const S = StyleSheet.create({
     borderBottomRightRadius: rs(5),
   },
   bblOther: {
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     borderBottomLeftRadius: rs(5),
     borderWidth: 1.5, borderColor: 'rgba(192,132,252,0.25)',
   },
@@ -1756,7 +1756,7 @@ const S = StyleSheet.create({
   chatEmpty: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   chatEmptyIcon: {
     width: rs(80), height: rs(80), borderRadius: rs(24),
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.18)',
   },
@@ -1769,7 +1769,7 @@ const S = StyleSheet.create({
   },
   chatInputWrap: {
     flex: 1, height: rs(50), borderRadius: rs(20),
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     paddingHorizontal: rp(18), justifyContent: 'center',
     borderWidth: 1.5, borderColor: 'rgba(192,132,252,0.2)',
   },
@@ -1808,14 +1808,14 @@ const S = StyleSheet.create({
   emptyReqs: { alignItems: 'center', paddingTop: hp(10) },
   emptyReqIcon: {
     width: rs(84), height: rs(84), borderRadius: rs(26),
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.18)',
   },
   reqCard: {
     flexDirection: 'row', 
     alignItems: 'center',
-    backgroundColor: 'rgba(37,41,54,0.8)', 
+    backgroundColor: 'rgba(40,30,60,0.8)', 
     borderRadius: rs(16), 
     paddingHorizontal: rp(14), 
     paddingVertical: rp(12),
@@ -1912,7 +1912,7 @@ const S = StyleSheet.create({
   sessionDrinkInfo: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     paddingHorizontal: rp(20),
     paddingVertical: rp(12),
     borderRadius: rs(20),
@@ -1923,7 +1923,7 @@ const S = StyleSheet.create({
   sessionDrinkInfoCompact: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(37,41,54,0.9)',
+    backgroundColor: 'rgba(40,30,60,0.9)',
     paddingHorizontal: rp(14),
     paddingVertical: rp(8),
     borderRadius: rs(16),
@@ -1946,7 +1946,7 @@ const S = StyleSheet.create({
     width: rs(220),
     height: rs(220),
     borderRadius: rs(110),
-    backgroundColor: 'rgba(37,41,54,0.9)',
+    backgroundColor: 'rgba(40,30,60,0.9)',
     borderWidth: 3,
     borderColor: 'rgba(192,132,252,0.4)',
     alignItems: 'center',
@@ -1962,7 +1962,7 @@ const S = StyleSheet.create({
     width: rs(180),
     height: rs(180),
     borderRadius: rs(90),
-    backgroundColor: 'rgba(37,41,54,0.95)',
+    backgroundColor: 'rgba(40,30,60,0.95)',
     borderWidth: 3,
     borderColor: 'rgba(192,132,252,0.4)',
     alignItems: 'center',
@@ -2015,14 +2015,14 @@ const S = StyleSheet.create({
     right: rp(16),
   },
   sessionMembersSection: {
-    backgroundColor: 'rgba(37,41,54,0.6)',
+    backgroundColor: 'rgba(40,30,60,0.6)',
     borderRadius: rs(20),
     padding: rp(16),
     borderWidth: 2,
     borderColor: 'rgba(192,132,252,0.2)',
   },
   sessionMembersSectionCompact: {
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(40,30,60,0.8)',
     borderRadius: rs(16),
     padding: rp(12),
     borderWidth: 2,
@@ -2071,7 +2071,7 @@ const S = StyleSheet.create({
   drinkCardModern: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(37,41,54,0.9)',
+    backgroundColor: 'rgba(40,30,60,0.9)',
     borderRadius: rs(16),
     padding: rp(14),
     marginBottom: rp(12),
@@ -2105,7 +2105,7 @@ const S = StyleSheet.create({
     borderColor: 'rgba(192,132,252,0.4)',
   },
   progressModern: {
-    backgroundColor: 'rgba(37,41,54,0.6)',
+    backgroundColor: 'rgba(40,30,60,0.6)',
     borderRadius: rs(14),
     padding: rp(12),
     marginBottom: rp(16),
@@ -2126,7 +2126,7 @@ const S = StyleSheet.create({
   memberCardModern: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(37,41,54,0.6)',
+    backgroundColor: 'rgba(40,30,60,0.6)',
     borderRadius: rs(14),
     padding: rp(10),
     marginBottom: rp(8),
@@ -2159,7 +2159,7 @@ const S = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#1A1D29',
+    borderColor: '#231A38',
   },
   hostBadgeModern: {
     backgroundColor: 'rgba(192,132,252,0.2)',
@@ -2172,7 +2172,7 @@ const S = StyleSheet.create({
   emptySlotModern: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(37,41,54,0.3)',
+    backgroundColor: 'rgba(40,30,60,0.3)',
     borderRadius: rs(14),
     padding: rp(10),
     marginBottom: rp(8),

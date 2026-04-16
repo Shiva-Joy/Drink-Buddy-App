@@ -12,9 +12,9 @@ import ResponsiveStyles, {
 
 const accent = colors.accent;
 const primary = colors.primary;
-const glass = 'rgba(37,41,54,0.6)';
+const glass = 'rgba(40,30,60,0.6)';
 const glassBorder = 'rgba(192,132,252,0.20)';
-const glassStrong = 'rgba(37,41,54,0.8)';
+const glassStrong = 'rgba(40,30,60,0.8)';
 const accentGlow = 'rgba(192,132,252,0.15)';
 const primaryGlow = 'rgba(192,132,252,0.15)';
 

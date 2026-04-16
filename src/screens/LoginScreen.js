@@ -72,7 +72,7 @@ export default function LoginScreen({ onGoRegister, onGoForgotPassword, onLogin,
   return (
     <View style={S.root}>
       {/* Liquid Wave Background */}
-      <LiquidWave height={hp(45)} color1="#C084FC" color2="#A855F7" waveColor="#1A1A1A" />
+      <LiquidWave height={hp(45)} color1="#C084FC" color2="#A855F7" waveColor="#1A1028" />
 
       {/* Decorative patterns */}
       <View style={S.patternOverlay}>
@@ -196,7 +196,7 @@ export default function LoginScreen({ onGoRegister, onGoForgotPassword, onLogin,
 const S = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#1A1028',
   },
   patternOverlay: {
     position: 'absolute',
@@ -218,7 +218,7 @@ const S = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   contentSection: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#1A1028',
     borderTopLeftRadius: rs(32),
     borderTopRightRadius: rs(32),
     paddingTop: rp(40),
@@ -262,10 +262,10 @@ const S = StyleSheet.create({
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#2E2248',
     borderRadius: rs(12),
     borderWidth: rs(1),
-    borderColor: '#3A3A3A',
+    borderColor: '#3D2F55',
     paddingHorizontal: rp(16),
     height: rs(52),
   },
@@ -295,7 +295,7 @@ const S = StyleSheet.create({
     borderWidth: rs(2),
     borderColor: '#C084FC',
     marginRight: rp(10),
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#2E2248',
   },
   checkboxActive: {
     backgroundColor: '#C084FC',

@@ -4,7 +4,7 @@ import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-export default function LiquidWave({ height = 400, color1 = '#C084FC', color2 = '#A855F7', waveColor = '#1A1A1A' }) {
+export default function LiquidWave({ height = 400, color1 = '#C084FC', color2 = '#A855F7', waveColor = '#1A1028' }) {
   const wave1Anim = useRef(new Animated.Value(0)).current;
   const wave2Anim = useRef(new Animated.Value(0)).current;
   const wave3Anim = useRef(new Animated.Value(0)).current;

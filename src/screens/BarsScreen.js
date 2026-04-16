@@ -402,7 +402,7 @@ export default function BarsScreen({ onSelectBar }) {
 const S = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#1A1D29',
+    backgroundColor: '#231A38',
   },
 
   /* Header - Modern Minimalistic */
@@ -431,7 +431,7 @@ const S = StyleSheet.create({
     width: rs(48),
     height: rs(48),
     borderRadius: rs(14),
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -443,7 +443,7 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(10),
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(14),
     height: rs(50),
     paddingHorizontal: rp(6),
@@ -469,7 +469,7 @@ const S = StyleSheet.create({
 
   /* Filter Pills - Modern Pill Design */
   filterPill: {
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(12),
     height: rs(40),
     paddingHorizontal: rp(16),
@@ -498,7 +498,7 @@ const S = StyleSheet.create({
     marginHorizontal: rp(6),
   },
   categoryPill: {
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(12),
     height: rs(40),
     paddingHorizontal: rp(16),
@@ -538,7 +538,7 @@ const S = StyleSheet.create({
 
   /* Bar Item - Modern Card Design */
   barItem: {
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(16),
     overflow: 'hidden',
     marginHorizontal: rp(18),
@@ -666,7 +666,7 @@ const S = StyleSheet.create({
 
   /* Empty State - Modern */
   emptyState: {
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(30,22,48,0.6)',
     borderRadius: rs(16),
     padding: rp(40),
     alignItems: 'center',
