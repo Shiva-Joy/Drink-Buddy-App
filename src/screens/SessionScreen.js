@@ -572,13 +572,17 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
     <View style={S.root}>
       <LinearGradient colors={['#0F1118', '#141720', '#0A0A0F']} style={StyleSheet.absoluteFill} />
       <View style={S.container}>
-        {/* Clean header */}
-        <View style={S.hdr}>
+        {/* Clean header — solid bg so content doesn't show through */}
+        <View style={[S.hdr, { backgroundColor: '#0F1118' }]}>
           <TouchableOpacity onPress={onBack} style={S.hdrBtn}><ArrowLeft size={rs(20)} color="#FFF" /></TouchableOpacity>
           <View style={{ flex: 1 }} />
         </View>
 
-        <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: rp(20), paddingBottom: rp(20) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={{ paddingHorizontal: rp(20), paddingBottom: safeBottom + rp(80) }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
 
           {/* ── Hero: drink name + type ── */}
           <View style={{ marginTop: rp(8), marginBottom: rp(28) }}>
@@ -624,7 +628,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
           </View>
 
           {/* ── Budget + Limit row ── */}
-          <View style={{ flexDirection: 'row', gap: rp(10), marginBottom: rp(10) }}>
+          <View style={{ flexDirection: 'row', gap: rp(10) }}>
             {/* Budget */}
             <View style={[S.setupField, { flex: 1 }]}>
               <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1, textTransform: 'uppercase', marginBottom: rp(8) }}>Budget</Text>
@@ -1333,7 +1337,7 @@ const S = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.03)',
   },
 
-  foot: { paddingHorizontal: rp(20), paddingBottom: safeBottom + rp(14), paddingTop: rp(12) },
+  foot: { paddingHorizontal: rp(20), paddingBottom: safeBottom + rp(14), paddingTop: rp(12), backgroundColor: '#0F1118', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.04)' },
   mainBtn: { borderRadius: rs(16), paddingVertical: rp(15), alignItems: 'center', justifyContent: 'center', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 12, elevation: 8 },
 
   // ── Done ──
