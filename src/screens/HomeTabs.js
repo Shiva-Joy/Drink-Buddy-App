@@ -23,6 +23,7 @@ import SessionScreen from './SessionScreen';
 import CallScreen from './CallScreen';
 import ChatBotScreen from './ChatBotScreen';
 import { LinearGradient } from 'expo-linear-gradient';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import BarsScreen from './BarsScreen';
 import BarsDetailsScreen from './BarsDetailsScreen';
 import RoomCreateScreen from './RoomCreateScreen';
@@ -187,18 +188,7 @@ export default function HomeTabs({ onLogout }) {
     return () => { showSub.remove(); hideSub.remove(); };
   }, []);
 
-  // ── Draggable FAB ──
-  const fabPan = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
-  const fabPanResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => false,
-      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 5 || Math.abs(g.dy) > 5,
-      onPanResponderGrant: () => { fabPan.extractOffset(); },
-      onPanResponderMove: Animated.event([null, { dx: fabPan.x, dy: fabPan.y }], { useNativeDriver: false }),
-      onPanResponderRelease: () => { fabPan.flattenOffset(); },
-    })
-  ).current;
-
+  // (old fabPan removed — replaced by chatbot FAB below)
   const [customType, setCustomType] = useState('');
   const [customBrand, setCustomBrand] = useState('');
   const pickerAnim = useRef(new Animated.Value(0)).current;
@@ -217,26 +207,56 @@ export default function HomeTabs({ onLogout }) {
   const [chatBotOpen, setChatBotOpen] = useState(false);
   const [chatBotFabVisible, setChatBotFabVisible] = useState(true);
 
-  // Read chatbot toggle from AsyncStorage on mount
-  useEffect(() => {
-    (async () => {
-      try {
-        const AsyncStorage = require('@react-native-async-storage/async-storage').default;
-        const val = await AsyncStorage.getItem('drinkbot_enabled');
-        if (val !== null) setChatBotFabVisible(val === 'true');
-      } catch {}
-    })();
+  // ── Draggable FAB state ──
+  const fabPos = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
+  const fabScale = useRef(new Animated.Value(0)).current;
+  const fabGlow = useRef(new Animated.Value(0)).current;
+  const fabDragActive = useRef(false);
+
+  const fabPanResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 5 || Math.abs(g.dy) > 5,
+      onPanResponderGrant: () => {
+        fabDragActive.current = false;
+        fabPos.setOffset({ x: fabPos.x._value, y: fabPos.y._value });
+        fabPos.setValue({ x: 0, y: 0 });
+        Animated.spring(fabScale, { toValue: 0.9, tension: 200, friction: 8, useNativeDriver: true }).start();
+      },
+      onPanResponderMove: (_, g) => {
+        if (Math.abs(g.dx) > 8 || Math.abs(g.dy) > 8) fabDragActive.current = true;
+        Animated.event([null, { dx: fabPos.x, dy: fabPos.y }], { useNativeDriver: false })(_, g);
+      },
+      onPanResponderRelease: () => {
+        fabPos.flattenOffset();
+        Animated.spring(fabScale, { toValue: 1, tension: 100, friction: 6, useNativeDriver: true }).start();
+        // If barely moved, treat as a tap
+        if (!fabDragActive.current) {
+          setChatBotOpen(true);
+        }
+      },
+    })
+  ).current;
+
+  // Read chatbot toggle from AsyncStorage
+  const refreshChatBotToggle = useCallback(() => {
+    AsyncStorage.getItem('drinkbot_enabled').then(val => {
+      setChatBotFabVisible(val === null ? true : val === 'true');
+    }).catch(() => {});
   }, []);
-  // Also re-check when returning from settings
-  const refreshChatBotToggle = () => {
-    (async () => {
-      try {
-        const AsyncStorage = require('@react-native-async-storage/async-storage').default;
-        const val = await AsyncStorage.getItem('drinkbot_enabled');
-        if (val !== null) setChatBotFabVisible(val === 'true');
-      } catch {}
-    })();
-  };
+
+  useEffect(() => { refreshChatBotToggle(); }, []);
+
+  // FAB entrance animation + glow pulse
+  useEffect(() => {
+    Animated.spring(fabScale, { toValue: 1, tension: 50, friction: 6, delay: 800, useNativeDriver: true }).start();
+    const glowLoop = Animated.loop(Animated.sequence([
+      Animated.timing(fabGlow, { toValue: 1, duration: 1500, useNativeDriver: true }),
+      Animated.timing(fabGlow, { toValue: 0, duration: 1500, useNativeDriver: true }),
+    ]));
+    glowLoop.start();
+    return () => glowLoop.stop();
+  }, []);
   const [achievementsOpen, setAchievementsOpen] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
   const [storyViewer, setStoryViewer] = useState(null);
@@ -459,6 +479,9 @@ export default function HomeTabs({ onLogout }) {
     }, 60000);
     return () => clearInterval(interval);
   }, [activeIndex]);
+
+  // Re-check the chatbot toggle whenever the user switches tabs (catches settings changes)
+  useEffect(() => { refreshChatBotToggle(); }, [activeIndex]);
 
   const refreshHomeData = useCallback(() => {
     refreshUser();
@@ -872,18 +895,32 @@ export default function HomeTabs({ onLogout }) {
         {renderContent()}
       </View>
 
-      {/* ── DrinkBot AI FAB (floating bottom-right, toggleable from Settings) ── */}
+      {/* ── DrinkBot AI FAB — draggable, animated, toggleable from Settings ── */}
       {showFab && chatBotFabVisible && (
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={() => setChatBotOpen(true)}
+        <Animated.View
+          {...fabPanResponder.panHandlers}
           style={{
             position: 'absolute',
             bottom: safeBottom + rs(85),
             right: rp(16),
             zIndex: 50,
+            transform: [
+              { translateX: fabPos.x },
+              { translateY: fabPos.y },
+              { scale: fabScale },
+            ],
           }}
         >
+          {/* Outer glow ring (pulsing) */}
+          <Animated.View style={{
+            position: 'absolute',
+            top: -rs(6), left: -rs(6), right: -rs(6), bottom: -rs(6),
+            borderRadius: rs(34),
+            borderWidth: 2,
+            borderColor: '#FF9F43',
+            opacity: fabGlow.interpolate({ inputRange: [0, 1], outputRange: [0.15, 0.5] }),
+          }} />
+          {/* Main button */}
           <View style={{
             width: rs(56),
             height: rs(56),
@@ -892,17 +929,17 @@ export default function HomeTabs({ onLogout }) {
             justifyContent: 'center',
             shadowColor: '#FF9F43',
             shadowOffset: { width: 0, height: 6 },
-            shadowOpacity: 0.45,
-            shadowRadius: 14,
-            elevation: 10,
+            shadowOpacity: 0.5,
+            shadowRadius: 16,
+            elevation: 12,
             borderWidth: 2.5,
-            borderColor: 'rgba(255,255,255,0.15)',
+            borderColor: 'rgba(255,255,255,0.2)',
             overflow: 'hidden',
           }}>
             <LinearGradient colors={['#FF9F43', '#FF6B35']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
             <Text style={{ fontSize: rf(26) }}>🤖</Text>
           </View>
-        </TouchableOpacity>
+        </Animated.View>
       )}
 
       {/* ── Call Screen overlay (kept out of the main tree so sub-screens don't unmount) ── */}
