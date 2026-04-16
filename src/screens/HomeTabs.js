@@ -21,6 +21,7 @@ import { safeTop, safeBottom, rs, rf, rp, wp, hp, isSmallDevice, isTablet, tabBa
 
 import SessionScreen from './SessionScreen';
 import CallScreen from './CallScreen';
+import ChatBotScreen from './ChatBotScreen';
 import BarsScreen from './BarsScreen';
 import BarsDetailsScreen from './BarsDetailsScreen';
 import RoomCreateScreen from './RoomCreateScreen';
@@ -212,6 +213,7 @@ export default function HomeTabs({ onLogout }) {
   const [allStoriesOpen, setAllStoriesOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [chatBotOpen, setChatBotOpen] = useState(false);
   const [achievementsOpen, setAchievementsOpen] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
   const [storyViewer, setStoryViewer] = useState(null);
@@ -503,6 +505,7 @@ export default function HomeTabs({ onLogout }) {
   // their state and don't unmount during the call.
 
   // ── Full-screen sub-screens ──
+  if (chatBotOpen) return <ChatBotScreen onBack={() => setChatBotOpen(false)} />;
   if (notifOpen) return <NotificationScreen onBack={() => { setNotifOpen(false); loadNotifCount(); }} onCountChange={setNotifCount} onOpenSessionHistory={() => { setNotifOpen(false); setHistoryOpen(true); }} />;
   if (allStoriesOpen) return <AllStoriesScreen onBack={() => { setAllStoriesOpen(false); refreshHomeData(); }} />;
   if (storyViewer) {
@@ -836,7 +839,7 @@ export default function HomeTabs({ onLogout }) {
   };
 
   const showTabBar = !currentRoom;
-  const showFab = !currentRoom && !selectedBar && !sessionOpen && !friendsOpen && !historyOpen && !notifOpen && !achievementsOpen && !favoritesOpen && !storyViewer;
+  const showFab = !currentRoom && !selectedBar && !sessionOpen && !friendsOpen && !historyOpen && !notifOpen && !achievementsOpen && !favoritesOpen && !storyViewer && !chatBotOpen;
 
   return (
     <View style={S.root}>
@@ -845,6 +848,35 @@ export default function HomeTabs({ onLogout }) {
       <View style={{ flex: 1, zIndex: 1, paddingBottom: showTabBar ? rs(75) : 0 }}>
         {renderContent()}
       </View>
+
+      {/* ── DrinkBot FAB (floating bottom-right) ── */}
+      {showFab && (
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={() => setChatBotOpen(true)}
+          style={{
+            position: 'absolute',
+            bottom: safeBottom + rs(85),
+            right: rp(16),
+            zIndex: 50,
+            width: rs(52),
+            height: rs(52),
+            borderRadius: rs(26),
+            backgroundColor: '#FF9F43',
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: '#FF9F43',
+            shadowOffset: { width: 0, height: 6 },
+            shadowOpacity: 0.4,
+            shadowRadius: 12,
+            elevation: 8,
+            borderWidth: 2,
+            borderColor: 'rgba(255,255,255,0.2)',
+          }}
+        >
+          <Sparkles size={rs(24)} color="#FFFFFF" strokeWidth={2.5} />
+        </TouchableOpacity>
+      )}
 
       {/* ── Call Screen overlay (kept out of the main tree so sub-screens don't unmount) ── */}
       {activeCall && (

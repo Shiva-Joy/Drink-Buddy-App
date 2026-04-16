@@ -502,6 +502,16 @@ class ApiService {
     return result.data || result;
   }
 
+  // ===== CHATBOT =====
+  async askChatBot(message, conversationHistory = []) {
+    const result = await this.request('/chatbot/ask', {
+      method: 'POST',
+      body: { message, conversationHistory },
+      auth: true,
+    });
+    return result.data || result;
+  }
+
   async deleteSession(sessionId) {
     return this.request(`/sessions/${sessionId}`, {
       method: 'DELETE',
