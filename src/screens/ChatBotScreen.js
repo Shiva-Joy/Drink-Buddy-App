@@ -163,7 +163,20 @@ export default function ChatBotScreen({ onBack }) {
         return "No worries! 😊 I'm here whenever you need me.";
       // Name questions
       if (/your.*name|who.*are|about.*you|introduce/i.test(lower))
-        return "I'm DrinkBot! 🤖 Your AI drink advisor inside Drink Buddy. I know about 65+ drink topics, cocktail recipes, health effects, safety tips, and all the app features. Ask me anything!";
+        return "I'm DrinkBot! 🤖 Your AI drink advisor inside Drink Buddy. I know about cocktail recipes, health effects, safety tips, and all the app features. Ask me anything!";
+      // Relationship / personal
+      if (/girlfriend|boyfriend|relationship|breakup|cheat|dating|crush|love|wife|husband|partner|ex\b/i.test(lower))
+        return "I hear you 💙 Relationships can be tough. I'm a drink advisor so I can't give relationship advice, but I can tell you: drinking to cope isn't healthy. Talk to someone you trust. You deserve real support! ❤️";
+      // Emotional
+      if (/lonely|alone|stressed|anxiety|angry|mad|frustrated|worried/i.test(lower))
+        return "I can feel that you're going through something 💙 While I'm best at drink advice, I want you to know: alcohol isn't a healthy coping mechanism. Talk to a friend or professional. You're stronger than you think! 💪";
+      // Random topics (weather, food, music)
+      if (/weather|rain|sunny|cold|hot\b/i.test(lower))
+        return "Great weather chat! ☀️ I'm more of a drink expert 😄 Cold day? Try a hot toddy. Hot day? Frozen margarita. What sounds good?";
+      if (/food|eat|hungry|dinner|lunch/i.test(lower))
+        return "Food + drinks = 🤝\n🍷 Wine → cheese, steak\n🍺 Beer → pizza, burgers\n🥃 Whiskey → chocolate\n\nAlways eat before drinking!";
+      if (/music|song|playlist/i.test(lower))
+        return "Music + drinks = perfect! 🎵 Wine → jazz. Beer → rock. Cocktails → lounge. Shots → EDM. What's your vibe?";
       // My name
       if (/my.*name|call.*me|i.*am/i.test(lower))
         return "Nice to meet you! 😊 I'm DrinkBot. How can I help you today? Ask me about drinks, recipes, or the app!";

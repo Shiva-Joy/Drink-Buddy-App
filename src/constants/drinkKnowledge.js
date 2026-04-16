@@ -21,11 +21,11 @@ export const DRINK_KNOWLEDGE = [
     question: 'What are the main types of wine?',
     answer: 'The main types are Red (Cabernet, Merlot, Pinot Noir), White (Chardonnay, Sauvignon Blanc, Riesling), and Rose. Red wines are fuller-bodied, whites are lighter and crisper. Wine typically has 11-15% ABV.' },
 
-  { category: 'drink_types', keywords: ['beer', 'ale', 'lager', 'types', 'craft'],
+  { category: 'drink_types', keywords: ['beer', 'ale', 'lager', 'craft', 'ipa', 'stout', 'pilsner'],
     question: 'What are the different types of beer?',
     answer: 'Beer falls into two main families: Ales (fermented warm — IPA, Stout, Porter, Wheat Beer) and Lagers (fermented cold — Pilsner, Helles, Bock). Craft beers often push boundaries with unique ingredients. Beer typically has 4-8% ABV.' },
 
-  { category: 'drink_types', keywords: ['whiskey', 'whisky', 'bourbon', 'scotch', 'rye'],
+  { category: 'drink_types', keywords: ['whiskey', 'whisky', 'bourbon', 'scotch', 'rye', 'whiskey types'],
     question: 'What is the difference between whiskey, bourbon, and scotch?',
     answer: 'All are whiskey! Bourbon must be made in the USA with 51%+ corn. Scotch must be made in Scotland and aged 3+ years. Irish whiskey is triple-distilled (smoother). Japanese whisky follows Scottish methods. Typical ABV: 40-46%.' },
 
@@ -241,6 +241,39 @@ export const DRINK_KNOWLEDGE = [
     question: 'I\'m drunk',
     answer: 'Hey, take it easy! 🛑 Here\'s what to do:\n\n1. Stop drinking alcohol NOW\n2. Drink water or electrolytes\n3. Eat something if you can\n4. DON\'T drive — call a cab or friend\n5. Rest in a safe place\n\nIf you feel really sick, call someone you trust. Stay safe! ❤️' },
 
+  // ═══ PERSONAL / EMOTIONAL — empathetic redirects ═══
+  { category: 'conversation', keywords: ['girlfriend', 'boyfriend', 'relationship', 'breakup', 'cheated', 'cheat', 'dating', 'crush', 'love', 'marriage', 'wife', 'husband', 'partner', 'ex'],
+    question: 'Relationship talk',
+    answer: 'I hear you 💙 Relationships can be tough. I\'m a drink advisor so I can\'t give relationship advice, but I can tell you this: drinking to cope with heartbreak isn\'t healthy. Talk to a friend, family member, or counselor. You deserve real support. Take care of yourself! ❤️' },
+
+  { category: 'conversation', keywords: ['lonely', 'alone', 'nobody', 'nobody', 'friendless', 'isolated'],
+    question: 'Feeling lonely',
+    answer: 'I\'m sorry you\'re feeling that way 💙 You\'re not alone — and reaching out (even to a bot!) shows strength. Consider connecting with friends on Drink Buddy, joining a room, or reaching out to someone you trust. You matter! ❤️' },
+
+  { category: 'conversation', keywords: ['angry', 'mad', 'furious', 'hate', 'pissed', 'frustrated'],
+    question: 'Feeling angry',
+    answer: 'I can sense you\'re frustrated 😤 Take a deep breath. Drinking when angry can make things worse — it lowers inhibitions and impairs judgment. Try going for a walk, talking to someone, or doing something you enjoy. I\'m here if you want to talk about drinks later! 💪' },
+
+  { category: 'conversation', keywords: ['stressed', 'stress', 'anxious', 'anxiety', 'worried', 'overwhelmed', 'pressure'],
+    question: 'Feeling stressed',
+    answer: 'Stress is tough 😮‍💨 While a drink can feel relaxing, alcohol actually increases anxiety in the long run. Better stress relievers: exercise, deep breathing, talking to friends, good sleep, and hobbies. If stress persists, consider talking to a professional. You got this! 💪' },
+
+  { category: 'conversation', keywords: ['weather', 'rain', 'sunny', 'cold', 'hot', 'temperature', 'climate'],
+    question: 'Weather talk',
+    answer: 'Great weather chat! ☀️ But I\'m more of a drink expert than a weatherman 😄 How about I suggest a drink for the mood? Cold day → hot toddy. Hot day → frozen margarita. Rainy → cozy wine. What sounds good?' },
+
+  { category: 'conversation', keywords: ['food', 'eat', 'hungry', 'dinner', 'lunch', 'breakfast', 'snack', 'meal'],
+    question: 'Food talk',
+    answer: 'Great topic! 🍕 Food and drinks go hand in hand:\n\n🍷 Wine → cheese, steak, pasta\n🍺 Beer → pizza, burgers, nachos\n🥃 Whiskey → dark chocolate, smoked meat\n🍸 Cocktails → appetizers, seafood\n\nAlways eat before/during drinking — it slows alcohol absorption!' },
+
+  { category: 'conversation', keywords: ['music', 'song', 'playlist', 'listen', 'spotify', 'concert'],
+    question: 'Music talk',
+    answer: 'Music + drinks = perfect combo! 🎵\n\nGreat drinking playlists:\n🍷 Wine → jazz, soft R&B, classical\n🍺 Beer → rock, indie, country\n🍸 Cocktails → lounge, bossa nova\n🕺 Shots → EDM, hip hop\n\nWhat\'s your vibe tonight?' },
+
+  { category: 'conversation', keywords: ['game', 'play', 'fun', 'activity', 'drinking', 'games'],
+    question: 'Drinking games',
+    answer: 'Fun drinking games! 🎲\n\n🃏 Kings Cup — card-based rules\n🏓 Beer Pong — classic\n❓ Never Have I Ever — confessions\n🤥 Two Truths & a Lie — guessing\n📱 Heads Up — app-based\n\n⚠️ Remember: pace yourself and drink water between rounds! Safety first.' },
+
   // ═══ APP-RELATED QUESTIONS ═══
   { category: 'app_help', keywords: ['session', 'start', 'create', 'new', 'begin', 'track'],
     question: 'How do I start a session?',
@@ -328,15 +361,18 @@ const TYPO_MAP = {
   'reicpe': 'recipe', 'recepie': 'recipe', 'recipie': 'recipe',
 };
 
-// ── Simple fuzzy match: is word close to keyword? ──
+// ── Fuzzy match: strict for short words, lenient for long ──
 function isFuzzyMatch(word, keyword) {
-  // Exact or substring
-  if (keyword.includes(word) || word.includes(keyword)) return true;
-  // Both must be 3+ chars for fuzzy
-  if (word.length < 3 || keyword.length < 3) return false;
-  // Allow 1 char difference for short words, 2 for longer
-  const maxDist = Math.max(word.length, keyword.length) <= 5 ? 1 : 2;
-  return levenshtein(word, keyword) <= maxDist;
+  // Exact match
+  if (word === keyword) return true;
+  // Substring match (only if the shorter one is 3+ chars to avoid false positives)
+  if (word.length >= 3 && keyword.includes(word)) return true;
+  if (keyword.length >= 3 && word.includes(keyword)) return true;
+  // NO fuzzy for words 4 chars or less — too risky (chet≠chat, fine≠wine, etc.)
+  if (word.length <= 4 || keyword.length <= 4) return false;
+  // For 5+ char words: allow 1 char difference only
+  if (Math.abs(word.length - keyword.length) > 1) return false;
+  return levenshtein(word, keyword) <= 1;
 }
 
 function levenshtein(a, b) {
@@ -400,11 +436,14 @@ export function searchKnowledge(userInput) {
   }
 
   // Step 3: apply smart threshold
-  // When user had a typo that was corrected, be more lenient (threshold=1)
-  // because the user clearly intended to ask about that topic
+  // - Conversation/app_help: 1 keyword (greetings are single words)
+  // - Typo corrected: 1 keyword (user clearly intended the topic)
+  // - Single-word queries that directly name a drink/topic: 1 keyword
+  // - Everything else: 2+ keywords for confidence
   if (!bestMatch) return null;
   const isConversational = bestMatch.category === 'conversation' || bestMatch.category === 'app_help';
-  const threshold = (isConversational || correctedAny) ? 1 : 2;
+  const isSingleWord = words.length === 1;
+  const threshold = (isConversational || correctedAny || isSingleWord) ? 1 : 2;
   return bestScore >= threshold ? bestMatch : null;
 }
 
