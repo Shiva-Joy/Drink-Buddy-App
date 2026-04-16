@@ -175,6 +175,92 @@ export const DRINK_KNOWLEDGE = [
   { category: 'general', keywords: ['blackout', 'memory', 'forget', 'remember', 'loss'],
     question: 'What causes alcohol blackouts?',
     answer: 'Blackouts occur when your BAC rises so quickly that your brain cannot form new memories. This usually happens above 0.15% BAC, especially with rapid drinking on an empty stomach. Blackouts are a serious warning sign of dangerous drinking levels. If you experience them regularly, please seek help.' },
+
+  // ═══ NORMAL CONVERSATION ═══
+  { category: 'conversation', keywords: ['hello', 'hi', 'hey', 'hii', 'hiii', 'sup', 'yo'],
+    question: 'Hi / Hello',
+    answer: 'Hey there! 👋 I\'m DrinkBot, your friendly drink advisor. Ask me about cocktail recipes, drink types, health tips, or anything about the app. What can I help you with?' },
+
+  { category: 'conversation', keywords: ['how', 'are', 'doing', 'going', 'feeling'],
+    question: 'How are you?',
+    answer: 'I\'m doing great, thanks for asking! 😊 I\'m always here and ready to help. Whether you want cocktail recipes, safety tips, or app help — just ask!' },
+
+  { category: 'conversation', keywords: ['thanks', 'thank', 'thx', 'appreciate', 'helpful'],
+    question: 'Thank you',
+    answer: 'You\'re welcome! 🙌 Happy to help. Feel free to ask me anything else anytime. Stay safe and drink responsibly! 🍷' },
+
+  { category: 'conversation', keywords: ['bye', 'goodbye', 'see', 'later', 'cya', 'exit'],
+    question: 'Goodbye',
+    answer: 'See you later! 👋 Remember to drink responsibly and stay safe. I\'m always here when you need me. Cheers! 🥂' },
+
+  { category: 'conversation', keywords: ['who', 'are', 'you', 'name', 'drinkbot', 'bot', 'about'],
+    question: 'Who are you?',
+    answer: 'I\'m DrinkBot! 🤖 Your AI-powered drink advisor inside Drink Buddy. I know about 35+ drink topics, cocktail recipes, health effects, and safety tips. For questions I can\'t answer locally, I use AI to help. Ask me anything!' },
+
+  { category: 'conversation', keywords: ['joke', 'funny', 'laugh', 'humor'],
+    question: 'Tell me a joke',
+    answer: 'Why did the grape stop in the middle of the road? Because it ran out of juice! 🍇😄 Want to hear about cocktails instead?' },
+
+  { category: 'conversation', keywords: ['good', 'morning', 'afternoon', 'evening', 'night'],
+    question: 'Good morning/evening',
+    answer: 'Good vibes to you! ☀️ Hope you\'re having a great day. Need any drink recommendations, safety tips, or help with the app? Just ask!' },
+
+  { category: 'conversation', keywords: ['love', 'awesome', 'great', 'amazing', 'app', 'cool'],
+    question: 'I love this app!',
+    answer: 'That means a lot! 🧡 We built Drink Buddy to help you track sessions, connect with friends, and stay safe. If you have any suggestions, feel free to share. Cheers!' },
+
+  // ═══ APP-RELATED QUESTIONS ═══
+  { category: 'app_help', keywords: ['session', 'start', 'create', 'new', 'begin', 'track'],
+    question: 'How do I start a session?',
+    answer: 'Tap the + button at the bottom center of the home screen → choose your drink type → pick a brand → you\'ll see the session setup screen where you can set a name, theme, drink limit, and budget. Then tap "Start Session" and swipe right on the orb to add drinks! 🍻' },
+
+  { category: 'app_help', keywords: ['friend', 'add', 'send', 'request', 'find', 'search', 'connect'],
+    question: 'How do I add friends?',
+    answer: 'Go to Friends (tap the message icon on home) → switch to the "Find" tab → type their name or email → results appear as you type → tap the + button next to their name to send a friend request. They\'ll get a notification! 👥' },
+
+  { category: 'app_help', keywords: ['room', 'create', 'join', 'group', 'together'],
+    question: 'How do rooms work?',
+    answer: 'Rooms let you drink with friends even from different locations! Go to the Rooms tab → tap "Create Room" → set a name, size, and whether it\'s private → share the 6-digit code with friends so they can join. Everyone tracks their drinks together in real-time! 🍺' },
+
+  { category: 'app_help', keywords: ['call', 'audio', 'video', 'phone', 'ring'],
+    question: 'How do I call a friend?',
+    answer: 'Open a chat with a friend → tap the phone icon (audio call) or video icon (video call) at the top right. Your friend will get a ringing notification. Make sure you\'ve granted microphone and camera permissions in your phone settings! 📞' },
+
+  { category: 'app_help', keywords: ['story', 'stories', 'post', 'share', 'upload'],
+    question: 'How do I share a story?',
+    answer: 'Tap "Stories" on the home screen → tap your circle (or the camera icon) → pick a photo or video from your gallery (videos up to 15 seconds). Your friends will see it for 24 hours. You can also view and react to friends\' stories! 📸' },
+
+  { category: 'app_help', keywords: ['profile', 'edit', 'avatar', 'photo', 'picture', 'image'],
+    question: 'How do I edit my profile?',
+    answer: 'Go to Profile tab → tap "Edit Profile" → you can change your name, bio, location, profile photo, or pick one of our 24 unique emoji avatars. You can also add interest tags (up to 8). Don\'t forget to save! ✏️' },
+
+  { category: 'app_help', keywords: ['notification', 'alert', 'badge', 'count', 'bell'],
+    question: 'How do notifications work?',
+    answer: 'You\'ll get notifications for friend requests, messages, session completions, and more. Tap the bell icon on the home screen to see all notifications. Unread ones show a count badge. You also get a welcome notification when you first sign up! 🔔' },
+
+  { category: 'app_help', keywords: ['chat', 'message', 'text', 'send', 'voice', 'photo'],
+    question: 'How do I send messages?',
+    answer: 'Open Friends → tap a friend → the chat screen opens. You can send text messages, photos, videos, and voice messages (hold the mic button to record). Messages update in real-time via WebSocket! 💬' },
+
+  { category: 'app_help', keywords: ['password', 'forgot', 'reset', 'login', 'cant', 'sign'],
+    question: 'I forgot my password',
+    answer: 'On the login screen → tap "Forgot Password?" → enter your email → you\'ll get a 6-digit reset code (shown on screen if email delivery is unavailable). Enter the code + your new password and you\'re back in! 🔐' },
+
+  { category: 'app_help', keywords: ['delete', 'account', 'remove', 'deactivate'],
+    question: 'How do I delete my account?',
+    answer: 'Go to Profile → Settings (Privacy & Security) → scroll down to "Delete Account". You\'ll need to enter your password to confirm. Warning: this permanently deletes all your data, sessions, friends, and messages. This cannot be undone! ⚠️' },
+
+  { category: 'app_help', keywords: ['budget', 'money', 'spent', 'cost', 'spending'],
+    question: 'How does budget tracking work?',
+    answer: 'When starting a session, you can set a budget (e.g., ₹1500). It\'s displayed during your session and saved in history. After the session, you can edit the budget and add "actual spent" from the Session Details screen. Your total spending shows in the history stats! 💰' },
+
+  { category: 'app_help', keywords: ['theme', 'party', 'chill', 'club', 'classic', 'mode'],
+    question: 'What are session themes?',
+    answer: 'Themes change the look and feel of your active session! Choose from: 🍷 Classic (warm orange), 🎉 Party (neon purple), 😌 Chill (cool cyan), or 🕺 Club (pulsing red). Pick one when starting a session — it changes the background, animations, and overall vibe.' },
+
+  { category: 'app_help', keywords: ['swipe', 'add', 'drink', 'how', 'orb', 'circle'],
+    question: 'How do I add drinks in a session?',
+    answer: 'During an active session, swipe RIGHT on the big circle (orb) to add a drink. Swipe LEFT to remove one (with confirmation). There\'s a 2-minute cooldown between drinks to encourage pacing. You\'ll see mood text and zone colors change as you add more! 🍺' },
 ];
 
 /**
@@ -211,17 +297,22 @@ export function searchKnowledge(userInput) {
     }
   }
 
-  // Require at least 2 keyword matches to be confident
-  return bestScore >= 2 ? bestMatch : null;
+  // Conversation and app_help entries need only 1 keyword match (greetings are single words)
+  // Knowledge entries need 2+ matches for confidence
+  if (!bestMatch) return null;
+  const isConversational = bestMatch.category === 'conversation' || bestMatch.category === 'app_help';
+  const threshold = isConversational ? 1 : 2;
+  return bestScore >= threshold ? bestMatch : null;
 }
 
 // Quick-action chips shown on the welcome screen
 export const QUICK_QUESTIONS = [
   "What's a Martini?",
-  "Is beer healthier than wine?",
   "How to reduce a hangover?",
-  "What's a safe BAC level?",
   "Old Fashioned recipe",
+  "How do I start a session?",
+  "How do I add friends?",
+  "What's a safe BAC level?",
+  "Tell me a joke",
   "Signs of alcohol poisoning",
-  "How many calories in wine?",
 ];
