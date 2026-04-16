@@ -566,124 +566,114 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
   const doneRot = doneRotA.interpolate({ inputRange: [0, 1], outputRange: ['-60deg', '0deg'] });
 
   // ════════════════════════════════════
-  // PHASE: SETUP
+  // PHASE: SETUP — Modern minimalist
   // ════════════════════════════════════
   if (phase === 'setup') return (
     <View style={S.root}>
-      <LinearGradient colors={themeObj.gradient} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#0F1118', '#141720', '#0A0A0F']} style={StyleSheet.absoluteFill} />
       <View style={S.container}>
+        {/* Clean header */}
         <View style={S.hdr}>
           <TouchableOpacity onPress={onBack} style={S.hdrBtn}><ArrowLeft size={rs(20)} color="#FFF" /></TouchableOpacity>
-          <Text color="#FFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold, flex: 1, textAlign: 'center' }}>New Session</Text>
-          <View style={{ width: rs(44) }} />
+          <View style={{ flex: 1 }} />
         </View>
 
-        <ScrollView contentContainerStyle={{ flexGrow: 1, padding: rp(20), paddingBottom: rp(20) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          {/* Drink icon */}
-          <View style={{ alignItems: 'center', marginVertical: rp(20) }}>
-            <View style={[S.setupIcon, { backgroundColor: `${themeObj.accent}15`, borderColor: `${themeObj.accent}30` }]}>
-              <Wine size={rs(36)} color={themeObj.accent} />
-            </View>
-            <Text color="#FFF" fontSize={rf(24)} fontWeight="900" style={{ fontFamily: F.bold, marginTop: rp(14) }}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: rp(20), paddingBottom: rp(20) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+
+          {/* ── Hero: drink name + type ── */}
+          <View style={{ marginTop: rp(8), marginBottom: rp(28) }}>
+            <Text color="rgba(255,255,255,0.35)" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 2, textTransform: 'uppercase' }}>
+              NEW SESSION
+            </Text>
+            <Text color="#FFF" fontSize={rf(28)} fontWeight="900" style={{ fontFamily: F.bold, marginTop: rp(6), letterSpacing: -0.5 }}>
               {brand || drinkType || 'Your Drink'}
             </Text>
-            {drinkType ? <Text color="rgba(255,255,255,0.4)" fontSize={rf(13)} style={{ fontFamily: F.regular, marginTop: rp(4) }}>{drinkType}</Text> : null}
+            {drinkType ? (
+              <Text color="rgba(255,255,255,0.4)" fontSize={rf(13)} style={{ fontFamily: F.regular, marginTop: rp(4) }}>{drinkType}</Text>
+            ) : null}
           </View>
 
-          {/* Session Name */}
-          <View style={[S.card, { marginBottom: rp(12) }]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: rp(10) }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8) }}>
-                <Edit3 size={rs(14)} color={themeObj.accent} />
-                <Text color="rgba(255,255,255,0.6)" fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>Session Name</Text>
-              </View>
-              <TouchableOpacity onPress={() => setSessionName(autoName())} style={[S.regenBtn, { backgroundColor: `${themeObj.accent}15`, borderColor: `${themeObj.accent}30` }]}>
-                <Text color={themeObj.accent} fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>↻ New</Text>
+          {/* ── Session Name ── */}
+          <View style={S.setupField}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1, textTransform: 'uppercase' }}>Session Name</Text>
+              <TouchableOpacity onPress={() => setSessionName(autoName())} activeOpacity={0.7}>
+                <Text color={themeObj.accent} fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>↻ Generate</Text>
               </TouchableOpacity>
             </View>
-            <View style={[S.nameBox, { backgroundColor: `${themeObj.accent}10`, borderColor: `${themeObj.accent}25` }]}>
-              <Text color="#FFF" fontSize={rf(16)} fontWeight="800" style={{ fontFamily: F.bold }}>{sessionName}</Text>
-            </View>
+            <Text color="#FFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold, marginTop: rp(8) }}>{sessionName}</Text>
           </View>
 
-          {/* ═══ THEME PICKER ═══ */}
-          <View style={[S.card, { marginBottom: rp(12) }]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8), marginBottom: rp(12) }}>
-              <Sparkles size={rs(14)} color={themeObj.accent} />
-              <Text color="rgba(255,255,255,0.6)" fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>Session Theme</Text>
-            </View>
+          {/* ── Theme Picker ── */}
+          <View style={S.setupField}>
+            <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1, textTransform: 'uppercase', marginBottom: rp(10) }}>Theme</Text>
             <View style={S.themeRow}>
               {THEME_LIST.map(t => {
                 const sel = theme === t.id;
                 return (
-                  <TouchableOpacity key={t.id} onPress={() => setTheme(t.id)} activeOpacity={0.7} style={[S.themeChip, sel && { borderColor: t.accent, backgroundColor: `${t.accent}15` }]}>
-                    <Text style={S.themeEmoji}>{t.icon}</Text>
-                    <Text color={sel ? t.accent : 'rgba(255,255,255,0.45)'} fontSize={rf(11)} fontWeight={sel ? '900' : '700'} style={{ fontFamily: F.bold, marginTop: rp(4) }}>
-                      {t.label}
-                    </Text>
+                  <TouchableOpacity key={t.id} onPress={() => setTheme(t.id)} activeOpacity={0.8}
+                    style={[S.themeChip, sel && { borderColor: t.accent, backgroundColor: `${t.accent}12` }]}>
+                    <Text style={{ fontSize: rf(20) }}>{t.icon}</Text>
+                    <Text color={sel ? '#FFF' : 'rgba(255,255,255,0.4)'} fontSize={rf(10)} fontWeight={sel ? '800' : '600'}
+                      style={{ fontFamily: sel ? F.bold : F.medium, marginTop: rp(4) }}>{t.label}</Text>
+                    {sel && <View style={[S.themeDot, { backgroundColor: t.accent }]} />}
                   </TouchableOpacity>
                 );
               })}
             </View>
-            <Text color="rgba(255,255,255,0.3)" fontSize={rf(10)} style={{ fontFamily: F.regular, textAlign: 'center', marginTop: rp(8) }}>
-              {themeObj.description}
-            </Text>
           </View>
 
-          {/* ═══ BUDGET (NEW) ═══ */}
-          <View style={[S.card, { marginBottom: rp(12) }]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8), marginBottom: rp(10) }}>
-              <DollarSign size={rs(14)} color={themeObj.accent} />
-              <Text color="rgba(255,255,255,0.6)" fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>Budget</Text>
-              <Text color="rgba(255,255,255,0.2)" fontSize={rf(10)} style={{ fontFamily: F.regular }}>(optional)</Text>
-            </View>
-            <View style={S.budgetRow}>
-              <Text color={themeObj.accent} fontSize={rf(20)} fontWeight="900" style={{ fontFamily: F.bold }}>₹</Text>
-              <TextInput
-                value={budget}
-                onChangeText={(t) => setBudget(t.replace(/[^0-9]/g, ''))}
-                placeholder="0"
-                placeholderTextColor="rgba(255,255,255,0.2)"
-                keyboardType="number-pad"
-                style={S.budgetInput}
-              />
-            </View>
-            <View style={S.budgetChips}>
-              {[500, 1000, 1500, 2500].map(v => (
-                <TouchableOpacity key={v} onPress={() => setBudget(String(v))} style={[S.budgetChip, budget === String(v) && { borderColor: themeObj.accent, backgroundColor: `${themeObj.accent}15` }]}>
-                  <Text color={budget === String(v) ? themeObj.accent : 'rgba(255,255,255,0.4)'} fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>₹{v}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-
-          {/* Drink Limit */}
-          <View style={S.card}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8), marginBottom: rp(10) }}>
-              <Target size={rs(14)} color={themeObj.accent} />
-              <Text color="rgba(255,255,255,0.6)" fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>Drink Limit</Text>
-              <Text color="rgba(255,255,255,0.2)" fontSize={rf(10)} style={{ fontFamily: F.regular }}>(optional)</Text>
-            </View>
-            <View style={S.chipRow}>
-              {[{ v: 0, l: 'None' }, { v: 3, l: '3' }, { v: 4, l: '4' }, { v: 6, l: '6' }, { v: 8, l: '8' }].map(({ v, l }) => {
-                const sel = (v === 0 && !customLim) || customLim === String(v);
-                return (
-                  <TouchableOpacity key={v} onPress={() => setCustomLim(v === 0 ? '' : String(v))} style={[S.chip, sel && { borderColor: themeObj.accent, backgroundColor: `${themeObj.accent}15` }]}>
-                    <Text color={sel ? themeObj.accent : 'rgba(255,255,255,0.4)'} fontSize={rf(13)} fontWeight="700" style={{ fontFamily: F.semibold }}>{l}</Text>
+          {/* ── Budget + Limit row ── */}
+          <View style={{ flexDirection: 'row', gap: rp(10), marginBottom: rp(10) }}>
+            {/* Budget */}
+            <View style={[S.setupField, { flex: 1 }]}>
+              <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1, textTransform: 'uppercase', marginBottom: rp(8) }}>Budget</Text>
+              <View style={S.budgetRow}>
+                <Text color={themeObj.accent} fontSize={rf(18)} fontWeight="900" style={{ fontFamily: F.bold }}>₹</Text>
+                <TextInput
+                  value={budget}
+                  onChangeText={(t) => setBudget(t.replace(/[^0-9]/g, ''))}
+                  placeholder="0"
+                  placeholderTextColor="rgba(255,255,255,0.15)"
+                  keyboardType="number-pad"
+                  style={S.budgetInput}
+                  selectionColor={themeObj.accent}
+                />
+              </View>
+              <View style={S.budgetChips}>
+                {[500, 1000, 2000].map(v => (
+                  <TouchableOpacity key={v} onPress={() => setBudget(String(v))}
+                    style={[S.miniChip, budget === String(v) && { borderColor: themeObj.accent, backgroundColor: `${themeObj.accent}12` }]}>
+                    <Text color={budget === String(v) ? themeObj.accent : 'rgba(255,255,255,0.35)'} fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold }}>₹{v}</Text>
                   </TouchableOpacity>
-                );
-              })}
+                ))}
+              </View>
+            </View>
+
+            {/* Drink Limit */}
+            <View style={[S.setupField, { flex: 1 }]}>
+              <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 1, textTransform: 'uppercase', marginBottom: rp(8) }}>Limit</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: rp(6) }}>
+                {[{ v: 0, l: '∞' }, { v: 3, l: '3' }, { v: 4, l: '4' }, { v: 6, l: '6' }, { v: 8, l: '8' }].map(({ v, l }) => {
+                  const sel = (v === 0 && !customLim) || customLim === String(v);
+                  return (
+                    <TouchableOpacity key={v} onPress={() => setCustomLim(v === 0 ? '' : String(v))}
+                      style={[S.limitChip, sel && { borderColor: themeObj.accent, backgroundColor: `${themeObj.accent}12` }]}>
+                      <Text color={sel ? themeObj.accent : 'rgba(255,255,255,0.35)'} fontSize={rf(14)} fontWeight="800" style={{ fontFamily: F.bold }}>{l}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
             </View>
           </View>
         </ScrollView>
 
+        {/* ── Start button ── */}
         <View style={S.foot}>
-          <TouchableOpacity onPress={doStart} disabled={loading} style={[S.mainBtn, { backgroundColor: themeObj.accent, shadowColor: themeObj.accent }]}>
-            {loading ? <Spinner size="small" color="#1A1D29" /> : (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8) }}>
-                <Zap size={rs(18)} color="#1A1D29" />
-                <Text color="#1A1D29" fontSize={rf(16)} fontWeight="900" style={{ fontFamily: F.bold }}>Start Session</Text>
-              </View>
+          <TouchableOpacity onPress={doStart} disabled={loading} activeOpacity={0.9}
+            style={[S.mainBtn, { backgroundColor: themeObj.accent, shadowColor: themeObj.accent }]}>
+            {loading ? <Spinner size="small" color="#0F1118" /> : (
+              <Text color="#0F1118" fontSize={rf(16)} fontWeight="900" style={{ fontFamily: F.bold, letterSpacing: 0.5 }}>Start Session</Text>
             )}
           </TouchableOpacity>
         </View>
@@ -1269,65 +1259,62 @@ const S = StyleSheet.create({
   },
   statCard: { flex: 1, alignItems: 'center' },
 
-  // ── Setup ──
-  setupIcon: {
-    width: rs(80),
-    height: rs(80),
-    borderRadius: rs(28),
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  card: { backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: rs(16), padding: rp(16), borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
-  nameBox: { borderRadius: rs(12), borderWidth: 1, paddingHorizontal: rp(16), paddingVertical: rp(14), alignItems: 'center' },
-  regenBtn: { paddingHorizontal: rp(12), paddingVertical: rp(5), borderRadius: rs(8), borderWidth: 1 },
-
-  // ── Theme picker ──
-  themeRow: { flexDirection: 'row', justifyContent: 'space-between', gap: rp(8) },
-  themeChip: {
-    flex: 1,
+  // ── Setup — modern minimalist fields ──
+  setupField: {
     backgroundColor: 'rgba(255,255,255,0.03)',
     borderRadius: rs(14),
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.08)',
-    paddingVertical: rp(12),
+    padding: rp(16),
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.05)',
+    marginBottom: rp(10),
+  },
+
+  themeRow: { flexDirection: 'row', gap: rp(8) },
+  themeChip: {
+    flex: 1,
+    backgroundColor: 'rgba(255,255,255,0.025)',
+    borderRadius: rs(12),
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.06)',
+    paddingVertical: rp(10),
     alignItems: 'center',
   },
-  themeEmoji: { fontSize: rf(24) },
+  themeDot: { width: rs(4), height: rs(4), borderRadius: rs(2), marginTop: rp(4) },
 
-  // ── Budget ──
   budgetRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: rp(8),
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderRadius: rs(14),
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.06)',
-    paddingHorizontal: rp(14),
-    paddingVertical: rp(10),
-    marginBottom: rp(10),
+    gap: rp(4),
   },
   budgetInput: {
     flex: 1,
     color: '#FFF',
-    fontSize: rf(18),
+    fontSize: rf(20),
     fontFamily: F.bold,
     padding: 0,
     fontWeight: '900',
   },
-  budgetChips: { flexDirection: 'row', gap: rp(8), flexWrap: 'wrap', justifyContent: 'center' },
-  budgetChip: {
-    paddingHorizontal: rp(14),
-    paddingVertical: rp(7),
-    borderRadius: rs(10),
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: 'rgba(255,255,255,0.03)',
+  budgetChips: { flexDirection: 'row', gap: rp(6), marginTop: rp(10) },
+  miniChip: {
+    paddingHorizontal: rp(10),
+    paddingVertical: rp(5),
+    borderRadius: rs(8),
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: 'rgba(255,255,255,0.025)',
   },
-
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: rp(8), justifyContent: 'center' },
-  chip: { paddingHorizontal: rp(16), paddingVertical: rp(9), borderRadius: rs(10), borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.03)' },
+  limitChip: {
+    width: rs(38),
+    height: rs(38),
+    borderRadius: rs(12),
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: 'rgba(255,255,255,0.025)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // Legacy card style (used in other phases)
+  card: { backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: rs(16), padding: rp(16), borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
 
   // ── Review ──
   statsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: rp(4) },
