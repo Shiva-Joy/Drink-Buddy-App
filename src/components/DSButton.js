@@ -1,12 +1,13 @@
 /**
  * Design System Button Component
  * Consistent button styling across all screens
+ * Now uses dynamic design system from backend theme
  */
 
 import React from 'react';
-import { TouchableOpacity, View, StyleSheet, ActivityIndicator } from 'react-native';
+import { TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import { Text } from 'tamagui';
-import { DS_COLORS, DS_TYPOGRAPHY, DS_SIZES, DS_SPACING, DS_SHADOWS } from '../theme/designSystem';
+import { useDesignSystem, getShadowStyle, getSpacing } from '../hooks/useDesignSystem';
 
 export default function DSButton({
   title,
@@ -20,38 +21,90 @@ export default function DSButton({
   fullWidth = false,
   style,
 }) {
+  const { colors, card, design, typography } = useDesignSystem();
+  const spacing = getSpacing(design);
+  
   const getButtonStyle = () => {
-    const baseStyle = [styles.button];
-    if (size === 'small') baseStyle.push(styles.buttonSmall);
-    else if (size === 'large') baseStyle.push(styles.buttonLarge);
-    else baseStyle.push(styles.buttonMedium);
-
-    if (variant === 'primary') baseStyle.push(styles.buttonPrimary);
-    else if (variant === 'secondary') baseStyle.push(styles.buttonSecondary);
-    else if (variant === 'outline') baseStyle.push(styles.buttonOutline);
-    else if (variant === 'ghost') baseStyle.push(styles.buttonGhost);
-
-    if (disabled) baseStyle.push(styles.buttonDisabled);
-    if (fullWidth) baseStyle.push(styles.buttonFullWidth);
+    const baseStyle = {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: card.borderRadius,
+      paddingHorizontal: spacing,
+    };
+    
+    // Size
+    if (size === 'small') {
+      baseStyle.height = 36;
+      baseStyle.paddingHorizontal = spacing * 0.75;
+    } else if (size === 'large') {
+      baseStyle.height = 52;
+      baseStyle.paddingHorizontal = spacing * 1.25;
+    } else {
+      baseStyle.height = 44;
+    }
+    
+    // Variant
+    if (variant === 'primary') {
+      baseStyle.backgroundColor = colors.primary;
+      Object.assign(baseStyle, getShadowStyle(design.shadow, colors.primary));
+    } else if (variant === 'secondary') {
+      baseStyle.backgroundColor = colors.bgCard;
+      baseStyle.borderWidth = card.borderWidth;
+      baseStyle.borderColor = card.borderColor;
+    } else if (variant === 'outline') {
+      baseStyle.backgroundColor = 'transparent';
+      baseStyle.borderWidth = card.borderWidth * 1.5;
+      baseStyle.borderColor = colors.primary;
+    } else if (variant === 'ghost') {
+      baseStyle.backgroundColor = 'transparent';
+    }
+    
+    // Disabled
+    if (disabled) {
+      baseStyle.opacity = 0.5;
+    }
+    
+    // Full width
+    if (fullWidth) {
+      baseStyle.width = '100%';
+    }
+    
+    // Apply button style from design system
+    if (design.buttonStyle === 'gradient' && variant === 'primary') {
+      // Gradient buttons would need LinearGradient component
+      baseStyle.backgroundColor = colors.primary;
+    } else if (design.buttonStyle === 'glass' && variant === 'primary') {
+      baseStyle.backgroundColor = `${colors.primary}40`;
+      baseStyle.borderWidth = 1;
+      baseStyle.borderColor = `${colors.primary}60`;
+    } else if (design.buttonStyle === 'neumorphic') {
+      Object.assign(baseStyle, getShadowStyle('neumorphic', colors.primary));
+    } else if (design.buttonStyle === 'neon') {
+      baseStyle.borderWidth = 2;
+      baseStyle.borderColor = colors.primary;
+      Object.assign(baseStyle, getShadowStyle('neonGlow', colors.primary));
+    }
+    
     return baseStyle;
   };
 
   const getTextColor = () => {
-    if (disabled) return DS_COLORS.text.disabled;
-    if (variant === 'outline' || variant === 'ghost') return DS_COLORS.primary.main;
-    return DS_COLORS.text.primary; // primary / secondary both use white text
+    if (disabled) return colors.textMuted;
+    if (variant === 'outline' || variant === 'ghost') return colors.primary;
+    return colors.text;
   };
 
   const getIconSize = () => {
-    if (size === 'small') return DS_SIZES.icon.sm;
-    if (size === 'large') return DS_SIZES.icon.md;
-    return DS_SIZES.icon.sm;
+    if (size === 'small') return design.iconSize * 0.8;
+    if (size === 'large') return design.iconSize * 1.2;
+    return design.iconSize;
   };
 
   const getFontSize = () => {
-    if (size === 'small') return DS_TYPOGRAPHY.fontSize.sm;
-    if (size === 'large') return DS_TYPOGRAPHY.fontSize.lg;
-    return DS_TYPOGRAPHY.fontSize.md;
+    if (size === 'small') return typography.baseSize * 0.85;
+    if (size === 'large') return typography.baseSize * 1.15;
+    return typography.baseSize;
   };
 
   return (
@@ -67,19 +120,19 @@ export default function DSButton({
         ) : (
           <>
             {Icon && iconPosition === 'left' && (
-              <Icon size={getIconSize()} color={getTextColor()} style={title ? { marginRight: DS_SPACING.sm } : undefined} />
+              <Icon size={getIconSize()} color={getTextColor()} style={title ? { marginRight: spacing * 0.5 } : undefined} />
             )}
             {title ? (
               <Text
                 color={getTextColor()}
                 fontSize={getFontSize()}
-                fontWeight={DS_TYPOGRAPHY.fontWeight.bold}
+                fontWeight={typography.fontWeight}
               >
                 {title}
               </Text>
             ) : null}
             {Icon && iconPosition === 'right' && (
-              <Icon size={getIconSize()} color={getTextColor()} style={title ? { marginLeft: DS_SPACING.sm } : undefined} />
+              <Icon size={getIconSize()} color={getTextColor()} style={title ? { marginLeft: spacing * 0.5 } : undefined} />
             )}
           </>
         )}
@@ -87,47 +140,3 @@ export default function DSButton({
     </TouchableOpacity>
   );
 }
-
-const styles = StyleSheet.create({
-  button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: DS_SIZES.borderRadius.md,
-    paddingHorizontal: DS_SPACING.lg,
-  },
-  buttonSmall: {
-    height: DS_SIZES.button.sm,
-    paddingHorizontal: DS_SPACING.md,
-  },
-  buttonMedium: {
-    height: DS_SIZES.button.md,
-  },
-  buttonLarge: {
-    height: DS_SIZES.button.lg,
-    paddingHorizontal: DS_SPACING.xl,
-  },
-  buttonPrimary: {
-    backgroundColor: DS_COLORS.primary.main,
-    ...DS_SHADOWS.medium,
-  },
-  buttonSecondary: {
-    backgroundColor: DS_COLORS.background.secondary,
-    borderWidth: DS_SIZES.borderWidth.thin,
-    borderColor: DS_COLORS.border.primary,
-  },
-  buttonOutline: {
-    backgroundColor: 'transparent',
-    borderWidth: DS_SIZES.borderWidth.medium,
-    borderColor: DS_COLORS.primary.main,
-  },
-  buttonGhost: {
-    backgroundColor: 'transparent',
-  },
-  buttonDisabled: {
-    opacity: 0.5,
-  },
-  buttonFullWidth: {
-    width: '100%',
-  },
-});

@@ -601,6 +601,12 @@ class ApiService {
     return this.request('/notifications/all', { method: 'DELETE', auth: true });
   }
 
+  // ===== HEALTH =====
+  async getHealthReport() {
+    const result = await this.request('/health/report', { auth: true });
+    return result.data || result;
+  }
+
   // ===== FAVORITES =====
   async getFavorites(type) {
     const query = type ? `?type=${type}` : '';

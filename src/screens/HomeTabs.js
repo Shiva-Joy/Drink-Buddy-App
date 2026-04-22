@@ -34,6 +34,7 @@ import StoryViewerScreen from './StoryViewerScreen';
 import SessionHistoryScreen from './SessionHistoryScreen';
 import NotificationScreen from './NotificationScreen';
 import AchievementsScreen from './AchievementsScreen';
+import HealthReportScreen from './HealthReportScreen';
 import FavoritesScreen from './FavoritesScreen';
 import AllStoriesScreen from './AllStoriesScreen';
 import StoriesBar from '../components/StoriesBar';
@@ -141,14 +142,14 @@ function BottomTabBar({ activeIndex, onTabPress, user, onCenterPress }) {
                     },
                   ]}
                 >
-                  <tab.Icon 
-                    size={rs(24)} 
-                    color={active ? '#FF9F43' : 'rgba(255,255,255,0.4)'} 
-                    strokeWidth={active ? 2.8 : 2.2} 
+                  <tab.Icon
+                    size={rs(24)}
+                    color={active ? '#FF9F43' : 'rgba(255,255,255,0.4)'}
+                    strokeWidth={active ? 2.8 : 2.2}
                   />
                   <Animated.View style={{ opacity: scaleAnims[index] }}>
                     <Text 
-                      color={active ? '#FF9F43' : 'rgba(255,255,255,0.4)'} 
+                      color={active ? '#FF9F43' : 'rgba(255,255,255,0.4)'}
                       fontSize={rf(9)} 
                       fontWeight="700"
                       marginTop={rp(4)}
@@ -258,6 +259,7 @@ export default function HomeTabs({ onLogout }) {
     return () => glowLoop.stop();
   }, []);
   const [achievementsOpen, setAchievementsOpen] = useState(false);
+  const [healthReportOpen, setHealthReportOpen] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
   const [storyViewer, setStoryViewer] = useState(null);
   const storiesRef = useRef(null);
@@ -568,6 +570,7 @@ export default function HomeTabs({ onLogout }) {
   }
   if (favoritesOpen) return <FavoritesScreen onBack={() => { setFavoritesOpen(false); refreshHomeData(); }} onCall={handleCall} />;
   if (achievementsOpen) return <AchievementsScreen onBack={() => setAchievementsOpen(false)} />;
+  if (healthReportOpen) return <HealthReportScreen onBack={() => setHealthReportOpen(false)} />;
   if (friendsOpen) return <FriendsScreen
     onBack={() => { setFriendsOpen(false); setCallReturnFriend(null); setLastMissedCall(null); refreshHomeData(); }}
     onCall={handleCall}
@@ -594,6 +597,7 @@ export default function HomeTabs({ onLogout }) {
   }).length;
 
   const activityItems = [
+    { title: 'Health Report', Icon: Activity, count: '', color: '#22C55E', bg: 'rgba(34,197,94,0.15)', sub: 'BAC · risk · tips', action: () => setHealthReportOpen(true) },
     { title: 'Favorites', Icon: Heart, count: String(favCount), color: '#FF9F43', bg: 'rgba(255,159,67,0.15)', sub: 'Your saved places', action: () => setFavoritesOpen(true) },
     { title: 'Achievements', Icon: Award, count: String(Math.min(computedTotalSessions, 10)), color: '#FFB347', bg: 'rgba(255,179,71,0.15)', sub: 'Badges & rewards', action: () => setAchievementsOpen(true) },
   ];

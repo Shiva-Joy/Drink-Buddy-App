@@ -1,11 +1,12 @@
 /**
  * Design System Card Component
  * Consistent card styling across all screens
+ * Now uses dynamic design system from backend theme
  */
 
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
-import { DS_COLORS, DS_SIZES, DS_SPACING, DS_SHADOWS } from '../theme/designSystem';
+import { View, TouchableOpacity } from 'react-native';
+import { useDesignSystem, getShadowStyle } from '../hooks/useDesignSystem';
 
 export default function DSCard({
   children,
@@ -14,19 +15,53 @@ export default function DSCard({
   padding = 'medium', // none, small, medium, large
   style,
 }) {
+  const { card, design, colors } = useDesignSystem();
+  
+  // Get padding value based on prop
+  const getPaddingValue = () => {
+    if (padding === 'none') return 0;
+    if (padding === 'small') return card.padding * 0.5;
+    if (padding === 'large') return card.padding * 1.5;
+    return card.padding;
+  };
+  
+  // Build card style dynamically
   const getCardStyle = () => {
-    const baseStyle = [styles.card];
+    const baseStyle = {
+      borderRadius: card.borderRadius,
+      padding: getPaddingValue(),
+      margin: card.margin,
+      width: '100%',
+    };
     
-    // Variant
-    if (variant === 'elevated') baseStyle.push(styles.cardElevated);
-    else if (variant === 'outlined') baseStyle.push(styles.cardOutlined);
-    else baseStyle.push(styles.cardDefault);
+    // Apply variant styles
+    if (variant === 'elevated') {
+      baseStyle.backgroundColor = card.backgroundColor;
+      Object.assign(baseStyle, getShadowStyle(design.shadow, colors.primary));
+    } else if (variant === 'outlined') {
+      baseStyle.backgroundColor = 'transparent';
+      baseStyle.borderWidth = card.borderWidth;
+      baseStyle.borderColor = card.borderColor;
+    } else {
+      // default
+      baseStyle.backgroundColor = card.backgroundColor;
+      baseStyle.borderWidth = card.borderWidth;
+      baseStyle.borderColor = card.borderColor;
+    }
     
-    // Padding
-    if (padding === 'none') baseStyle.push(styles.paddingNone);
-    else if (padding === 'small') baseStyle.push(styles.paddingSmall);
-    else if (padding === 'large') baseStyle.push(styles.paddingLarge);
-    else baseStyle.push(styles.paddingMedium);
+    // Apply special card styles from design system
+    if (card.hasTopAccent) {
+      baseStyle.borderTopWidth = card.accentHeight;
+      baseStyle.borderTopColor = card.accentColor;
+    }
+    
+    if (card.neonGlow) {
+      Object.assign(baseStyle, getShadowStyle('neonGlow', card.glowColor || colors.primary));
+    }
+    
+    if (card.neumorphic) {
+      Object.assign(baseStyle, getShadowStyle('neumorphic', colors.primary));
+    }
     
     return baseStyle;
   };
@@ -47,28 +82,3 @@ export default function DSCard({
 
   return CardContent;
 }
-
-const styles = StyleSheet.create({
-  card: {
-    borderRadius: DS_SIZES.borderRadius.md,
-    width: '100%',
-  },
-  cardDefault: {
-    backgroundColor: DS_COLORS.background.secondary,
-    borderWidth: DS_SIZES.borderWidth.thin,
-    borderColor: DS_COLORS.border.primary,
-  },
-  cardElevated: {
-    backgroundColor: DS_COLORS.background.secondary,
-    ...DS_SHADOWS.medium,
-  },
-  cardOutlined: {
-    backgroundColor: 'transparent',
-    borderWidth: DS_SIZES.borderWidth.thin,
-    borderColor: DS_COLORS.border.primary,
-  },
-  paddingNone: { padding: 0 },
-  paddingSmall: { padding: DS_SPACING.sm },
-  paddingMedium: { padding: DS_SPACING.md },
-  paddingLarge: { padding: DS_SPACING.lg },
-});

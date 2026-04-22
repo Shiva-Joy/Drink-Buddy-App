@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { TouchableOpacity, Platform, View, ScrollView, StyleSheet, Image, Modal, Dimensions } from 'react-native';
+import { TouchableOpacity, Platform, View, ScrollView, StyleSheet, Image, Modal, Dimensions, Linking, Alert } from 'react-native';
 import { Text, Spinner } from 'tamagui';
 import {
   ArrowLeft, Wine, Star, MapPin, Phone, Compass, Heart,
@@ -9,7 +9,9 @@ import {
 } from '@tamagui/lucide-icons';
 
 import api from '../services/api';
+import { fetchPlaceDetails } from '../services/places';
 import { useToast } from '../components/Toast';
+import VegIcon from '../components/VegIcon';
 import { F } from '../utils/fonts';
 import { colors } from '../theme/responsive';
 import { rs, rf, rp, wp, hp, safeTop, safeBottom } from '../utils/responsive';
@@ -17,11 +19,71 @@ import { rs, rf, rp, wp, hp, safeTop, safeBottom } from '../utils/responsive';
 const SCREEN_W = Dimensions.get('window').width;
 const SCREEN_H = Dimensions.get('window').height;
 
-export default function BarsDetailsScreen({ bar, onBack }) {
+export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
   const { showToast } = useToast();
+  const [bar, setBar] = useState(initialBar);
+  const [loadingDetails, setLoadingDetails] = useState(false);
   const [saved, setSaved] = useState(false);
   const [favId, setFavId] = useState(null);
   const [savingFav, setSavingFav] = useState(false);
+
+  // ── Fetch rich details from Google Places if we have a placeId ──
+  useEffect(() => {
+    if (!initialBar?.placeId) return;
+    let alive = true;
+    setLoadingDetails(true);
+    fetchPlaceDetails(initialBar.placeId)
+      .then(details => {
+        if (!alive) return;
+        // Merge incoming shallow card data with rich details
+        setBar(prev => ({
+          ...prev,
+          ...details,
+          name: prev?.name || details.name,
+          type: prev?.type || details.type,
+          distance: prev?.distance || details.distance,
+          gallery: details.gallery?.length ? details.gallery : prev?.gallery || [],
+          image: details.image || prev?.image,
+        }));
+      })
+      .catch(err => console.log('[BarDetails] details fetch failed:', err?.message))
+      .finally(() => alive && setLoadingDetails(false));
+    return () => { alive = false; };
+  }, [initialBar?.placeId]);
+
+  // ── Get Directions: open native maps with coords if available, else search by name ──
+  const handleGetDirections = () => {
+    const name = encodeURIComponent(bar?.name || '');
+    const lat = bar?.location?.lat;
+    const lng = bar?.location?.lng;
+    let url;
+    if (lat != null && lng != null) {
+      url = Platform.select({
+        ios: `http://maps.apple.com/?daddr=${lat},${lng}&q=${name}`,
+        android: `geo:${lat},${lng}?q=${lat},${lng}(${name})`,
+        default: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,
+      });
+    } else if (bar?.mapsUrl) {
+      url = bar.mapsUrl;
+    } else {
+      url = `https://www.google.com/maps/search/?api=1&query=${name}`;
+    }
+    Linking.openURL(url).catch(() => showToast('Unable to open maps', 'error'));
+  };
+
+  // ── Call: open phone dialer if phone available ──
+  const handleCall = () => {
+    const phone = bar?.phoneIntl || bar?.phone;
+    if (!phone) {
+      showToast('No phone number available', 'info');
+      return;
+    }
+    const url = `tel:${phone.replace(/\s+/g, '')}`;
+    Linking.canOpenURL(url).then(ok => {
+      if (ok) Linking.openURL(url);
+      else Alert.alert('Cannot make call', `Phone: ${phone}`);
+    });
+  };
 
   useEffect(() => {
     const checkFavorite = async () => {
@@ -63,34 +125,26 @@ export default function BarsDetailsScreen({ bar, onBack }) {
 
   if (!bar) return null;
 
-  const isOpen = bar.status === 'Open';
-  const gallery = bar.gallery || [];
+  const isOpen = bar.isOpen || bar.status === 'Open';
+  // Use single image — OSM has no photo gallery, so we show just the hero
+  const gallery = bar.gallery && bar.gallery.length > 0 ? bar.gallery : (bar.image ? [bar.image] : []);
   const heroImage = bar.image || null;
-  const ratingNum = parseFloat(bar.rating) || 0;
-
-  const amenities = [
-    { Icon: Music, label: 'Live Music', color: '#FF9F43' },
-    { Icon: Armchair, label: 'Seating', color: '#E67A30' },
-    { Icon: UtensilsCrossed, label: 'Food', color: '#FF9F43' },
-    { Icon: GlassWater, label: 'Cocktails', color: '#3B82F6' },
-    { Icon: Wifi, label: 'Wi-Fi', color: '#FFB347' },
-    { Icon: Zap, label: 'Charging', color: '#FF9F43' },
-  ];
 
   const amenityItemWidth = (wp(100) - rp(36) - rp(20)) / 3;
 
-  const menu = [
-    { name: 'House Red Wine', price: '$12', desc: 'Full-bodied, rich berry notes', color: '#FF9F43' },
-    { name: 'Craft Cocktail', price: '$15', desc: 'Signature blend, seasonal fruits', color: '#E67A30' },
-    { name: 'Whiskey Sour', price: '$14', desc: 'Classic, smooth finish', color: '#FF9F43' },
-    { name: 'Cheese Platter', price: '$18', desc: 'Artisan selection, paired crackers', color: '#FF9F43' },
-  ];
-
-  const reviews = [
-    { title: 'Amazing atmosphere', rating: 5, text: 'Fantastic place with great vibes. Staff is incredibly knowledgeable.', author: 'Sarah M.', time: '2 weeks ago' },
-    { title: 'Perfect night out', rating: 5, text: 'Cozy environment with an excellent wine selection.', author: 'Michael T.', time: '1 week ago' },
-    { title: 'Highly recommended', rating: 4, text: 'Great place to spend an evening. Food matches perfectly.', author: 'Jessica L.', time: '3 days ago' },
-  ];
+  // Build dynamic amenities list from REAL OSM tags only
+  const dynamicAmenities = bar.amenities ? [ 
+    bar.amenities.wifi && { Icon: Wifi, label: 'Wi-Fi', color: '#3B82F6' },
+    bar.amenities.outdoorSeating && { Icon: Armchair, label: 'Outdoor', color: '#22C55E' },
+    bar.amenities.takeaway && { Icon: UtensilsCrossed, label: 'Takeaway', color: '#FB923C' },
+    bar.amenities.delivery && { Icon: Zap, label: 'Delivery', color: '#FF9F43' },
+    bar.amenities.vegetarian && { Icon: Sparkles, label: 'Veg', color: '#22C55E' },
+    bar.amenities.vegan && { Icon: Sparkles, label: 'Vegan', color: '#22C55E' },
+    bar.amenities.wheelchair && { Icon: User, label: 'Accessible', color: '#A78BFA' },
+    bar.amenities.acceptsCards && { Icon: DollarSign, label: 'Cards', color: '#FF9F43' },
+    bar.amenities.parking && { Icon: MapPin, label: 'Parking', color: '#60A5FA' },
+    bar.amenities.reservation && { Icon: BookOpen, label: 'Reservations', color: '#EC4899' },
+  ].filter(Boolean) : [];
 
   return (
     <View style={S.root}>
@@ -148,61 +202,53 @@ export default function BarsDetailsScreen({ bar, onBack }) {
             {bar.name}
           </Text>
 
-          {/* Rating row */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(10), marginTop: rp(8) }}>
-            <View style={S.ratingGoldenBadge}>
-              <Star size={rs(12)} color="#FFFFFF" fill="#FFFFFF" />
-              <Text color="#FFFFFF" fontSize={rf(13)} fontWeight="900" style={{ fontFamily: F.bold }}>
-                {bar.rating}
-              </Text>
+          {/* Type + distance badge row */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8), marginTop: rp(10), flexWrap: 'wrap' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(5), backgroundColor: 'rgba(255,159,67,0.12)', paddingHorizontal: rp(10), paddingVertical: rp(5), borderRadius: rs(999) }}>
+              <Wine size={rs(11)} color="#FF9F43" />
+              <Text color="#FF9F43" fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>{bar.type}</Text>
             </View>
-            <View style={{ flexDirection: 'row', gap: rp(2) }}>
-              {[1, 2, 3, 4, 5].map((s) => (
-                <Star key={s} size={rs(14)} color={s <= Math.round(ratingNum) ? '#FF9F43' : '#E5E7EB'}
-                  fill={s <= Math.round(ratingNum) ? '#FF9F43' : 'transparent'} />
-              ))}
-            </View>
-            <Text color="#9CA3AF" fontSize={rf(12)} style={{ fontFamily: F.regular }}>({reviews.length} reviews)</Text>
-          </View>
-
-          {/* Address row */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6), marginTop: rp(8) }}>
-            <View style={S.addressDot} />
-            <Text color="rgba(255,255,255,0.7)" fontSize={rf(13)} fontWeight="500" style={{ fontFamily: F.regular }}>
-              {bar.distance} away - {bar.type}
-            </Text>
-          </View>
-        </View>
-
-        <View style={{ paddingHorizontal: 0 }}>
-
-          {/* === INFO PILLS ROW === */}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: rp(8), marginBottom: rp(22), paddingHorizontal: rp(20) }}>
-            <View style={S.infoPill}>
-              <View style={[S.infoPillIcon, { backgroundColor: 'rgba(34,197,94,0.12)' }]}>
-                <DollarSign size={rs(12)} color="#FF9F43" />
+            {bar.distance && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(5), backgroundColor: 'rgba(59,130,246,0.12)', paddingHorizontal: rp(10), paddingVertical: rp(5), borderRadius: rs(999) }}>
+                <MapPin size={rs(11)} color="#3B82F6" />
+                <Text color="#3B82F6" fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>{bar.distanceLabel || bar.distance}</Text>
               </View>
-              <Text color="#FFFFFF" fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>{bar.price || '$$'}</Text>
-            </View>
-            <View style={S.infoPill}>
-              <View style={[S.infoPillIcon, { backgroundColor: 'rgba(59,130,246,0.12)' }]}>
-                <MapPin size={rs(12)} color="#3B82F6" />
+            )}
+            {bar.hasStatusInfo && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(5), backgroundColor: isOpen ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)', paddingHorizontal: rp(10), paddingVertical: rp(5), borderRadius: rs(999) }}>
+                <View style={{ width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: isOpen ? '#22C55E' : '#EF4444' }} />
+                <Text color={isOpen ? '#22C55E' : '#EF4444'} fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>{bar.status}</Text>
               </View>
-              <Text color="#FFFFFF" fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>{bar.distance}</Text>
-            </View>
-            <View style={S.infoPill}>
-              <View style={[S.infoPillIcon, { backgroundColor: 'rgba(255,159,67,0.12)' }]}>
-                <Clock size={rs(12)} color="#FF9F43" />
-              </View>
-              <Text color="#FFFFFF" fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>10AM - 12AM</Text>
-            </View>
-            {bar.status && (
-              <View style={[S.infoPill, { backgroundColor: isOpen ? 'rgba(34,197,94,0.08)' : 'rgba(255,107,107,0.08)' }]}>
-                <View style={{ width: rs(7), height: rs(7), borderRadius: rs(3.5), backgroundColor: isOpen ? '#FF9F43' : '#EF4444' }} />
-                <Text color={isOpen ? '#FF9F43' : '#EF4444'} fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>{bar.status}</Text>
+            )}
+            {/* Veg / Non-Veg pill (Indian FSSAI-style) */}
+            {bar.dietTag && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6), backgroundColor: bar.isPureVeg ? 'rgba(0,169,87,0.14)' : bar.dietTag === 'non-veg' ? 'rgba(229,57,53,0.14)' : 'rgba(255,255,255,0.08)', paddingHorizontal: rp(10), paddingVertical: rp(5), borderRadius: rs(999) }}>
+                <VegIcon dietTag={bar.dietTag} size={rs(12)} />
+                <Text color={bar.isPureVeg ? '#00A957' : bar.dietTag === 'non-veg' ? '#E53935' : 'rgba(255,255,255,0.85)'} fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>
+                  {bar.dietTag === 'pure-veg' ? 'Pure Veg' : bar.dietTag === 'veg' ? 'Veg' : bar.dietTag === 'non-veg' ? 'Non-Veg' : 'Veg + Non-Veg'}
+                </Text>
               </View>
             )}
           </View>
+
+          {/* Address + distance row */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6), marginTop: rp(8) }}>
+            <View style={S.addressDot} />
+            <Text color="rgba(255,255,255,0.7)" fontSize={rf(13)} fontWeight="500" style={{ fontFamily: F.regular, flex: 1 }} numberOfLines={1}>
+              {bar.shortAddress || bar.address || bar.type} • {bar.distanceLabel || bar.distance}
+            </Text>
+          </View>
+
+          {/* Cuisine tags */}
+          {bar.cuisineLabel && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6), marginTop: rp(6) }}>
+              <UtensilsCrossed size={rs(12)} color="rgba(255,255,255,0.5)" />
+              <Text color="rgba(255,255,255,0.6)" fontSize={rf(12)} style={{ fontFamily: F.regular }}>{bar.cuisineLabel}</Text>
+            </View>
+          )}
+        </View>
+
+        <View style={{ paddingHorizontal: 0, marginTop: rp(16) }}>
 
           {/* === ABOUT === */}
           <View style={{ marginBottom: rp(24), paddingHorizontal: rp(20) }}>
@@ -212,28 +258,76 @@ export default function BarsDetailsScreen({ bar, onBack }) {
             </View>
             <View style={S.aboutCard}>
               <Text color="rgba(255,255,255,0.8)" fontSize={rf(14)} lineHeight={rf(23)} style={{ fontFamily: F.regular }}>
-                Discover {bar.name}, your ultimate destination for {bar.type.toLowerCase()}. We offer a curated selection of premium wines and spirits in an elegant, welcoming atmosphere. Perfect for enthusiasts and casual drinkers alike.
+                {bar.description
+                  || (bar.cuisineLabel
+                    ? `${bar.name} is a ${bar.type.toLowerCase()} specializing in ${bar.cuisineLabel} cuisine. Located at ${bar.shortAddress || 'your area'}, ${bar.distanceLabel || bar.distance} away.`
+                    : `${bar.name} is a ${bar.type.toLowerCase()} near you. ${bar.shortAddress || ''}${bar.shortAddress ? ' · ' : ''}${bar.distanceLabel || bar.distance} away.`)
+                }
               </Text>
+              {bar.address && bar.address !== bar.shortAddress && (
+                <View style={{ marginTop: rp(14), paddingTop: rp(14), borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: rp(8) }}>
+                    <MapPin size={rs(14)} color="#FF9F43" style={{ marginTop: rp(2) }} />
+                    <Text color="rgba(255,255,255,0.75)" fontSize={rf(13)} style={{ fontFamily: F.regular, flex: 1 }}>
+                      {bar.address}
+                    </Text>
+                  </View>
+                </View>
+              )}
+              {bar.openingHours && bar.openingHours.length > 1 && (
+                <View style={{ marginTop: rp(14), paddingTop: rp(14), borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: rp(8) }}>
+                    <Clock size={rs(14)} color="#FF9F43" style={{ marginTop: rp(2) }} />
+                    <View style={{ flex: 1, gap: rp(3) }}>
+                      {bar.openingHours.map((h, i) => (
+                        <Text key={i} color="rgba(255,255,255,0.75)" fontSize={rf(12.5)} style={{ fontFamily: F.regular }}>
+                          {h}
+                        </Text>
+                      ))}
+                    </View>
+                  </View>
+                </View>
+              )}
+              {(bar.phone || bar.website) && (
+                <View style={{ marginTop: rp(14), paddingTop: rp(14), borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)', gap: rp(10) }}>
+                  {bar.phone && (
+                    <TouchableOpacity activeOpacity={0.7} onPress={() => Linking.openURL(`tel:${bar.phone.replace(/\s+/g, '')}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8) }}>
+                      <Phone size={rs(14)} color="#3B82F6" />
+                      <Text color="#3B82F6" fontSize={rf(13)} fontWeight="600" style={{ fontFamily: F.semibold }}>{bar.phone}</Text>
+                    </TouchableOpacity>
+                  )}
+                  {bar.website && (
+                    <TouchableOpacity activeOpacity={0.7} onPress={() => Linking.openURL(bar.website)} style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8) }}>
+                      <Globe size={rs(14)} color="#22C55E" />
+                      <Text color="#22C55E" fontSize={rf(13)} fontWeight="600" numberOfLines={1} style={{ fontFamily: F.semibold, flex: 1 }}>
+                        {bar.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              )}
             </View>
           </View>
 
           {/* === AMENITIES GRID === */}
-          <View style={{ marginBottom: rp(24), paddingHorizontal: rp(20) }}>
-            <View style={S.sectionHeader}>
-              <View style={S.sectionAccent} />
-              <Text color="#FFFFFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold }}>Amenities</Text>
-            </View>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: rp(10) }}>
-              {amenities.map(({ Icon, label, color }) => (
-                <View key={label} style={[S.amenityItem, { width: amenityItemWidth }]}>
-                  <View style={[S.amenityIcon, { backgroundColor: `${color}20` }]}>
-                    <Icon size={rs(22)} color={color} />
+          {dynamicAmenities.length > 0 && (
+            <View style={{ marginBottom: rp(24), paddingHorizontal: rp(20) }}>
+              <View style={S.sectionHeader}>
+                <View style={S.sectionAccent} />
+                <Text color="#FFFFFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold }}>Amenities</Text>
+              </View>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: rp(10) }}>
+                {dynamicAmenities.map(({ Icon, label, color }) => (
+                  <View key={label} style={[S.amenityItem, { width: amenityItemWidth }]}>
+                    <View style={[S.amenityIcon, { backgroundColor: `${color}20` }]}>
+                      <Icon size={rs(22)} color={color} />
+                    </View>
+                    <Text color="rgba(255,255,255,0.8)" fontSize={rf(11)} fontWeight="600" style={{ fontFamily: F.medium, marginTop: rp(6) }}>{label}</Text>
                   </View>
-                  <Text color="rgba(255,255,255,0.8)" fontSize={rf(11)} fontWeight="600" style={{ fontFamily: F.medium, marginTop: rp(6) }}>{label}</Text>
-                </View>
-              ))}
+                ))}
+              </View>
             </View>
-          </View>
+          )}
 
           {/* === GALLERY === */}
           {gallery.length > 0 && (
@@ -265,90 +359,33 @@ export default function BarsDetailsScreen({ bar, onBack }) {
             </View>
           )}
 
-          {/* === MENU HIGHLIGHTS === */}
+          {/* === OSM ATTRIBUTION === */}
           <View style={{ marginBottom: rp(24), paddingHorizontal: rp(20) }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: rp(16) }}>
-              <View style={S.sectionHeader}>
-                <View style={S.sectionAccent} />
-                <Text color="#FFFFFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold }}>Menu Highlights</Text>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => bar.mapsUrl && Linking.openURL(bar.mapsUrl)}
+              style={{
+                backgroundColor: 'rgba(255,255,255,0.03)',
+                borderRadius: rs(14),
+                padding: rp(14),
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: rp(10),
+                borderWidth: 1,
+                borderColor: 'rgba(255,255,255,0.05)',
+              }}
+            >
+              <View style={{ width: rs(36), height: rs(36), borderRadius: rs(10), backgroundColor: 'rgba(255,159,67,0.12)', alignItems: 'center', justifyContent: 'center' }}>
+                <MapPin size={rs(16)} color="#FF9F43" />
               </View>
-              <TouchableOpacity activeOpacity={0.7}>
-                <View style={S.seeAllBtn}>
-                  <Text color="#FF9F43" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>Full menu</Text>
-                  <ChevronRight size={rs(12)} color="#FF9F43" />
-                </View>
-              </TouchableOpacity>
-            </View>
-            <View style={{ gap: rp(10) }}>
-              {menu.map((item) => (
-                <View key={item.name} style={S.menuRow}>
-                  <View style={S.menuAccentLine}>
-                    <View style={[S.menuAccentDot, { backgroundColor: item.color }]} />
-                  </View>
-                  <View style={[S.menuIcon, { backgroundColor: `${item.color}20` }]}>
-                    <GlassWater size={rs(18)} color={item.color} />
-                  </View>
-                  <View style={{ flex: 1, gap: rp(2) }}>
-                    <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700" style={{ fontFamily: F.semibold }}>{item.name}</Text>
-                    <Text color="rgba(255,255,255,0.6)" fontSize={rf(11)} style={{ fontFamily: F.regular }}>{item.desc}</Text>
-                  </View>
-                  <View style={S.pricePill}>
-                    <Text color="#FF9F43" fontSize={rf(14)} fontWeight="800" style={{ fontFamily: F.bold }}>{item.price}</Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-
-          </View>
-
-          {/* === REVIEWS === */}
-          <View style={{ marginBottom: rp(24), paddingHorizontal: rp(20) }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: rp(16) }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(10) }}>
-                <View style={S.sectionHeader}>
-                  <View style={S.sectionAccent} />
-                  <Text color="#FFFFFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold }}>Reviews</Text>
-                </View>
-                <View style={S.ratingBadge}>
-                  <Star size={rs(10)} color="#FF9F43" fill="#FF9F43" />
-                  <Text color="#FF9F43" fontSize={rf(12)} fontWeight="800" style={{ fontFamily: F.bold }}>{bar.rating}</Text>
-                </View>
+              <View style={{ flex: 1 }}>
+                <Text color="#FFFFFF" fontSize={rf(12.5)} fontWeight="700" style={{ fontFamily: F.semibold }}>View on OpenStreetMap</Text>
+                <Text color="rgba(255,255,255,0.5)" fontSize={rf(10.5)} style={{ fontFamily: F.regular, marginTop: rp(2) }}>
+                  Place data sourced from OpenStreetMap
+                </Text>
               </View>
-              <TouchableOpacity activeOpacity={0.7}>
-                <View style={S.seeAllBtn}>
-                  <Text color="#FF9F43" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>See all</Text>
-                  <ChevronRight size={rs(12)} color="#FF9F43" />
-                </View>
-              </TouchableOpacity>
-            </View>
-            <View style={{ gap: rp(12) }}>
-              {reviews.map((review, idx) => (
-                <View key={idx} style={S.reviewCard}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(12) }}>
-                    <View style={S.reviewAvatar}>
-                      <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="900" style={{ fontFamily: F.bold }}>
-                        {review.author.charAt(0)}
-                      </Text>
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700" style={{ fontFamily: F.semibold }}>{review.author}</Text>
-                      <View style={{ flexDirection: 'row', gap: rp(2), marginTop: rp(3) }}>
-                        {[...Array(5)].map((_, j) => (
-                          <Star key={j} size={rs(10)} color={j < review.rating ? '#FF9F43' : 'rgba(255,255,255,0.2)'} fill={j < review.rating ? '#FF9F43' : 'transparent'} />
-                        ))}
-                      </View>
-                    </View>
-                    <Text color="rgba(255,255,255,0.6)" fontSize={rf(11)} style={{ fontFamily: F.regular }}>{review.time}</Text>
-                  </View>
-                  <View style={S.reviewQuote}>
-                    <View style={S.reviewQuoteMark} />
-                    <Text color="rgba(255,255,255,0.8)" fontSize={rf(13)} lineHeight={rf(21)} style={{ fontFamily: F.regular, flex: 1 }}>
-                      {review.text}
-                    </Text>
-                  </View>
-                </View>
-              ))}
-            </View>
+              <ChevronRight size={rs(14)} color="rgba(255,255,255,0.4)" />
+            </TouchableOpacity>
           </View>
 
         </View>
@@ -357,11 +394,16 @@ export default function BarsDetailsScreen({ bar, onBack }) {
       {/* === BOTTOM ACTION BUTTONS === */}
       <View style={S.bottomBar}>
         <View style={S.bottomBarInner}>
-          <TouchableOpacity activeOpacity={0.8} style={S.directionsBtn}>
+          <TouchableOpacity activeOpacity={0.8} style={S.directionsBtn} onPress={handleGetDirections}>
             <Compass size={rs(17)} color="#FFFFFF" />
             <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="800" style={{ fontFamily: F.bold }}>Get Directions</Text>
           </TouchableOpacity>
-          <TouchableOpacity activeOpacity={0.8} style={S.callBtn}>
+          <TouchableOpacity
+            activeOpacity={0.8}
+            style={[S.callBtn, !(bar?.phone || bar?.phoneIntl) && { opacity: 0.5 }]}
+            onPress={handleCall}
+            disabled={!(bar?.phone || bar?.phoneIntl)}
+          >
             <Phone size={rs(17)} color="#FFFFFF" />
             <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="800" style={{ fontFamily: F.bold }}>Call</Text>
           </TouchableOpacity>

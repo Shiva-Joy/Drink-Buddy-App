@@ -139,6 +139,8 @@ const NOTE_SUGGESTIONS = [
 // ═══════════════════════════════════════
 export default function SessionScreen({ drinkType, brand, onBack }) {
   const { showToast } = useToast();
+  const tBg = '#0F1118';
+  const tCardBg = '#1A1D29';
 
   // ── Core state ──
   const [sid, setSid] = useState(null);
@@ -569,9 +571,9 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
   // PHASE: SETUP — Simple stacked layout (no overlap)
   // ════════════════════════════════════
   if (phase === 'setup') return (
-    <View style={{ flex: 1, backgroundColor: '#0F1118' }}>
+    <View style={{ flex: 1, backgroundColor: tBg }}>
       {/* Header */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingTop: safeTop + rp(10), paddingHorizontal: rp(16), paddingBottom: rp(12), backgroundColor: '#0F1118' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingTop: safeTop + rp(10), paddingHorizontal: rp(16), paddingBottom: rp(12), backgroundColor: tBg }}>
         <TouchableOpacity onPress={onBack} style={S.hdrBtn}><ArrowLeft size={rs(20)} color="#FFF" /></TouchableOpacity>
         <Text color="#FFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold, marginLeft: rp(12) }}>New Session</Text>
       </View>
@@ -641,7 +643,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
       </ScrollView>
 
       {/* Fixed Start button at bottom */}
-      <View style={{ paddingHorizontal: rp(20), paddingBottom: safeBottom + rp(14), paddingTop: rp(12), backgroundColor: '#0F1118', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' }}>
+      <View style={{ paddingHorizontal: rp(20), paddingBottom: safeBottom + rp(14), paddingTop: rp(12), backgroundColor: tBg, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' }}>
         <TouchableOpacity onPress={doStart} disabled={loading} activeOpacity={0.9}
           style={{ backgroundColor: themeObj.accent, borderRadius: rs(16), paddingVertical: rp(16), alignItems: 'center', shadowColor: themeObj.accent, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 12, elevation: 8 }}>
           {loading ? <Spinner size="small" color="#0F1118" /> : (

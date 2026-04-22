@@ -4,7 +4,8 @@ import {
   TouchableOpacity, KeyboardAvoidingView, ScrollView,
 } from 'react-native';
 import { Text, Spinner } from 'tamagui';
-import { Eye, EyeOff, Mail, Lock, User, Calendar, Check, X as XIcon } from '@tamagui/lucide-icons';
+import { Eye, EyeOff, Mail, Lock, User, Calendar, Check } from '@tamagui/lucide-icons';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { F } from '../utils/fonts';
 
 import { useAuth } from '../context/AuthContext';
@@ -46,8 +47,12 @@ export default function RegisterScreen({ onGoLogin, onRegister, onNeedVerificati
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [dob, setDob] = useState(''); // YYYY-MM-DD
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [dob, setDob] = useState('');
+  const [datePickerDate, setDatePickerDate] = useState(new Date(1990, 0, 1)); // Default to 1990
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const [showPw, setShowPw] = useState(false);
+  const [showConfirmPw, setShowConfirmPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
 
@@ -61,14 +66,32 @@ export default function RegisterScreen({ onGoLogin, onRegister, onNeedVerificati
     ]).start();
   }, []);
 
-  // ── Auto-format DOB as user types (YYYY-MM-DD) ──
-  const handleDobChange = (raw) => {
-    const digits = raw.replace(/\D/g, '').substring(0, 8);
-    let formatted = digits;
-    if (digits.length > 4) formatted = `${digits.slice(0, 4)}-${digits.slice(4)}`;
-    if (digits.length > 6) formatted = `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}`;
-    setDob(formatted);
-    if (fieldErrors.dob) setFieldErrors(e => ({ ...e, dob: undefined }));
+  // Handle date change from picker
+  const onDateChange = (event, selectedDate) => {
+    if (Platform.OS === 'android') {
+      setShowDatePicker(false);
+    }
+    
+    if (event.type === 'set' && selectedDate) {
+      setDatePickerDate(selectedDate);
+      const year = selectedDate.getFullYear();
+      const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+      const day = String(selectedDate.getDate()).padStart(2, '0');
+      const formatted = `${year}-${month}-${day}`;
+      setDob(formatted);
+      if (fieldErrors.dob) setFieldErrors(e => ({ ...e, dob: undefined }));
+    } else if (event.type === 'dismissed') {
+      setShowDatePicker(false);
+    }
+  };
+
+  // ── Format date for display ──
+  const formatDateDisplay = (dateStr) => {
+    if (!dateStr) return '';
+    const [year, month, day] = dateStr.split('-');
+    if (!year || !month || !day) return dateStr;
+    const date = new Date(year, month - 1, day);
+    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   };
 
   const pwStrength = useMemo(() => getPasswordStrength(password), [password]);
@@ -87,6 +110,8 @@ export default function RegisterScreen({ onGoLogin, onRegister, onNeedVerificati
     else if (!/[A-Z]/.test(password)) errors.password = 'Need uppercase letter';
     else if (!/[a-z]/.test(password)) errors.password = 'Need lowercase letter';
     else if (!/[0-9]/.test(password)) errors.password = 'Need a number';
+    if (!confirmPassword) errors.confirmPassword = 'Required';
+    else if (password !== confirmPassword) errors.confirmPassword = 'Passwords do not match';
     if (!dob) errors.dob = 'Required';
     else if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) errors.dob = 'Use YYYY-MM-DD';
     else if (age === null || isNaN(age)) errors.dob = 'Invalid date';
@@ -268,27 +293,75 @@ export default function RegisterScreen({ onGoLogin, onRegister, onNeedVerificati
               {fieldErrors.password ? <Text style={S.errorText}>{fieldErrors.password}</Text> : null}
             </View>
 
-            {/* Date of Birth */}
+            {/* Confirm Password */}
             <View style={S.inputGroup}>
-              <Text style={S.inputLabel}>Date of Birth (21+)</Text>
-              <View style={[S.inputWrapper, fieldErrors.dob && S.inputWrapperError]}>
-                <Calendar size={rs(18)} color="#999" style={S.inputIcon} />
+              <Text style={S.inputLabel}>Confirm Password</Text>
+              <View style={[S.inputWrapper, fieldErrors.confirmPassword && S.inputWrapperError]}>
+                <Lock size={rs(18)} color="#999" style={S.inputIcon} />
                 <TextInput
                   style={S.input}
-                  placeholder="YYYY-MM-DD"
+                  placeholder="Re-enter your password"
                   placeholderTextColor="#4A4A4A"
-                  value={dob}
-                  onChangeText={handleDobChange}
-                  keyboardType="number-pad"
-                  maxLength={10}
+                  value={confirmPassword}
+                  onChangeText={(t) => { setConfirmPassword(t); if (fieldErrors.confirmPassword) setFieldErrors(e => ({ ...e, confirmPassword: undefined })); }}
+                  secureTextEntry={!showConfirmPw}
                   editable={!loading}
                   selectionColor="#FF9F43"
                 />
-                {age !== null && age >= 21 && age <= 120 && !fieldErrors.dob ? (
-                  <Text style={S.ageChip}>{age} yrs</Text>
+                <TouchableOpacity onPress={() => setShowConfirmPw(!showConfirmPw)} style={S.eyeButton} activeOpacity={0.7}>
+                  {showConfirmPw ? <EyeOff size={rs(18)} color="#999" /> : <Eye size={rs(18)} color="#999" />}
+                </TouchableOpacity>
+                {confirmPassword && password === confirmPassword && !fieldErrors.confirmPassword ? (
+                  <Check size={rs(16)} color="#10B981" style={{ marginLeft: rp(4) }} />
                 ) : null}
               </View>
-              {fieldErrors.dob ? <Text style={S.errorText}>{fieldErrors.dob}</Text> : null}
+              {fieldErrors.confirmPassword ? <Text style={S.errorText}>{fieldErrors.confirmPassword}</Text> : null}
+            </View>
+
+            {/* Date of Birth - Native Picker */}
+            <View style={S.inputGroup}>
+              <Text style={S.inputLabel}>Date of Birth (Must be 21+)</Text>
+              
+              <TouchableOpacity 
+                onPress={() => setShowDatePicker(true)} 
+                activeOpacity={0.7}
+                disabled={loading}
+              >
+                <View style={[S.inputWrapper, fieldErrors.dob && S.inputWrapperError]}>
+                  <Calendar size={rs(18)} color="#FF9F43" style={S.inputIcon} />
+                  <View style={{ flex: 1 }}>
+                    {dob ? (
+                      <Text style={S.dateText}>{formatDateDisplay(dob)}</Text>
+                    ) : (
+                      <Text style={S.datePlaceholder}>Select your date of birth</Text>
+                    )}
+                  </View>
+                  {age !== null && age >= 21 && age <= 120 && !fieldErrors.dob ? (
+                    <View style={S.ageChip}>
+                      <Check size={rs(12)} color="#10B981" />
+                      <Text style={S.ageChipText}>{age}</Text>
+                    </View>
+                  ) : null}
+                </View>
+              </TouchableOpacity>
+
+              {fieldErrors.dob ? <Text style={S.errorText}>{fieldErrors.dob}</Text> : (
+                <Text style={S.helperText}>Tap to select your date of birth</Text>
+              )}
+              
+              {/* Native Date Picker */}
+              {showDatePicker && (
+                <DateTimePicker
+                  value={datePickerDate}
+                  mode="date"
+                  display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                  onChange={onDateChange}
+                  maximumDate={new Date()}
+                  minimumDate={new Date(1920, 0, 1)}
+                  textColor="#FFFFFF"
+                  themeVariant="dark"
+                />
+              )}
             </View>
 
             {/* Submit */}
@@ -342,7 +415,35 @@ const S = StyleSheet.create({
   strengthBarFill: { height: '100%', borderRadius: rs(2) },
   strengthLabel: { fontSize: rf(11), fontFamily: F.semibold, minWidth: rs(48), textAlign: 'right' },
 
-  ageChip: { fontSize: rf(12), fontFamily: F.semibold, color: '#10B981', backgroundColor: 'rgba(16,185,129,0.1)', paddingHorizontal: rp(8), paddingVertical: rp(3), borderRadius: rs(8), overflow: 'hidden' },
+  helperText: { fontSize: rf(11), fontFamily: F.regular, color: '#666', marginTop: rp(5), marginLeft: rp(4) },
+
+  // Date Input
+  dateText: {
+    fontSize: rf(15),
+    fontFamily: F.semibold,
+    color: '#FFFFFF',
+  },
+  datePlaceholder: {
+    fontSize: rf(14),
+    fontFamily: F.regular,
+    color: '#666',
+  },
+  ageChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(4),
+    backgroundColor: 'rgba(16,185,129,0.15)',
+    paddingHorizontal: rp(8),
+    paddingVertical: rp(4),
+    borderRadius: rs(8),
+    borderWidth: 1,
+    borderColor: 'rgba(16,185,129,0.3)',
+  },
+  ageChipText: {
+    fontSize: rf(12),
+    fontFamily: F.bold,
+    color: '#10B981',
+  },
 
   submitBtn: {
     height: rs(56), backgroundColor: '#FF9F43', borderRadius: rs(16),

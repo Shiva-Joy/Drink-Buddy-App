@@ -455,7 +455,7 @@ const mapBackendMsg = (msg, currentUserId) => {
 export default function ChatScreen({ friend, onBack, onCall }) {
   const { user } = useAuth();
   const { showToast } = useToast();
-  
+
   const [msgs, setMsgs] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(true);

@@ -63,7 +63,6 @@ function AppNavigator() {
     return <SplashScreen onDone={() => setScreen(isAuthenticated ? 'home' : 'login')} />;
   }
 
-  // Already logged in — go straight to home
   if (isAuthenticated && (screen === 'home' || screen === 'login' || screen === 'register')) {
     return <HomeTabs onLogout={() => { logout(); setScreen('login'); }} />;
   }

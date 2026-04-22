@@ -2,7 +2,7 @@
   "expo": {
     "name": "Drink Buddy",
     "slug": "DB",
-    "version": "1.0.8",
+    "version": "1.0.9",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -29,7 +29,13 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-font"
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow $(PRODUCT_NAME) to use your location to find nearby bars, restaurants, and cafes."
+        }
+      ]
     ],
     "extra": {
       "eas": {

@@ -16,6 +16,8 @@
   "dependencies": {
     "@expo-google-fonts/poppins": "^0.4.1",
     "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-community/datetimepicker": "^8.6.0",
+    "@react-native-picker/picker": "^2.11.4",
     "@tamagui/config": "1.115.5",
     "@tamagui/lucide-icons": "1.115.5",
     "@tamagui/react-native-media-driver": "1.115.5",
