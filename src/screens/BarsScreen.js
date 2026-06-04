@@ -664,7 +664,7 @@ export default function BarsScreen({ onSelectBar }) {
                     <SectionDivider label="Featured" icon={<Flame size={rs(13)} color="#FF5C00" />} />
                     {featuredItems.map((item, i) => (
                       <BarCard key={item.id} item={item} index={i}
-                        onPress={() => onSelectBar?.(item._venue || item)}
+                        onPress={() => onSelectBar?.(item)}
                         isFav={!!favBars[item.name]}
                         onToggleFav={toggleBarFav}
                         savingFav={savingBar === item.name} />
@@ -676,7 +676,7 @@ export default function BarsScreen({ onSelectBar }) {
                     <SectionDivider label="Recently Added" icon={<Star size={rs(13)} color="#FF5C00" />} />
                     {recentItems.map((item, i) => (
                       <BarCard key={item.id} item={item} index={featuredItems.length + i}
-                        onPress={() => onSelectBar?.(item._venue || item)}
+                        onPress={() => onSelectBar?.(item)}
                         isFav={!!favBars[item.name]}
                         onToggleFav={toggleBarFav}
                         savingFav={savingBar === item.name} />
@@ -689,7 +689,7 @@ export default function BarsScreen({ onSelectBar }) {
                     {topPickItems.map((item, i) => (
                       <BarCard key={item.id} item={item}
                         index={featuredItems.length + recentItems.length + i}
-                        onPress={() => onSelectBar?.(item._venue || item)}
+                        onPress={() => onSelectBar?.(item)}
                         isFav={!!favBars[item.name]}
                         onToggleFav={toggleBarFav}
                         savingFav={savingBar === item.name} />

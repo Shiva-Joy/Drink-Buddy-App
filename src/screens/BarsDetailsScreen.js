@@ -9,12 +9,37 @@ import {
 } from '@tamagui/lucide-icons';
 
 import api from '../services/api';
-import { fetchPlaceDetails } from '../services/places';
 import { useToast } from '../components/Toast';
 import VegIcon from '../components/VegIcon';
 import { F } from '../utils/fonts';
-import { colors } from '../theme/responsive';
 import { rs, rf, rp, wp, hp, safeTop, safeBottom } from '../utils/responsive';
+
+// ── Venue type display labels (matches backend enum) ──────────────────────────
+const TYPE_LABELS = {
+  bar: 'Bar', pub: 'Pub', lounge: 'Lounge', nightclub: 'Night Club',
+  restaurant: 'Restaurant', brewery: 'Brewery', winery: 'Wine Bar',
+  cafe: 'Cafe', other: 'Bar',
+};
+
+/** Convert backend address object OR OSM string → display string */
+function formatAddress(address) {
+  if (!address) return '';
+  if (typeof address === 'string') return address;
+  return [address.line1, address.line2, address.city, address.state, address.country]
+    .filter(Boolean).join(', ');
+}
+
+/** Format backend hours array → display strings */
+function formatHours(hours) {
+  if (!Array.isArray(hours) || hours.length === 0) return [];
+  const DAY_LABELS = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
+  return hours.map(h => {
+    const day = DAY_LABELS[h.day] || h.day;
+    if (h.closed) return `${day}: Closed`;
+    if (h.open && h.close) return `${day}: ${h.open} – ${h.close}`;
+    return `${day}: Open`;
+  });
+}
 
 const SCREEN_W = Dimensions.get('window').width;
 const SCREEN_H = Dimensions.get('window').height;
@@ -27,57 +52,33 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
   const [favId, setFavId] = useState(null);
   const [savingFav, setSavingFav] = useState(false);
 
-  // ── Fetch rich details from Google Places if we have a placeId ──
-  useEffect(() => {
-    if (!initialBar?.placeId) return;
-    let alive = true;
-    setLoadingDetails(true);
-    fetchPlaceDetails(initialBar.placeId)
-      .then(details => {
-        if (!alive) return;
-        // Merge incoming shallow card data with rich details
-        setBar(prev => ({
-          ...prev,
-          ...details,
-          name: prev?.name || details.name,
-          type: prev?.type || details.type,
-          distance: prev?.distance || details.distance,
-          gallery: details.gallery?.length ? details.gallery : prev?.gallery || [],
-          image: details.image || prev?.image,
-        }));
-      })
-      .catch(err => console.log('[BarDetails] details fetch failed:', err?.message))
-      .finally(() => alive && setLoadingDetails(false));
-    return () => { alive = false; };
-  }, [initialBar?.placeId]);
+  // (no OSM/Places fetch needed — data comes directly from the backend)
 
-  // ── Get Directions: open native maps with coords if available, else search by name ──
+  // ── Get Directions ─────────────────────────────────────────────────────────
   const handleGetDirections = () => {
     const name = encodeURIComponent(bar?.name || '');
-    const lat = bar?.location?.lat;
-    const lng = bar?.location?.lng;
+    // Backend stores GeoJSON [lng, lat]; OSM stores { lat, lng }
+    const lat = bar?.location?.lat ?? bar?.location?.coordinates?.[1];
+    const lng = bar?.location?.lng ?? bar?.location?.coordinates?.[0];
     let url;
-    if (lat != null && lng != null) {
+    if (lat != null && lng != null && (lat !== 0 || lng !== 0)) {
       url = Platform.select({
-        ios: `http://maps.apple.com/?daddr=${lat},${lng}&q=${name}`,
+        ios:     `http://maps.apple.com/?daddr=${lat},${lng}&q=${name}`,
         android: `geo:${lat},${lng}?q=${lat},${lng}(${name})`,
         default: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,
       });
-    } else if (bar?.mapsUrl) {
-      url = bar.mapsUrl;
     } else {
-      url = `https://www.google.com/maps/search/?api=1&query=${name}`;
+      const addr = encodeURIComponent(formatAddress(bar?.address) || bar?.name || '');
+      url = `https://www.google.com/maps/search/?api=1&query=${addr}`;
     }
     Linking.openURL(url).catch(() => showToast('Unable to open maps', 'error'));
   };
 
-  // ── Call: open phone dialer if phone available ──
+  // ── Call ────────────────────────────────────────────────────────────────────
   const handleCall = () => {
-    const phone = bar?.phoneIntl || bar?.phone;
-    if (!phone) {
-      showToast('No phone number available', 'info');
-      return;
-    }
+    // Backend: bar.contact.phone  |  OSM: bar.phone / bar.phoneIntl
+    const phone = bar?.contact?.phone || bar?.phone || bar?.phoneIntl;
+    if (!phone) { showToast('No phone number available', 'info'); return; }
     const url = `tel:${phone.replace(/\s+/g, '')}`;
     Linking.canOpenURL(url).then(ok => {
       if (ok) Linking.openURL(url);
@@ -125,26 +126,66 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
 
   if (!bar) return null;
 
-  const isOpen = bar.isOpen || bar.status === 'Open';
-  // Use single image — OSM has no photo gallery, so we show just the hero
-  const gallery = bar.gallery && bar.gallery.length > 0 ? bar.gallery : (bar.image ? [bar.image] : []);
-  const heroImage = bar.image || null;
+  // ── Normalise fields — handles both backend venue objects and OSM-mapped items ──
+  const typeLabel    = TYPE_LABELS[bar.type] || bar.type || 'Bar';
+  const phone        = bar.contact?.phone  || bar.phone  || bar.phoneIntl || null;
+  const website      = bar.contact?.website || bar.website || null;
+  const instagram    = bar.contact?.instagram || null;
+  const fullAddress  = formatAddress(bar.address) || bar.shortAddress || '';
+  const displayAddr  = bar.shortAddress || fullAddress;
+
+  // Gallery: backend uses photos[] + coverPhoto; OSM used gallery[]
+  const heroImage    = bar.coverPhoto || bar.image || (bar.photos && bar.photos[0]) || (bar.gallery && bar.gallery[0]) || null;
+  const gallery      = (bar.photos && bar.photos.length > 0)
+    ? bar.photos
+    : (bar.gallery && bar.gallery.length > 0)
+      ? bar.gallery
+      : heroImage ? [heroImage] : [];
+
+  // Open/closed status
+  const isOpen       = bar.isOpen === true || bar.status === 'Open';
+  const hasStatusInfo = bar.hasStatusInfo === true || bar.status === 'Open' || bar.status === 'Closed' || (Array.isArray(bar.hours) && bar.hours.length > 0);
+  const openLabel    = isOpen ? 'Open' : 'Closed';
+
+  // Hours: backend has hours[]; OSM had openingHours[]
+  const displayHours = (bar.hours && bar.hours.length > 0)
+    ? formatHours(bar.hours)
+    : (bar.openingHours && bar.openingHours.length > 0)
+      ? bar.openingHours
+      : [];
+
+  // Amenities: mapVenue already converts array → object; raw backend has array
+  const amenObj = (() => {
+    if (bar.amenities && !Array.isArray(bar.amenities)) return bar.amenities; // already object
+    const obj = {};
+    (bar.amenities || []).forEach(a => {
+      const n = (a || '').toLowerCase().replace(/[-\s]/g, '');
+      if (n.includes('wifi'))                                   obj.wifi = true;
+      else if (n.includes('outdoor') || n.includes('seating')) obj.outdoorSeating = true;
+      else if (n.includes('delivery'))                         obj.delivery = true;
+      else if (n.includes('takeaway') || n.includes('takeout'))obj.takeaway = true;
+      else if (n.includes('veg'))                              obj.vegetarian = true;
+      else if (n.includes('card') || n.includes('payment'))    obj.acceptsCards = true;
+      else if (n.includes('parking'))                          obj.parking = true;
+      else if (n.includes('wheelchair') || n.includes('accessible')) obj.wheelchair = true;
+      else if (n.includes('reservation') || n.includes('booking'))   obj.reservation = true;
+    });
+    return obj;
+  })();
 
   const amenityItemWidth = (wp(100) - rp(36) - rp(20)) / 3;
 
-  // Build dynamic amenities list from REAL OSM tags only
-  const dynamicAmenities = bar.amenities ? [ 
-    bar.amenities.wifi && { Icon: Wifi, label: 'Wi-Fi', color: '#3B82F6' },
-    bar.amenities.outdoorSeating && { Icon: Armchair, label: 'Outdoor', color: '#22C55E' },
-    bar.amenities.takeaway && { Icon: UtensilsCrossed, label: 'Takeaway', color: '#FB923C' },
-    bar.amenities.delivery && { Icon: Zap, label: 'Delivery', color: '#FF9F43' },
-    bar.amenities.vegetarian && { Icon: Sparkles, label: 'Veg', color: '#22C55E' },
-    bar.amenities.vegan && { Icon: Sparkles, label: 'Vegan', color: '#22C55E' },
-    bar.amenities.wheelchair && { Icon: User, label: 'Accessible', color: '#A78BFA' },
-    bar.amenities.acceptsCards && { Icon: DollarSign, label: 'Cards', color: '#FF9F43' },
-    bar.amenities.parking && { Icon: MapPin, label: 'Parking', color: '#60A5FA' },
-    bar.amenities.reservation && { Icon: BookOpen, label: 'Reservations', color: '#EC4899' },
-  ].filter(Boolean) : [];
+  const dynamicAmenities = [
+    amenObj.wifi          && { Icon: Wifi,          label: 'Wi-Fi',        color: '#3B82F6' },
+    amenObj.outdoorSeating&& { Icon: Armchair,       label: 'Outdoor',      color: '#22C55E' },
+    amenObj.takeaway      && { Icon: UtensilsCrossed,label: 'Takeaway',     color: '#FB923C' },
+    amenObj.delivery      && { Icon: Zap,            label: 'Delivery',     color: '#FF5C00' },
+    amenObj.vegetarian    && { Icon: Sparkles,        label: 'Veg',          color: '#22C55E' },
+    amenObj.wheelchair    && { Icon: User,            label: 'Accessible',   color: '#A78BFA' },
+    amenObj.acceptsCards  && { Icon: DollarSign,      label: 'Cards',        color: '#FF5C00' },
+    amenObj.parking       && { Icon: MapPin,          label: 'Parking',      color: '#60A5FA' },
+    amenObj.reservation   && { Icon: BookOpen,        label: 'Reservations', color: '#EC4899' },
+  ].filter(Boolean);
 
   return (
     <View style={S.root}>
@@ -166,7 +207,7 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
                 <TouchableOpacity activeOpacity={0.7} onPress={toggleFavorite} disabled={savingFav}>
                   <View style={S.heroActionBtn}>
                     {savingFav ? <Spinner size="small" color="#fff" /> : (
-                      <Heart size={rs(17)} color="#fff" fill={saved ? '#FF9F43' : 'transparent'} />
+                      <Heart size={rs(17)} color="#fff" fill={saved ? '#FF5C00' : 'transparent'} />
                     )}
                   </View>
                 </TouchableOpacity>
@@ -186,11 +227,11 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
         ) : (
           <View style={S.heroFallback}>
             <TouchableOpacity activeOpacity={0.7} onPress={onBack}
-              style={[S.heroBackBtn, { top: safeTop + rp(8), backgroundColor: 'rgba(37,41,54,0.8)' }]}>
+              style={[S.heroBackBtn, { top: safeTop + rp(8), backgroundColor: '#111111' }]}>
               <ArrowLeft size={rs(18)} color="#FFFFFF" />
             </TouchableOpacity>
             <View style={S.heroIconWrap}>
-              <Wine size={rs(40)} color="#FF9F43" />
+              <Wine size={rs(40)} color="#FF5C00" />
             </View>
           </View>
         )}
@@ -202,22 +243,16 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
             {bar.name}
           </Text>
 
-          {/* Type + distance badge row */}
+          {/* Type + status badge row */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8), marginTop: rp(10), flexWrap: 'wrap' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(5), backgroundColor: 'rgba(255,159,67,0.12)', paddingHorizontal: rp(10), paddingVertical: rp(5), borderRadius: rs(999) }}>
-              <Wine size={rs(11)} color="#FF9F43" />
-              <Text color="#FF9F43" fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>{bar.type}</Text>
+              <Wine size={rs(11)} color="#FF5C00" />
+              <Text color="#FF5C00" fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>{typeLabel}</Text>
             </View>
-            {bar.distance && (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(5), backgroundColor: 'rgba(59,130,246,0.12)', paddingHorizontal: rp(10), paddingVertical: rp(5), borderRadius: rs(999) }}>
-                <MapPin size={rs(11)} color="#3B82F6" />
-                <Text color="#3B82F6" fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>{bar.distanceLabel || bar.distance}</Text>
-              </View>
-            )}
-            {bar.hasStatusInfo && (
+            {hasStatusInfo && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(5), backgroundColor: isOpen ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)', paddingHorizontal: rp(10), paddingVertical: rp(5), borderRadius: rs(999) }}>
                 <View style={{ width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: isOpen ? '#22C55E' : '#EF4444' }} />
-                <Text color={isOpen ? '#22C55E' : '#EF4444'} fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>{bar.status}</Text>
+                <Text color={isOpen ? '#22C55E' : '#EF4444'} fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>{openLabel}</Text>
               </View>
             )}
             {/* Veg / Non-Veg pill (Indian FSSAI-style) */}
@@ -231,13 +266,16 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
             )}
           </View>
 
-          {/* Address + distance row */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6), marginTop: rp(8) }}>
-            <View style={S.addressDot} />
-            <Text color="rgba(255,255,255,0.7)" fontSize={rf(13)} fontWeight="500" style={{ fontFamily: F.regular, flex: 1 }} numberOfLines={1}>
-              {bar.shortAddress || bar.address || bar.type} • {bar.distanceLabel || bar.distance}
-            </Text>
-          </View>
+          {/* Address row */}
+          {displayAddr ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6), marginTop: rp(8) }}>
+              <View style={S.addressDot} />
+              <Text color="rgba(255,255,255,0.7)" fontSize={rf(13)} fontWeight="500"
+                style={{ fontFamily: F.regular, flex: 1 }} numberOfLines={1}>
+                {displayAddr}
+              </Text>
+            </View>
+          ) : null}
 
           {/* Cuisine tags */}
           {bar.cuisineLabel && (
@@ -260,47 +298,55 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
               <Text color="rgba(255,255,255,0.8)" fontSize={rf(14)} lineHeight={rf(23)} style={{ fontFamily: F.regular }}>
                 {bar.description
                   || (bar.cuisineLabel
-                    ? `${bar.name} is a ${bar.type.toLowerCase()} specializing in ${bar.cuisineLabel} cuisine. Located at ${bar.shortAddress || 'your area'}, ${bar.distanceLabel || bar.distance} away.`
-                    : `${bar.name} is a ${bar.type.toLowerCase()} near you. ${bar.shortAddress || ''}${bar.shortAddress ? ' · ' : ''}${bar.distanceLabel || bar.distance} away.`)
-                }
+                    ? `${bar.name} is a ${typeLabel.toLowerCase()} specializing in ${bar.cuisineLabel}.${displayAddr ? ' Located at ' + displayAddr + '.' : ''}`
+                    : `${bar.name} is a ${typeLabel.toLowerCase()}.${displayAddr ? ' Located at ' + displayAddr + '.' : ''}`)}
               </Text>
-              {bar.address && bar.address !== bar.shortAddress && (
+
+              {/* Full address (only if different from short display) */}
+              {fullAddress && fullAddress !== displayAddr && (
                 <View style={{ marginTop: rp(14), paddingTop: rp(14), borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' }}>
                   <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: rp(8) }}>
-                    <MapPin size={rs(14)} color="#FF9F43" style={{ marginTop: rp(2) }} />
+                    <MapPin size={rs(14)} color="#FF5C00" style={{ marginTop: rp(2) }} />
                     <Text color="rgba(255,255,255,0.75)" fontSize={rf(13)} style={{ fontFamily: F.regular, flex: 1 }}>
-                      {bar.address}
+                      {fullAddress}
                     </Text>
                   </View>
                 </View>
               )}
-              {bar.openingHours && bar.openingHours.length > 1 && (
+
+              {/* Opening hours */}
+              {displayHours.length > 0 && (
                 <View style={{ marginTop: rp(14), paddingTop: rp(14), borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' }}>
                   <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: rp(8) }}>
-                    <Clock size={rs(14)} color="#FF9F43" style={{ marginTop: rp(2) }} />
+                    <Clock size={rs(14)} color="#FF5C00" style={{ marginTop: rp(2) }} />
                     <View style={{ flex: 1, gap: rp(3) }}>
-                      {bar.openingHours.map((h, i) => (
-                        <Text key={i} color="rgba(255,255,255,0.75)" fontSize={rf(12.5)} style={{ fontFamily: F.regular }}>
-                          {h}
-                        </Text>
+                      {displayHours.map((h, i) => (
+                        <Text key={i} color="rgba(255,255,255,0.75)" fontSize={rf(12.5)} style={{ fontFamily: F.regular }}>{h}</Text>
                       ))}
                     </View>
                   </View>
                 </View>
               )}
-              {(bar.phone || bar.website) && (
+
+              {/* Contact links */}
+              {(phone || website) && (
                 <View style={{ marginTop: rp(14), paddingTop: rp(14), borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)', gap: rp(10) }}>
-                  {bar.phone && (
-                    <TouchableOpacity activeOpacity={0.7} onPress={() => Linking.openURL(`tel:${bar.phone.replace(/\s+/g, '')}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8) }}>
+                  {phone && (
+                    <TouchableOpacity activeOpacity={0.7}
+                      onPress={() => Linking.openURL(`tel:${phone.replace(/\s+/g, '')}`)}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8) }}>
                       <Phone size={rs(14)} color="#3B82F6" />
-                      <Text color="#3B82F6" fontSize={rf(13)} fontWeight="600" style={{ fontFamily: F.semibold }}>{bar.phone}</Text>
+                      <Text color="#3B82F6" fontSize={rf(13)} fontWeight="600" style={{ fontFamily: F.semibold }}>{phone}</Text>
                     </TouchableOpacity>
                   )}
-                  {bar.website && (
-                    <TouchableOpacity activeOpacity={0.7} onPress={() => Linking.openURL(bar.website)} style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8) }}>
+                  {website && (
+                    <TouchableOpacity activeOpacity={0.7}
+                      onPress={() => Linking.openURL(website)}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8) }}>
                       <Globe size={rs(14)} color="#22C55E" />
-                      <Text color="#22C55E" fontSize={rf(13)} fontWeight="600" numberOfLines={1} style={{ fontFamily: F.semibold, flex: 1 }}>
-                        {bar.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                      <Text color="#22C55E" fontSize={rf(13)} fontWeight="600" numberOfLines={1}
+                        style={{ fontFamily: F.semibold, flex: 1 }}>
+                        {website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
                       </Text>
                     </TouchableOpacity>
                   )}
@@ -338,8 +384,8 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
                   <Text color="#FFFFFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold }}>Gallery</Text>
                 </View>
                 <View style={S.galleryCountBadge}>
-                  <Camera size={rs(11)} color="#FF9F43" />
-                  <Text color="#FF9F43" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>{gallery.length}</Text>
+                  <Camera size={rs(11)} color="#FF5C00" />
+                  <Text color="#FF5C00" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>{gallery.length}</Text>
                 </View>
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: rp(10) }}>
@@ -359,34 +405,32 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
             </View>
           )}
 
-          {/* === OSM ATTRIBUTION === */}
-          <View style={{ marginBottom: rp(24), paddingHorizontal: rp(20) }}>
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={() => bar.mapsUrl && Linking.openURL(bar.mapsUrl)}
-              style={{
-                backgroundColor: 'rgba(255,255,255,0.03)',
-                borderRadius: rs(14),
-                padding: rp(14),
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: rp(10),
-                borderWidth: 1,
-                borderColor: 'rgba(255,255,255,0.05)',
-              }}
-            >
-              <View style={{ width: rs(36), height: rs(36), borderRadius: rs(10), backgroundColor: 'rgba(255,159,67,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-                <MapPin size={rs(16)} color="#FF9F43" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text color="#FFFFFF" fontSize={rf(12.5)} fontWeight="700" style={{ fontFamily: F.semibold }}>View on OpenStreetMap</Text>
-                <Text color="rgba(255,255,255,0.5)" fontSize={rf(10.5)} style={{ fontFamily: F.regular, marginTop: rp(2) }}>
-                  Place data sourced from OpenStreetMap
-                </Text>
-              </View>
-              <ChevronRight size={rs(14)} color="rgba(255,255,255,0.4)" />
-            </TouchableOpacity>
-          </View>
+          {/* === OPEN IN MAPS === */}
+          {fullAddress || (bar.location?.coordinates?.[0] !== 0) ? (
+            <View style={{ marginBottom: rp(24), paddingHorizontal: rp(20) }}>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={handleGetDirections}
+                style={{
+                  backgroundColor: 'rgba(255,255,255,0.03)',
+                  borderRadius: rs(14), padding: rp(14),
+                  flexDirection: 'row', alignItems: 'center', gap: rp(10),
+                  borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)',
+                }}
+              >
+                <View style={{ width: rs(36), height: rs(36), borderRadius: rs(10), backgroundColor: 'rgba(255,159,67,0.12)', alignItems: 'center', justifyContent: 'center' }}>
+                  <Navigation size={rs(16)} color="#FF5C00" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text color="#FFFFFF" fontSize={rf(12.5)} fontWeight="700" style={{ fontFamily: F.semibold }}>Open in Maps</Text>
+                  <Text color="rgba(255,255,255,0.5)" fontSize={rf(10.5)} style={{ fontFamily: F.regular, marginTop: rp(2) }}>
+                    {fullAddress || 'Get directions'}
+                  </Text>
+                </View>
+                <ChevronRight size={rs(14)} color="rgba(255,255,255,0.4)" />
+              </TouchableOpacity>
+            </View>
+          ) : null}
 
         </View>
       </ScrollView>
@@ -400,9 +444,9 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
           </TouchableOpacity>
           <TouchableOpacity
             activeOpacity={0.8}
-            style={[S.callBtn, !(bar?.phone || bar?.phoneIntl) && { opacity: 0.5 }]}
+            style={[S.callBtn, !phone && { opacity: 0.5 }]}
             onPress={handleCall}
-            disabled={!(bar?.phone || bar?.phoneIntl)}
+            disabled={!phone}
           >
             <Phone size={rs(17)} color="#FFFFFF" />
             <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="800" style={{ fontFamily: F.bold }}>Call</Text>
@@ -443,7 +487,7 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
 const S = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#1A1D29',
+    backgroundColor: '#0E0E0E',
   },
 
   /* Hero - Modern Minimalistic */
@@ -451,7 +495,7 @@ const S = StyleSheet.create({
     height: rs(280),
     position: 'relative',
     overflow: 'hidden',
-    backgroundColor: '#252936',
+    backgroundColor: '#111111',
   },
   heroImg: {
     width: '100%',
@@ -513,7 +557,7 @@ const S = StyleSheet.create({
   },
   heroFallback: {
     height: rs(280),
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(14,14,14,0.6)',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -533,7 +577,7 @@ const S = StyleSheet.create({
   nameCard: {
     marginHorizontal: rp(18),
     marginTop: -rs(50),
-    backgroundColor: 'rgba(26,29,41,0.95)',
+    backgroundColor: 'rgba(14,14,14,0.97)',
     borderRadius: rs(16),
     padding: rp(18),
     borderWidth: 1,
@@ -546,7 +590,7 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(4),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
     paddingHorizontal: rp(10),
     paddingVertical: rp(5),
     borderRadius: rs(10),
@@ -555,7 +599,7 @@ const S = StyleSheet.create({
     width: rs(5),
     height: rs(5),
     borderRadius: rs(3),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
   },
 
   /* Section header - Cleaner */
@@ -569,7 +613,7 @@ const S = StyleSheet.create({
     width: rs(4),
     height: rs(20),
     borderRadius: rs(2),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
   },
 
   /* Info Pills - Modern */
@@ -577,7 +621,7 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(6),
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(14,14,14,0.6)',
     borderRadius: rs(12),
     paddingHorizontal: rp(12),
     paddingVertical: rp(10),
@@ -594,19 +638,19 @@ const S = StyleSheet.create({
 
   /* About Card - Modern */
   aboutCard: {
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(14,14,14,0.6)',
     borderRadius: rs(14),
     padding: rp(16),
     borderWidth: 1,
     borderLeftWidth: 3,
     borderColor: 'rgba(255,159,67,0.15)',
-    borderLeftColor: '#FF9F43',
+    borderLeftColor: '#FF5C00',
   },
 
   /* Amenities - Modern Cards */
   amenityItem: {
     alignItems: 'center',
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(14,14,14,0.6)',
     borderRadius: rs(14),
     paddingVertical: rp(14),
     paddingHorizontal: rp(6),
@@ -664,7 +708,7 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(10),
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(14,14,14,0.6)',
     borderRadius: rs(14),
     paddingVertical: rp(14),
     paddingHorizontal: rp(14),
@@ -709,7 +753,7 @@ const S = StyleSheet.create({
     borderRadius: rs(8),
   },
   reviewCard: {
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(14,14,14,0.6)',
     borderRadius: rs(14),
     paddingVertical: rp(14),
     paddingHorizontal: rp(14),
@@ -720,7 +764,7 @@ const S = StyleSheet.create({
     width: rs(44),
     height: rs(44),
     borderRadius: rs(12),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -749,7 +793,7 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(18),
     paddingTop: rp(14),
     paddingBottom: safeBottom + rp(14),
-    backgroundColor: 'rgba(26,29,41,0.95)',
+    backgroundColor: 'rgba(14,14,14,0.97)',
     borderTopWidth: 1,
     borderTopColor: 'rgba(255,159,67,0.15)',
   },
@@ -761,7 +805,7 @@ const S = StyleSheet.create({
     flex: 1,
     height: rs(50),
     borderRadius: rs(14),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -771,7 +815,7 @@ const S = StyleSheet.create({
     flex: 1,
     height: rs(50),
     borderRadius: rs(14),
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(14,14,14,0.6)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -783,7 +827,7 @@ const S = StyleSheet.create({
   /* Modal - Modern */
   modalBg: {
     flex: 1,
-    backgroundColor: 'rgba(26,29,41,0.98)',
+    backgroundColor: 'rgba(14,14,14,0.98)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -820,6 +864,6 @@ const S = StyleSheet.create({
     borderColor: 'transparent',
   },
   modalThumbActive: {
-    borderColor: '#FF9F43',
+    borderColor: '#FF5C00',
   },
 });
