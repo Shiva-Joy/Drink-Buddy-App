@@ -10,6 +10,29 @@ const REFRESH_KEY = 'drinkbuddy_refresh';
 class ApiService {
   constructor() {
     this.baseUrl = BASE_URL;
+    this._sessionExpiredCallback = null;
+  }
+
+  /** Register a callback that fires when tokens can't be refreshed (forces re-login). */
+  onSessionExpired(cb) {
+    this._sessionExpiredCallback = cb;
+  }
+
+  _fireSessionExpired() {
+    if (this._sessionExpiredCallback) {
+      try { this._sessionExpiredCallback(); } catch {}
+    }
+  }
+
+  // Resolve a possibly-relative image URL into an absolute one.
+  // Handles: full http(s) URLs, data: URIs, file:// URIs, and relative paths
+  // like "/uploads/foo.jpg" by prefixing the API host.
+  resolveImageUrl(uri) {
+    if (!uri || typeof uri !== 'string') return null;
+    if (uri.startsWith('http://') || uri.startsWith('https://')) return uri;
+    if (uri.startsWith('data:') || uri.startsWith('file://')) return uri;
+    const host = this.baseUrl.replace(/\/api\/?$/, '');
+    return uri.startsWith('/') ? host + uri : host + '/' + uri;
   }
 
   setBaseUrl(url) {
@@ -80,6 +103,14 @@ class ApiService {
       const response = await fetch(`${this.baseUrl}${endpoint}`, config);
       clearTimeout(timeoutId);
 
+      // Render cold-start: 502/503/504 means service is waking up — retry silently
+      if ([502, 503, 504].includes(response.status) && retries < 4) {
+        const wait = 1500 * (retries + 1); // 1.5s, 3s, 4.5s, 6s
+        console.log(`[API] Server warming up (${response.status}) — retry ${retries + 1}/4 in ${wait}ms`);
+        await new Promise(r => setTimeout(r, wait));
+        return this.request(endpoint, { ...options, retries: retries + 1 });
+      }
+
       let data;
       try {
         data = await response.json();
@@ -94,6 +125,9 @@ class ApiService {
         if (refreshed) {
           return this.request(endpoint, options);
         }
+        // Refresh failed — tokens are invalid; clear them and signal logout
+        await this.clearTokens();
+        this._fireSessionExpired();
       }
 
       if (!response.ok) {
@@ -114,7 +148,15 @@ class ApiService {
         await new Promise(resolve => setTimeout(resolve, 1000 * (retries + 1)));
         return this.request(endpoint, { ...options, retries: retries + 1 });
       }
-      
+
+      // Cold-start gateway errors thrown from inside try block
+      if (error && [502, 503, 504].includes(error.status) && retries < 4) {
+        const wait = 1500 * (retries + 1);
+        console.log(`[API] Gateway ${error.status} — retry ${retries + 1}/4 in ${wait}ms`);
+        await new Promise(r => setTimeout(r, wait));
+        return this.request(endpoint, { ...options, retries: retries + 1 });
+      }
+
       if (error && error.status !== undefined) throw error;
       const errMsg = error?.message || '';
       const isTimeout = error?.name === 'AbortError' || errMsg.includes('aborted');
@@ -394,6 +436,69 @@ class ApiService {
     return result.data || result;
   }
 
+  async reactToMessage(messageId, emoji) {
+    const result = await this.request(`/chat/messages/${messageId}/react`, {
+      method: 'POST',
+      body: { emoji },
+      auth: true,
+    });
+    return result?.data || result;
+  }
+
+  async pinChatMessage(messageId) {
+    const result = await this.request(`/chat/messages/${messageId}/pin`, {
+      method: 'POST',
+      auth: true,
+    });
+    return result.data || result;
+  }
+
+  async searchChatMessages(friendId, query) {
+    const q = encodeURIComponent((query || '').trim());
+    const result = await this.request(`/chat/messages/${friendId}/search?q=${q}`, { auth: true });
+    return result?.data || result || { messages: [] };
+  }
+
+  // ===== GROUPS =====
+  async createGroup({ name, description, memberIds, image }) {
+    const res = await this.request('/groups', { method: 'POST', body: { name, description, memberIds, image }, auth: true });
+    return res?.data?.group || res?.data || res;
+  }
+  async listGroups() {
+    const res = await this.request('/groups', { auth: true });
+    return res?.data?.groups || res?.groups || [];
+  }
+  async getGroup(id) {
+    const res = await this.request(`/groups/${id}`, { auth: true });
+    return res?.data?.group || res?.data || res;
+  }
+  async updateGroup(id, payload) {
+    const res = await this.request(`/groups/${id}`, { method: 'PUT', body: payload, auth: true });
+    return res?.data?.group || res;
+  }
+  async deleteGroup(id) {
+    return this.request(`/groups/${id}`, { method: 'DELETE', auth: true });
+  }
+  async getGroupMessages(id) {
+    const res = await this.request(`/groups/${id}/messages`, { auth: true });
+    return res?.data?.messages || res?.messages || [];
+  }
+  // ===== PUBLIC VENDORS =====
+  async listPublicVendors(query = '') {
+    const q = query ? `?q=${encodeURIComponent(query)}` : '';
+    const result = await this.request(`/public-vendors${q}`);
+    return result?.data?.vendors || result?.vendors || [];
+  }
+  async getPublicVendor(id) {
+    const result = await this.request(`/public-vendors/${id}`);
+    return result?.data?.vendor || result;
+  }
+
+  async sendGroupMessage(id, payload) {
+    const res = await this.request(`/groups/${id}/messages`, { method: 'POST', body: payload, auth: true });
+    return res?.data?.message || res;
+  }
+
   async getConversations() {
     const result = await this.request('/chat/conversations', { auth: true });
     return result.data || result;
@@ -624,6 +729,20 @@ class ApiService {
   }
 
   // ===== ROOMS =====
+  async uploadRoomCover(uri) {
+    const token = await this.getToken();
+    const formData = new FormData();
+    formData.append('chatImage', { uri, name: 'room_cover.jpg', type: 'image/jpeg' });
+    const res = await fetch(`${this.baseUrl}/chat/upload-image`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: formData,
+    });
+    const json = await res.json();
+    if (!res.ok) throw { status: res.status, message: json.message || 'Cover upload failed' };
+    return json.data?.imageUri || json.imageUri || json.url;
+  }
+
   async createRoom(data) {
     const result = await this.request('/rooms/create', { method: 'POST', body: data, auth: true });
     return result.data || result;
@@ -756,6 +875,65 @@ class ApiService {
   // ===== HEALTH =====
   async healthCheck() {
     return this.request('/health');
+  }
+
+  // ===== FUNNY MESSAGES =====
+  async getActiveFunnyMessages() {
+    const result = await this.request('/funny-messages/active', { auth: true });
+    return result.data || result;
+  }
+
+  async getRandomFunnyMessage() {
+    const result = await this.request('/funny-messages/random', { auth: true });
+    return result.data || result;
+  }
+
+  // Public endpoint: pass the current drinkCount so the backend can filter
+  // messages by triggerAfterDrinks. Returns the message object directly, or
+  // null if no matching message / backend unavailable (silent failure).
+  async getRandomFunnyMessageByCount(drinkCount) {
+    try {
+      const n = Math.max(0, Number(drinkCount) || 0);
+      const result = await this.request(`/funny-messages/random?drinkCount=${n}`);
+      if (!result || result.success === false) return null;
+      return result.data || null;
+    } catch {
+      return null;
+    }
+  }
+
+  // ===== DRINK COMMENTS =====
+  async getDrinkComments(drinkId) {
+    try {
+      const result = await this.request(`/drink-comments/${encodeURIComponent(drinkId)}`);
+      return result?.data || { comments: [], total: 0, stats: { avg: 0, count: 0 } };
+    } catch {
+      return { comments: [], total: 0, stats: { avg: 0, count: 0 } };
+    }
+  }
+
+  async postDrinkComment(drinkId, payload) {
+    const result = await this.request(`/drink-comments/${encodeURIComponent(drinkId)}`, {
+      method: 'POST',
+      body: payload,
+      auth: true,
+    });
+    return result?.data?.comment || null;
+  }
+
+  async likeDrinkComment(drinkId, commentId) {
+    const result = await this.request(
+      `/drink-comments/${encodeURIComponent(drinkId)}/${commentId}/like`,
+      { method: 'POST', auth: true }
+    );
+    return result?.data || { likes: 0, liked: false };
+  }
+
+  async deleteDrinkComment(drinkId, commentId) {
+    return this.request(
+      `/drink-comments/${encodeURIComponent(drinkId)}/${commentId}`,
+      { method: 'DELETE', auth: true }
+    );
   }
 }
 

@@ -10,6 +10,14 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     checkAuth();
+
+    // When any API call gets an unrecoverable 401 (refresh token also invalid),
+    // force an immediate logout so the user is taken back to the login screen.
+    api.onSessionExpired(() => {
+      setUser(null);
+      setIsAuthenticated(false);
+      api.clearTokens().catch(() => {});
+    });
   }, []);
 
   const checkAuth = async () => {
@@ -29,6 +37,7 @@ export function AuthProvider({ children }) {
         const data = await api.getMe();
         if (data?.user) {
           setUser(data.user);
+          try { require('../services/notifications').registerForPush(); } catch {}
         } else {
           // Token invalid — force logout
           setIsAuthenticated(false);
@@ -56,6 +65,8 @@ export function AuthProvider({ children }) {
     if (data.user) {
       setUser(data.user);
       setIsAuthenticated(true);
+      // Fire-and-forget push registration
+      try { require('../services/notifications').registerForPush(); } catch {}
     }
     return data;
   };
@@ -73,10 +84,43 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
-    // Always clear state first so user sees logout immediately
+    // 1) Clear UI state immediately so the user sees logout right away
     setUser(null);
     setIsAuthenticated(false);
-    // Then try to clean up on backend (non-blocking)
+
+    // 2) Unregister this device's push token BEFORE clearing the auth token
+    //    (the unregister endpoint needs auth). Skip in Expo Go — module crashes there.
+    try {
+      const Constants = require('expo-constants').default;
+      const isExpoGo = Constants?.executionEnvironment === 'storeClient'
+        || Constants?.appOwnership === 'expo';
+      if (!isExpoGo) {
+        const Notifications = require('expo-notifications');
+        const projectId = Constants?.expoConfig?.extra?.eas?.projectId;
+        const tokenObj = await Notifications.getExpoPushTokenAsync(
+          projectId ? { projectId } : undefined
+        );
+        const token = tokenObj?.data;
+        if (token) {
+          await api.request('/push/unregister', {
+            method: 'POST',
+            body: { token },
+            auth: true,
+          });
+        }
+      }
+    } catch (e) {
+      // Optional — never block logout on push cleanup
+      console.log('[Auth] push unregister skipped:', e?.message);
+    }
+
+    // 3) Disconnect socket so we stop receiving live events as the old user
+    try {
+      const socketService = require('../services/socket').default;
+      socketService.disconnect?.();
+    } catch (e) { console.log('[Auth] socket disconnect skipped:', e?.message); }
+
+    // 4) Tell the backend to revoke the refresh token + clear local tokens
     try { await api.logout(); } catch (e) {
       console.warn('[Auth] Logout cleanup failed:', e?.message);
     }

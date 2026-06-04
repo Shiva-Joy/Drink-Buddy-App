@@ -9,7 +9,8 @@ import {
   Grape, Heart, ClipboardList, MessageCircle, ShoppingCart, Camera,
   Star, Map, Play, BarChart3, Zap, TrendingUp, Award, Clock,
   Sparkles, ArrowRight, GlassWater, Timer, Bell, ChevronRight,
-  Activity, Shield, Flame, Users, Plus, MapPin,
+  Activity, Shield, Flame, Users, Plus, MapPin, Compass,
+  PartyPopper,
 } from '@tamagui/lucide-icons';
 
 import { useAuth } from '../context/AuthContext';
@@ -22,20 +23,25 @@ import { safeTop, safeBottom, rs, rf, rp, wp, hp, isSmallDevice, isTablet, tabBa
 import SessionScreen from './SessionScreen';
 import CallScreen from './CallScreen';
 import ChatBotScreen from './ChatBotScreen';
+import ExploreScreen from './ExploreScreen';
+import DrinkDetailScreen from './DrinkDetailScreen';
 import { LinearGradient } from 'expo-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import BarsScreen from './BarsScreen';
 import BarsDetailsScreen from './BarsDetailsScreen';
+import VendorDetailScreen from './VendorDetailScreen';
+import { useFeatures } from '../hooks/useFeature';
+import FeatureDisabled from '../components/FeatureDisabled';
 import RoomCreateScreen from './RoomCreateScreen';
 import RoomScreen from './RoomScreen';
 import ProfileScreen from './ProfileScreen';
 import FriendsScreen from './FriendsScreen';
-import StoryViewerScreen from './StoryViewerScreen';
 import SessionHistoryScreen from './SessionHistoryScreen';
 import NotificationScreen from './NotificationScreen';
 import AchievementsScreen from './AchievementsScreen';
 import HealthReportScreen from './HealthReportScreen';
 import FavoritesScreen from './FavoritesScreen';
+import StoryViewerScreen from './StoryViewerScreen';
 import AllStoriesScreen from './AllStoriesScreen';
 import StoriesBar from '../components/StoriesBar';
 
@@ -44,15 +50,70 @@ import StoriesBar from '../components/StoriesBar';
    ═══════════════════════════════════════ */
 const TABS = [
   { key: 'Home', Icon: Home, label: 'Home' },
-  { key: 'Rooms', Icon: Users, label: 'Rooms' },
+  { key: 'Rooms', Icon: PartyPopper, label: 'Rooms' },
   { key: 'Add', Icon: Plus, label: '', isCenter: true },
   { key: 'Bars', Icon: Wine, label: 'Bars' },
-  { key: 'Profile', Icon: User, label: 'Profile' },
+  { key: 'Friends', Icon: Users, label: 'Friends' },
 ];
 
 /* ═══════════════════════════════════════
    ═══  FLOATING BOTTOM TAB BAR  ═══
    ═══════════════════════════════════════ */
+/* ─── Animated header icon — staggered entrance + idle pulse ─── */
+function HeaderIconBtn({ Icon, onPress, delay = 0, badgeCount = 0 }) {
+  const scale = useRef(new Animated.Value(0)).current;
+  const opacity = useRef(new Animated.Value(0)).current;
+  const pulse = useRef(new Animated.Value(1)).current;
+  const press = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    // Entrance — fade + scale-in
+    Animated.parallel([
+      Animated.timing(opacity, { toValue: 1, duration: 360, delay, useNativeDriver: true }),
+      Animated.spring(scale, { toValue: 1, tension: 110, friction: 7, delay, useNativeDriver: true }),
+    ]).start();
+    // Subtle continuous pulse
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1.04, duration: 1400, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 1, duration: 1400, useNativeDriver: true }),
+      ])
+    ).start();
+  }, []);
+
+  const handlePressIn = () => {
+    Animated.spring(press, { toValue: 0.92, tension: 300, friction: 12, useNativeDriver: true }).start();
+  };
+  const handlePressOut = () => {
+    Animated.spring(press, { toValue: 1, tension: 300, friction: 12, useNativeDriver: true }).start();
+  };
+
+  return (
+    <TouchableOpacity
+      activeOpacity={0.85}
+      onPress={onPress}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+    >
+      <Animated.View
+        style={[
+          S.headerIconBtn,
+          { opacity, transform: [{ scale: Animated.multiply(scale, Animated.multiply(pulse, press)) }] },
+        ]}
+      >
+        <Icon size={rs(18)} color="#FFFFFF" strokeWidth={2.5} />
+        {badgeCount > 0 && (
+          <View style={S.notifBadge}>
+            <Text color="#FFFFFF" fontSize={rf(9)} fontWeight="900" style={{ fontFamily: F.bold }}>
+              {badgeCount > 99 ? '99+' : badgeCount}
+            </Text>
+          </View>
+        )}
+      </Animated.View>
+    </TouchableOpacity>
+  );
+}
+
 function BottomTabBar({ activeIndex, onTabPress, user, onCenterPress }) {
   const scaleAnims = useRef(TABS.map((_, i) => new Animated.Value(i === 0 ? 1 : 0))).current;
   const bounceAnim = useRef(new Animated.Value(1)).current;
@@ -144,12 +205,12 @@ function BottomTabBar({ activeIndex, onTabPress, user, onCenterPress }) {
                 >
                   <tab.Icon
                     size={rs(24)}
-                    color={active ? '#FF9F43' : 'rgba(255,255,255,0.4)'}
+                    color={active ? '#FF5C00' : 'rgba(255,255,255,0.4)'}
                     strokeWidth={active ? 2.8 : 2.2}
                   />
                   <Animated.View style={{ opacity: scaleAnims[index] }}>
                     <Text 
-                      color={active ? '#FF9F43' : 'rgba(255,255,255,0.4)'}
+                      color={active ? '#FF5C00' : 'rgba(255,255,255,0.4)'}
                       fontSize={rf(9)} 
                       fontWeight="700"
                       marginTop={rp(4)}
@@ -174,6 +235,8 @@ function BottomTabBar({ activeIndex, onTabPress, user, onCenterPress }) {
 export default function HomeTabs({ onLogout }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [showAllActivity, setShowAllActivity] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
 
   // ── Keyboard tracking for picker ──
   const [pickerKbHeight, setPickerKbHeight] = useState(0);
@@ -202,11 +265,14 @@ export default function HomeTabs({ onLogout }) {
   const [currentRoom, setCurrentRoom] = useState(null);
   const roomDrinkCb = useRef(null);
   const [friendsOpen, setFriendsOpen] = useState(false);
-  const [allStoriesOpen, setAllStoriesOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [chatBotOpen, setChatBotOpen] = useState(false);
   const [chatBotFabVisible, setChatBotFabVisible] = useState(true);
+  const [exploreOpen, setExploreOpen] = useState(false);
+  const [selectedDrinkId, setSelectedDrinkId] = useState(null);
+  const [selectedDrink, setSelectedDrink] = useState(null);
 
   // ── Draggable FAB state ──
   const fabPos = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
@@ -261,9 +327,11 @@ export default function HomeTabs({ onLogout }) {
   const [achievementsOpen, setAchievementsOpen] = useState(false);
   const [healthReportOpen, setHealthReportOpen] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
+  const [allStoriesOpen, setAllStoriesOpen] = useState(false);
   const [storyViewer, setStoryViewer] = useState(null);
   const storiesRef = useRef(null);
   const { user, refreshUser } = useAuth();
+  const features = useFeatures();
   const [sessions, setSessions] = useState([]);
   const [allSessions, setAllSessions] = useState([]);
   const [notifCount, setNotifCount] = useState(0);
@@ -296,12 +364,16 @@ export default function HomeTabs({ onLogout }) {
   useEffect(() => {
     socketService.connect();
     const unsubIncoming = socketService.on('callIncoming', (data) => {
+      console.log('[Call] incoming →', data?.caller);
       setActiveCall({
         callId: data.callId,
         type: data.type,
         isIncoming: true,
-        callerName: `${data.caller.firstName} ${data.caller.lastName}`,
-        callerImage: data.caller.profileImage,
+        callerId: data.caller?._id,
+        callerName: `${data.caller?.firstName || ''} ${data.caller?.lastName || ''}`.trim() || 'User',
+        callerImage: data.caller?.profileImage || null,
+        callerEmoji: data.caller?.avatarEmoji || null,
+        callerColor: data.caller?.avatarColor || '#FF5C00',
       });
     });
     const unsubNotif = socketService.on('notification', () => {
@@ -335,6 +407,21 @@ export default function HomeTabs({ onLogout }) {
   const [lastMissedCall, setLastMissedCall] = useState(null);
 
   const handleCall = (friendOrCallData, type) => {
+    // Block calls in Expo Go — no native WebRTC available
+    try {
+      const { isWebRTCAvailable } = require('../services/webrtc');
+      const incoming = friendOrCallData?.isIncoming || friendOrCallData?.callId;
+      if (!isWebRTCAvailable() && !incoming) {
+        // Lazy use of Alert since useToast isn't wired here
+        require('react-native').Alert.alert(
+          'Calls unavailable in Expo Go',
+          'Voice and video calls require the installed app. Please install the latest APK to use this feature.',
+          [{ text: 'OK', style: 'default' }]
+        );
+        return;
+      }
+    } catch {}
+
     // Accept both call shapes:
     //  (a) ChatScreen/FriendsScreen: onCall(friend, 'audio'|'voice'|'video')
     //  (b) Legacy:                   onCall(callData) already with callId
@@ -344,11 +431,15 @@ export default function HomeTabs({ onLogout }) {
     let baseData;
     if (type) {
       const friend = friendOrCallData;
+      const friendUser = friend.user || friend; // some lists nest the user object
       baseData = {
-        receiverId: friend.id || friend._id,
-        receiverName: friend.name || `${friend.firstName || ''} ${friend.lastName || ''}`.trim(),
-        receiverImage: friend.profileImage,
-        receiverColor: friend.color || '#FF9F43',
+        receiverId: friendUser.id || friendUser._id || friend.id || friend._id,
+        receiverName: friend.name
+          || `${friendUser.firstName || friend.firstName || ''} ${friendUser.lastName || friend.lastName || ''}`.trim()
+          || 'User',
+        receiverImage: friendUser.profileImage || friend.profileImage || friend.image || null,
+        receiverEmoji: friendUser.avatarEmoji || friend.avatarEmoji || null,
+        receiverColor: friend.color || friendUser.avatarColor || friend.avatarColor || '#FF5C00',
         type: normalizeType(type),
         isIncoming: false,
       };
@@ -388,9 +479,15 @@ export default function HomeTabs({ onLogout }) {
         }
         return;
       }
-      // Server assigned a callId — update activeCall so CallScreen can emit/receive events
+      // Server assigned a callId — update activeCall so CallScreen can emit/receive events.
+      // Also pass through receiverOnline/delivered so the screen starts on the right status.
       if (res?.callId) {
-        setActiveCall(prev => prev ? { ...prev, callId: res.callId } : null);
+        setActiveCall(prev => prev ? {
+          ...prev,
+          callId: res.callId,
+          receiverOnline: !!res.receiverOnline,
+          delivered: !!res.delivered,
+        } : null);
       }
     });
   };
@@ -423,7 +520,15 @@ export default function HomeTabs({ onLogout }) {
       console.log('[HomeTabs] Parsed notification count:', count);
       setNotifCount(count);
     } catch (error) {
-      console.error('[HomeTabs] Error loading notification count:', error);
+      // 401 = session expired (AuthContext handles logout automatically)
+      // 0   = no network
+      // 502/503/504 = Render cold-start (already auto-retried in api layer)
+      const status = error?.status;
+      if (status && ![0, 401, 502, 503, 504].includes(status)) {
+        console.error('[HomeTabs] Error loading notification count:', error);
+      } else {
+        console.log('[HomeTabs] Notification count unavailable (status:', status, ')');
+      }
       setNotifCount(0);
     }
   }, []);
@@ -547,13 +652,19 @@ export default function HomeTabs({ onLogout }) {
   const isHome = activeTab === 'Home';
   const isBars = activeTab === 'Bars';
   const isRooms = activeTab === 'Rooms';
+  const isFriends = activeTab === 'Friends';
 
   // Call screen is rendered as an overlay at the root level (below),
   // not as an early return — this way ChatScreen / FriendsScreen keep
   // their state and don't unmount during the call.
 
   // ── Full-screen sub-screens ──
-  if (chatBotOpen) return <ChatBotScreen onBack={() => { setChatBotOpen(false); refreshChatBotToggle(); }} />;
+  if (chatBotOpen) {
+    if (!features.chatbot) return <FeatureDisabled feature="DrinkBot Support" description="The AI chat assistant is disabled for your account." onBack={() => setChatBotOpen(false)} />;
+    return <ChatBotScreen onBack={() => { setChatBotOpen(false); refreshChatBotToggle(); }} />;
+  }
+  if (selectedDrinkId) return <DrinkDetailScreen drinkId={selectedDrinkId} drink={selectedDrink} onBack={() => { setSelectedDrinkId(null); setSelectedDrink(null); }} />;
+  if (exploreOpen) return <ExploreScreen onBack={() => setExploreOpen(false)} onSelectDrink={(d) => { setSelectedDrink(d); setSelectedDrinkId(d.id); }} />;
   if (notifOpen) return <NotificationScreen onBack={() => { setNotifOpen(false); loadNotifCount(); }} onCountChange={setNotifCount} onOpenSessionHistory={() => { setNotifOpen(false); setHistoryOpen(true); }} />;
   if (allStoriesOpen) return <AllStoriesScreen onBack={() => { setAllStoriesOpen(false); refreshHomeData(); }} />;
   if (storyViewer) {
@@ -568,21 +679,22 @@ export default function HomeTabs({ onLogout }) {
       />
     );
   }
+
   if (favoritesOpen) return <FavoritesScreen onBack={() => { setFavoritesOpen(false); refreshHomeData(); }} onCall={handleCall} />;
-  if (achievementsOpen) return <AchievementsScreen onBack={() => setAchievementsOpen(false)} />;
+  if (achievementsOpen) {
+    if (!features.achievements) return <FeatureDisabled feature="Achievements" description="Badges and milestones are disabled for your account." onBack={() => setAchievementsOpen(false)} />;
+    return <AchievementsScreen onBack={() => setAchievementsOpen(false)} />;
+  }
   if (healthReportOpen) return <HealthReportScreen onBack={() => setHealthReportOpen(false)} />;
-  if (friendsOpen) return <FriendsScreen
-    onBack={() => { setFriendsOpen(false); setCallReturnFriend(null); setLastMissedCall(null); refreshHomeData(); }}
-    onCall={handleCall}
-    returnToFriend={callReturnFriend}
-    missedCall={lastMissedCall}
-    onMissedCallShown={() => setLastMissedCall(null)}
-    onViewStory={(group, index, allGroups, refreshCb) => {
-      setStoryViewer({ groups: allGroups || [group], index: Math.max(0, index), refreshCb });
-    }}
-  />;
+  // NOTE: friendsOpen is intentionally NOT an early return.
+  // It must stay inside the main return so the activeCall overlay (CallScreen)
+  // can render on top when the user taps call from ChatScreen.
   if (historyOpen) return <SessionHistoryScreen onBack={() => { setHistoryOpen(false); refreshHomeData(); }} />;
-  if (sessionOpen) return <SessionScreen drinkType={selectedDrinkType} brand={selectedBrand} onBack={() => { setSessionOpen(false); refreshHomeData(); }} />;
+  if (profileOpen) return <ProfileScreen onBack={() => setProfileOpen(false)} onLogout={onLogout} />;
+  if (sessionOpen) {
+    if (!features.sessions) return <FeatureDisabled feature="Drinking Sessions" description="Creating drinking sessions is disabled for your account." onBack={() => setSessionOpen(false)} />;
+    return <SessionScreen drinkType={selectedDrinkType} brand={selectedBrand} onBack={() => { setSessionOpen(false); refreshHomeData(); }} />;
+  }
 
   // ── Computed stats ──
   const greetHr = new Date().getHours();
@@ -597,17 +709,31 @@ export default function HomeTabs({ onLogout }) {
   }).length;
 
   const activityItems = [
-    { title: 'Health Report', Icon: Activity, count: '', color: '#22C55E', bg: 'rgba(34,197,94,0.15)', sub: 'BAC · risk · tips', action: () => setHealthReportOpen(true) },
-    { title: 'Favorites', Icon: Heart, count: String(favCount), color: '#FF9F43', bg: 'rgba(255,159,67,0.15)', sub: 'Your saved places', action: () => setFavoritesOpen(true) },
-    { title: 'Achievements', Icon: Award, count: String(Math.min(computedTotalSessions, 10)), color: '#FFB347', bg: 'rgba(255,179,71,0.15)', sub: 'Badges & rewards', action: () => setAchievementsOpen(true) },
+    { title: 'Health Report', Icon: Activity,      count: '',                                         color: '#22C55E', bg: 'rgba(34,197,94,0.15)',   sub: 'BAC · risk · tips',  action: () => setHealthReportOpen(true)  },
+    { title: 'Favorites',     Icon: Heart,          count: String(favCount),                           color: '#FF5C00', bg: 'rgba(255,159,67,0.15)', sub: 'Your saved places',  action: () => setFavoritesOpen(true)     },
+    { title: 'Achievements',  Icon: Award,          count: String(Math.min(computedTotalSessions, 10)),color: '#FF7A2E', bg: 'rgba(255,179,71,0.15)', sub: 'Badges & rewards',   action: () => setAchievementsOpen(true)  },
+    { title: 'History',       Icon: ClipboardList,  count: String(allSessions.length),                 color: '#60A5FA', bg: 'rgba(96,165,250,0.15)', sub: `${allSessions.length} sessions`, action: () => setHistoryOpen(true) },
   ];
 
   const renderContent = () => {
     if (isHome) {
-      const shortcuts = [
-        { label: 'Room', Icon: Users, color: '#FF9F43', action: () => setActiveIndex(1) },
-        { label: 'Bars', Icon: MapPin, color: '#3B82F6', action: () => setActiveIndex(3) },
-        { label: 'Friends', Icon: Users, color: '#FF9F43', action: () => setFriendsOpen(true) },
+
+      const openDrinkPicker = () => {
+        setPickerOpen(true);
+        Animated.spring(pickerAnim, { toValue: 1, tension: 65, friction: 11, useNativeDriver: true }).start();
+      };
+
+      const QUICK_ACTIONS = [
+        { label: 'Session',  Icon: Wine,        color: '#FF5C00', sub: 'Track your drinks',    action: openDrinkPicker          },
+        { label: 'Rooms',    Icon: PartyPopper, color: '#A78BFA', sub: 'Join a drink room',    action: () => setActiveIndex(1)  },
+        { label: 'Bars',     Icon: MapPin,      color: '#3B82F6', sub: 'Find nearby bars',     action: () => setActiveIndex(3)  },
+        { label: 'Friends',  Icon: Users,       color: '#10B981', sub: 'Chat & call friends',  action: () => setFriendsOpen(true) },
+      ];
+
+      const VENDORS = [
+        { id:'v1', name:'Sunset Rooftop Bar', category:'Rooftop Lounge', rating:4.9, reviews:2103, city:'Delhi',  priceLevel:'$$$', cover:'https://images.unsplash.com/photo-1572116469696-31de0f17cc34?w=800&h=400&fit=crop', rank:1, accent:'#FBBF24', accent2:'#F59E0B', tag:'CHAMPION' },
+        { id:'v2', name:'The Velvet Cork',    category:'Wine Bar',        rating:4.8, reviews:1247, city:'Mumbai', priceLevel:'$$',  cover:'https://images.unsplash.com/photo-1546171753-97d7676e4602?w=800&h=400&fit=crop', rank:2, accent:'#A78BFA', accent2:'#8B5CF6', tag:'ELITE'    },
+        { id:'v3', name:'Garden Tap House',   category:'Beer Garden',     rating:4.7, reviews:1432, city:'Goa',    priceLevel:'$$',  cover:'https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=800&h=400&fit=crop', rank:3, accent:'#FF5C00', accent2:'#FF3D00', tag:'TOP PICK'  },
       ];
 
       const recentActivity = sessions.slice(0, 4).map((s, i) => {
@@ -621,61 +747,79 @@ export default function HomeTabs({ onLogout }) {
         else if (diffMins < 60) timeAgo = `${diffMins}m ago`;
         else if (diffHrs < 24) timeAgo = `${diffHrs}h ago`;
         else timeAgo = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-
         const emojis = ['🍷', '🍺', '🥃', '🍸'];
         return {
           id: s._id || String(i),
           emoji: emojis[i % emojis.length],
-          text: `${s.alcoholType || 'Drink'} session${s.drinkCount ? ` - ${s.drinkCount} drinks` : ''}`,
+          text: `${s.alcoholType || 'Drink'} session${s.drinkCount ? ` · ${s.drinkCount} drinks` : ''}`,
           time: timeAgo,
           action: () => setHistoryOpen(true),
         };
       });
 
+      // Profile avatar renderer
+      const avatarImgUri = user?.profileImage
+        ? (user.profileImage.startsWith('http') ? user.profileImage : `${api.baseUrl.replace('/api', '')}${user.profileImage}`)
+        : null;
+      const renderAvatar = () => {
+        if (avatarImgUri) return <Image source={{ uri: avatarImgUri }} style={S.profileAvatarImage} resizeMode="cover" />;
+        if (user?.avatarEmoji || user?.emoji) return <Text style={S.profileAvatarEmoji}>{user.avatarEmoji || user.emoji}</Text>;
+        return <View style={S.profileAvatarFallback}><User size={rs(20)} color="#FF5C00" strokeWidth={2.5} /></View>;
+      };
+
       return (
         <ScrollView flex={1} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: safeBottom + tabBarHeight + rp(30) }}>
 
-          {/* ═══ HEADER - Compact Clean Design ═══ */}
+          {/* ══════════════════════════════════════
+              HEADER — avatar + greeting + icons
+          ══════════════════════════════════════ */}
           <Animated.View style={[S.headerWrap, { opacity: headerFade }]}>
-            {/* Minimal Background */}
             <View style={S.headerBg}>
               <View style={S.headerGradientBase} />
               <View style={S.headerGlowOrb1} />
               <View style={S.headerGlowOrb2} />
             </View>
-            
-            {/* Content Layer */}
             <View style={S.headerContent}>
               <View style={S.headerRow}>
-                {/* Left: Greeting */}
-                <View style={{ flex: 1 }}>
-                  <Text 
-                    color="rgba(255,159,67,0.9)" 
-                    fontSize={rf(10)} 
-                    fontWeight="700" 
-                    letterSpacing={1.2} 
-                    marginBottom={rp(4)}
-                    style={{ fontFamily: F.bold, textTransform: 'uppercase' }}
-                  >
-                    {greeting}
-                  </Text>
-                  <Text 
-                    color="#FFFFFF" 
-                    fontSize={rf(22)} 
-                    fontWeight="900" 
-                    letterSpacing={-0.5} 
-                    style={{ 
-                      fontFamily: F.bold,
-                      textShadowColor: 'rgba(0,0,0,0.3)',
-                      textShadowOffset: { width: 0, height: 2 },
-                      textShadowRadius: 4,
-                    }}
-                  >
-                    Hey, {user?.firstName || 'Friend'}! {greetEmoji}
-                  </Text>
-                </View>
+                {/* Avatar + greeting (taps to profile) */}
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={() => setProfileOpen(true)}
+                  style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}
+                >
+                  <View style={S.profileAvatarOuter}>
+                    <LinearGradient
+                      colors={['#FF7A2E', '#FF5C00', '#FF3D00']}
+                      style={S.profileAvatarRing}
+                      start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+                    />
+                    <View style={S.profileAvatarInner}>{renderAvatar()}</View>
+                    <View style={S.profileBadge}><View style={S.profileBadgeDot} /></View>
+                  </View>
+                  <View style={{ marginLeft: rp(12) }}>
+                    <Text
+                      color="rgba(255,159,67,0.9)"
+                      fontSize={rf(10)}
+                      fontWeight="700"
+                      letterSpacing={1.2}
+                      marginBottom={rp(2)}
+                      style={{ fontFamily: F.bold, textTransform: 'uppercase' }}
+                    >
+                      {greeting} {greetEmoji}
+                    </Text>
+                    <Text
+                      color="#FFFFFF"
+                      fontSize={rf(20)}
+                      fontWeight="900"
+                      letterSpacing={-0.4}
+                      style={{ fontFamily: F.bold }}
+                    >
+                      Hey, {user?.firstName || 'Friend'}!
+                    </Text>
+                  </View>
+                </TouchableOpacity>
 
-                {/* Right: Action Buttons */}
+                {/* Notification icon buttons */}
                 <View style={S.headerActions}>
                   <TouchableOpacity activeOpacity={0.7} onPress={() => setFriendsOpen(true)}>
                     <View style={S.headerIconBtn}>
@@ -689,7 +833,6 @@ export default function HomeTabs({ onLogout }) {
                       )}
                     </View>
                   </TouchableOpacity>
-                  
                   <TouchableOpacity activeOpacity={0.7} onPress={() => setNotifOpen(true)}>
                     <View style={S.headerIconBtn}>
                       <Bell size={rs(18)} color="#FFFFFF" strokeWidth={2.5} />
@@ -707,20 +850,73 @@ export default function HomeTabs({ onLogout }) {
             </View>
           </Animated.View>
 
-          {/* ═══ STORIES SECTION ═══ */}
-          <Animated.View style={[S.sectionWrap, { opacity: cardsFade, marginTop: rp(16) }]}>
-            <View style={S.sectionHeader}>
-              <View style={S.sectionDot} />
-              <Text color="#FFFFFF" fontSize={rf(16)} fontWeight="800" style={{ fontFamily: F.bold }}>
+          {/* ══════════════════════════════════════
+              STORIES
+          ══════════════════════════════════════ */}
+          <Animated.View style={{
+            opacity: cardsFade,
+            marginTop: rp(20),
+            marginHorizontal: rp(18),
+            borderRadius: rs(20),
+            backgroundColor: 'rgba(255,255,255,0.04)',
+            borderWidth: 1,
+            borderColor: 'rgba(255,255,255,0.07)',
+            overflow: 'hidden',
+          }}>
+            {/* Header row */}
+            <View style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              paddingHorizontal: rp(16),
+              paddingTop: rp(14),
+              paddingBottom: rp(10),
+            }}>
+              {/* Animated accent bar */}
+              <View style={{
+                width: rs(3),
+                height: rs(16),
+                borderRadius: rs(2),
+                backgroundColor: '#FF5C00',
+                marginRight: rp(10),
+                shadowColor: '#FF5C00',
+                shadowOffset: { width: 0, height: 0 },
+                shadowOpacity: 0.8,
+                shadowRadius: 6,
+              }} />
+              <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="800" style={{ fontFamily: F.bold, letterSpacing: 0.2 }}>
                 Stories
               </Text>
-              <View style={{ flex: 1 }} />
-              <TouchableOpacity activeOpacity={0.7} onPress={() => setAllStoriesOpen(true)}>
-                <Text color="#FF9F43" fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>
-                  View All
-                </Text>
-              </TouchableOpacity>
+              {/* Live dot */}
+              <View style={{
+                marginLeft: rp(8),
+                flexDirection: 'row',
+                alignItems: 'center',
+                backgroundColor: 'rgba(16,185,129,0.12)',
+                borderRadius: rs(10),
+                paddingHorizontal: rp(7),
+                paddingVertical: rp(3),
+                borderWidth: 1,
+                borderColor: 'rgba(16,185,129,0.25)',
+              }}>
+                <View style={{
+                  width: rs(5),
+                  height: rs(5),
+                  borderRadius: rs(3),
+                  backgroundColor: '#10B981',
+                  marginRight: rp(4),
+                  shadowColor: '#10B981',
+                  shadowOffset: { width: 0, height: 0 },
+                  shadowOpacity: 1,
+                  shadowRadius: 4,
+                }} />
+                <Text color="#10B981" fontSize={rf(9)} fontWeight="800" style={{ fontFamily: F.bold, letterSpacing: 0.8 }}>LIVE</Text>
+              </View>
             </View>
+
+            {/* Divider */}
+            <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginHorizontal: rp(16) }} />
+
+            {/* StoriesBar */}
             <StoriesBar
               ref={storiesRef}
               onViewStory={(group, index, allGroups, refreshCb) => {
@@ -729,111 +925,194 @@ export default function HomeTabs({ onLogout }) {
             />
           </Animated.View>
 
-          {/* ═══ STATS ROW - Compact Horizontal Design ═══ */}
-          <Animated.View style={[S.statsRow, { opacity: cardsFade }]}>
-            {[
-              { n: computedTotalSessions, l: 'Sessions', c: '#FF9F43', Icon: Wine },
-              { n: computedTotalDrinks, l: 'Drinks', c: '#3B82F6', Icon: GlassWater },
-              { n: weekSessions, l: 'Week', c: '#FFB347', Icon: Flame },
-              { n: friendCount, l: 'Friends', c: '#10B981', Icon: Users },
-            ].map(({ n, l, c, Icon }, idx) => (
-              <View key={l} style={S.statItem}>
-                <View style={[S.statIconSmall, { backgroundColor: `${c}12` }]}>
-                  <Icon size={rs(16)} color={c} strokeWidth={2.5} />
+          {/* ══ STATS STRIP ══ */}
+          <Animated.View style={{ opacity: cardsFade, marginTop: rp(20) }}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingLeft: rp(18), paddingRight: rp(8), gap: rp(10), paddingVertical: rp(4) }}
+            >
+              {[
+                { n: computedTotalSessions, l: 'Sessions',  c: '#FF5C00', Icon: Wine,       bg: 'rgba(255,159,67,0.12)'  },
+                { n: computedTotalDrinks,   l: 'Drinks',    c: '#60A5FA', Icon: GlassWater, bg: 'rgba(96,165,250,0.12)'  },
+                { n: weekSessions,          l: 'This Week', c: '#A78BFA', Icon: Flame,      bg: 'rgba(167,139,250,0.12)' },
+                { n: friendCount,           l: 'Friends',   c: '#34D399', Icon: Users,      bg: 'rgba(52,211,153,0.12)'  },
+              ].map(({ n, l, c, Icon, bg }) => (
+                <View key={l} style={[newS.statPill, { backgroundColor: bg, borderColor: `${c}30` }]}>
+                  <View style={[newS.statPillIcon, { backgroundColor: `${c}25` }]}>
+                    <Icon size={rs(16)} color={c} strokeWidth={2.5} />
+                  </View>
+                  <Text color="#FFFFFF" fontSize={rf(22)} fontWeight="900" style={{ fontFamily: F.bold, letterSpacing: -0.5, marginTop: rp(8) }}>{n}</Text>
+                  <Text color="rgba(255,255,255,0.4)" fontSize={rf(9)} fontWeight="600" marginTop={rp(3)} style={{ fontFamily: F.medium }}>{l}</Text>
                 </View>
-                <Text color="#FFFFFF" fontSize={rf(18)} fontWeight="900" marginTop={rp(6)} style={{ fontFamily: F.bold }}>{n}</Text>
-                <Text color="rgba(255,255,255,0.5)" fontSize={rf(9)} fontWeight="600" marginTop={rp(2)} style={{ fontFamily: F.medium }}>{l}</Text>
+              ))}
+            </ScrollView>
+          </Animated.View>
+
+          {/* ══════════════════════════════════════
+              TOP RATED VENUES — vendor profile cards
+          ══════════════════════════════════════ */}
+          <View style={{ marginTop: rp(26) }}>
+            <View style={[S.sectionHeader, S.sectionWrap]}>
+              <View style={S.sectionDot} />
+              <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="800" style={{ fontFamily: F.bold }}>Top Rated Venues</Text>
+              <View style={S.trendingChip}>
+                <TrendingUp size={rs(9)} color="#FF5C00" strokeWidth={3} />
+                <Text color="#FF5C00" fontSize={rf(9)} fontWeight="800" marginLeft={rp(3)} style={{ fontFamily: F.bold, letterSpacing: 0.8 }}>HOT</Text>
               </View>
-            ))}
-          </Animated.View>
-
-          {/* Live session card removed — session is now fullscreen only */}
-
-          {/* ═══ QUICK ACCESS - Modern Cards ═══ */}
-          <Animated.View style={[S.sectionWrap, { opacity: cardsFade, transform: [{ translateY: cardsFade.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }], marginTop: rp(20) }]}>
-            <View style={S.sectionHeader}>
-              <View style={S.sectionDot} />
-              <Text color="#FFFFFF" fontSize={rf(16)} fontWeight="800" style={{ fontFamily: F.bold }}>
-                Quick Access
-              </Text>
+              <View style={{ flex: 1 }} />
             </View>
-            <View style={S.quickAccessGrid}>
-              {shortcuts.map(({ label, Icon, color, action }) => (
-                <TouchableOpacity key={label} activeOpacity={0.75} onPress={action} style={S.quickAccessCard}>
-                  <View style={[S.quickAccessIconWrap, { backgroundColor: `${color}15` }]}>
-                    <View style={[S.quickAccessIconGlow, { backgroundColor: `${color}08` }]} />
-                    <Icon size={rs(24)} color={color} strokeWidth={2.5} />
-                  </View>
-                  <Text color="#FFFFFF" fontSize={rf(12)} fontWeight="700" textAlign="center" marginTop={rp(8)} style={{ fontFamily: F.bold }}>
-                    {label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </Animated.View>
-
-          {/* ═══ FEATURED - Premium Cards ═══ */}
-          <View style={[S.sectionWrap, { marginTop: rp(24) }]}>
-            <View style={S.sectionHeader}>
-              <View style={S.sectionDot} />
-              <Text color="#FFFFFF" fontSize={rf(16)} fontWeight="800" style={{ fontFamily: F.bold }}>
-                Featured
-              </Text>
-            </View>
-            <View style={S.featuredGrid}>
-              {activityItems.map(({ title, Icon, count, color, bg, sub, action }) => (
-                <TouchableOpacity key={title} activeOpacity={0.75} onPress={action} style={S.featuredCard}>
-                  <View style={S.featuredCardBg} />
-                  <View style={S.featuredHeader}>
-                    <View style={[S.featuredIconCircle, { backgroundColor: `${color}15` }]}>
-                      <Icon size={rs(20)} color={color} strokeWidth={2.5} />
-                    </View>
-                    {count !== '0' && (
-                      <View style={[S.featuredBadge, { backgroundColor: color }]}>
-                        <Text color="#FFFFFF" fontSize={rf(11)} fontWeight="900" style={{ fontFamily: F.bold }}>{count}</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingLeft: rp(18), paddingRight: rp(8), gap: rp(14), paddingVertical: rp(4) }}
+              decelerationRate="fast"
+              snapToInterval={rs(248) + rp(14)}
+              snapToAlignment="start"
+            >
+              {VENDORS.map(v => (
+                <TouchableOpacity
+                  key={v.id}
+                  activeOpacity={0.9}
+                  onPress={() => setActiveIndex(3)}
+                  style={S.vendorCardWrap}
+                >
+                  <View style={[S.vendorCardGlow, { shadowColor: v.accent }]} />
+                  <View style={S.vendorCard}>
+                    <Image source={{ uri: v.cover }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+                    <LinearGradient
+                      colors={['rgba(0,0,0,0.45)', 'transparent', 'rgba(0,0,0,0.2)', 'rgba(0,0,0,0.95)']}
+                      locations={[0, 0.28, 0.55, 1]}
+                      style={StyleSheet.absoluteFill}
+                    />
+                    <LinearGradient
+                      colors={['transparent', `${v.accent}28`]}
+                      style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: rs(60) }}
+                    />
+                    <View style={S.vendorTopRow}>
+                      <LinearGradient
+                        colors={[v.accent, v.accent2]}
+                        start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+                        style={S.vendorRankMedal}
+                      >
+                        <Award size={rs(10)} color="#100A03" fill="#100A03" strokeWidth={3} />
+                        <Text color="#100A03" fontSize={rf(10)} fontWeight="900" marginLeft={rp(4)} style={{ fontFamily: F.bold }}>
+                          #{v.rank} {v.tag}
+                        </Text>
+                      </LinearGradient>
+                      <View style={S.vendorRatingPill}>
+                        <Star size={rs(9)} color="#FBBF24" fill="#FBBF24" strokeWidth={0} />
+                        <Text color="#FBBF24" fontSize={rf(11)} fontWeight="800" marginLeft={rp(3)} style={{ fontFamily: F.bold }}>{v.rating}</Text>
                       </View>
-                    )}
-                  </View>
-                  <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="800" marginTop={rp(12)} style={{ fontFamily: F.bold }}>{title}</Text>
-                  <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} marginTop={rp(4)} numberOfLines={1} style={{ fontFamily: F.regular }}>{sub}</Text>
-                  <View style={S.featuredArrow}>
-                    <ArrowRight size={rs(14)} color="rgba(255,255,255,0.3)" />
+                    </View>
+                    <View style={S.vendorOpenPill}>
+                      <View style={S.vendorOpenDot} />
+                      <Text color="#10B981" fontSize={rf(9)} fontWeight="800" marginLeft={rp(5)} style={{ fontFamily: F.bold, letterSpacing: 0.8 }}>OPEN NOW</Text>
+                    </View>
+                    <View style={S.vendorBody}>
+                      <LinearGradient
+                        colors={['transparent', 'rgba(0,0,0,0.6)']}
+                        style={{ borderRadius: rs(12), padding: rp(10) }}
+                        start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }}
+                      >
+                        <Text color={v.accent} fontSize={rf(9)} fontWeight="800" style={{ fontFamily: F.bold, letterSpacing: 1, marginBottom: rp(3) }}>
+                          {v.category.toUpperCase()} · {v.priceLevel}
+                        </Text>
+                        <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="900" numberOfLines={1} style={{ fontFamily: F.bold, marginBottom: rp(6) }}>
+                          {v.name}
+                        </Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, gap: rp(4) }}>
+                            <MapPin size={rs(10)} color="rgba(255,255,255,0.6)" strokeWidth={2.5} />
+                            <Text color="rgba(255,255,255,0.6)" fontSize={rf(10)} numberOfLines={1} style={{ fontFamily: F.regular, flex: 1 }}>
+                              {v.city} · {(v.reviews / 1000).toFixed(1)}k reviews
+                            </Text>
+                          </View>
+                          <LinearGradient
+                            colors={[v.accent, v.accent2]}
+                            start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+                            style={S.vendorArrowBtn}
+                          >
+                            <ArrowRight size={rs(13)} color="#100A03" strokeWidth={3} />
+                          </LinearGradient>
+                        </View>
+                      </LinearGradient>
+                    </View>
                   </View>
                 </TouchableOpacity>
               ))}
-            </View>
+            </ScrollView>
           </View>
 
-          {/* ═══ RECENT ACTIVITY - Enhanced List ═══ */}
-          <View style={[S.sectionWrap, { marginTop: rp(24) }]}>
+          {/* ══ EXPLORE FEATURES — horizontal scroll ══ */}
+          <View style={{ marginTop: rp(26) }}>
+            <View style={[S.sectionHeader, S.sectionWrap]}>
+              <View style={S.sectionDot} />
+              <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="800" style={{ fontFamily: F.bold }}>Explore Features</Text>
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingLeft: rp(18), paddingRight: rp(8), gap: rp(12), paddingVertical: rp(4) }}
+            >
+              {activityItems.map(({ title, Icon, count, color, sub, action }) => (
+                <TouchableOpacity key={title} activeOpacity={0.75} onPress={action} style={newS.featureCard}>
+                  <LinearGradient
+                    colors={[`${color}20`, `${color}08`]}
+                    start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }}
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: rs(2), backgroundColor: color, opacity: 0.9, borderTopLeftRadius: rs(18), borderTopRightRadius: rs(18) }} />
+                  <View style={[newS.featureIconWrap, { backgroundColor: `${color}22` }]}>
+                    <Icon size={rs(26)} color={color} strokeWidth={2.5} />
+                  </View>
+                  {count !== '' && count !== '0' && (
+                    <View style={[newS.featureCountBadge, { backgroundColor: color }]}>
+                      <Text color="#FFFFFF" fontSize={rf(10)} fontWeight="900" style={{ fontFamily: F.bold }}>{count}</Text>
+                    </View>
+                  )}
+                  <Text color="#FFFFFF" fontSize={rf(13)} fontWeight="800" marginTop={rp(14)} style={{ fontFamily: F.bold }}>{title}</Text>
+                  <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} marginTop={rp(3)} numberOfLines={2} style={{ fontFamily: F.regular }}>{sub}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: rp(14) }}>
+                    <Text color={color} fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>Open</Text>
+                    <ArrowRight size={rs(11)} color={color} strokeWidth={2.5} />
+                  </View>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+
+          {/* ══ RECENT SESSIONS ══ */}
+          <View style={[S.sectionWrap, { marginTop: rp(26), marginBottom: rp(8) }]}>
             <View style={S.sectionHeader}>
               <View style={S.sectionDot} />
-              <Text color="#FFFFFF" fontSize={rf(16)} fontWeight="800" style={{ fontFamily: F.bold }}>
-                Recent Activity
-              </Text>
+              <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="800" style={{ fontFamily: F.bold }}>Recent Sessions</Text>
               <View style={{ flex: 1 }} />
               <TouchableOpacity activeOpacity={0.7} onPress={() => setHistoryOpen(true)}>
                 <View style={S.seeAllBtn}>
-                  <Text color="#FF9F43" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>See All</Text>
-                  <ChevronRight size={rs(12)} color="#FF9F43" />
+                  <Text color="#FF5C00" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>See All</Text>
+                  <ChevronRight size={rs(12)} color="#FF5C00" />
                 </View>
               </TouchableOpacity>
             </View>
             {recentActivity.length > 0 ? (
-              <View style={S.activityList}>
-                {recentActivity.map((item, i) => (
-                  <TouchableOpacity key={item.id} activeOpacity={0.7} onPress={item.action}>
-                    <View style={[S.activityItem, i < recentActivity.length - 1 && S.activityItemBorder]}>
-                      <View style={S.activityEmoji}>
-                        <Text fontSize={rs(18)}>{item.emoji}</Text>
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text color="#FFFFFF" fontSize={rf(13)} fontWeight="600" style={{ fontFamily: F.semibold }}>{item.text}</Text>
-                        <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} marginTop={rp(2)} style={{ fontFamily: F.regular }}>{item.time}</Text>
-                      </View>
-                      <View style={S.activityChevron}>
-                        <ChevronRight size={rs(14)} color="rgba(255,159,67,0.5)" />
-                      </View>
+              <View style={{ gap: rp(10) }}>
+                {recentActivity.map((item) => (
+                  <TouchableOpacity key={item.id} activeOpacity={0.7} onPress={item.action} style={newS.sessionItem}>
+                    <LinearGradient
+                      colors={['rgba(255,159,67,0.08)', 'transparent']}
+                      start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+                      style={StyleSheet.absoluteFill}
+                    />
+                    <View style={newS.sessionItemIcon}>
+                      <Text style={{ fontSize: rf(20) }}>{item.emoji}</Text>
+                    </View>
+                    <View style={{ flex: 1, marginLeft: rp(14) }}>
+                      <Text color="#FFFFFF" fontSize={rf(13)} fontWeight="600" style={{ fontFamily: F.semibold }} numberOfLines={1}>{item.text}</Text>
+                      <Text color="rgba(255,255,255,0.35)" fontSize={rf(10)} marginTop={rp(3)} style={{ fontFamily: F.regular }}>{item.time}</Text>
+                    </View>
+                    <View style={newS.sessionItemArrow}>
+                      <ChevronRight size={rs(14)} color="rgba(255,159,67,0.5)" strokeWidth={2.5} />
                     </View>
                   </TouchableOpacity>
                 ))}
@@ -841,10 +1120,19 @@ export default function HomeTabs({ onLogout }) {
             ) : (
               <View style={S.emptyActivity}>
                 <View style={S.emptyIconWrap}>
-                  <Wine size={rs(24)} color="rgba(255,159,67,0.5)" />
+                  <Wine size={rs(28)} color="rgba(255,159,67,0.5)" />
                 </View>
-                <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700" marginTop={rp(10)} style={{ fontFamily: F.semibold }}>No activity yet</Text>
-                <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} textAlign="center" marginTop={rp(4)} style={{ fontFamily: F.regular }}>Tap + to start your first session</Text>
+                <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700" marginTop={rp(12)} style={{ fontFamily: F.semibold }}>No sessions yet</Text>
+                <Text color="rgba(255,255,255,0.45)" fontSize={rf(10)} textAlign="center" marginTop={rp(4)} paddingHorizontal={rp(20)} style={{ fontFamily: F.regular }}>
+                  Tap Start Session above to track your first drink
+                </Text>
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={openDrinkPicker}
+                  style={{ marginTop: rp(16), backgroundColor: '#FF5C00', paddingHorizontal: rp(24), paddingVertical: rp(10), borderRadius: rs(12) }}
+                >
+                  <Text color="#FFFFFF" fontSize={rf(13)} fontWeight="800" style={{ fontFamily: F.bold }}>Start First Session</Text>
+                </TouchableOpacity>
               </View>
             )}
           </View>
@@ -853,6 +1141,7 @@ export default function HomeTabs({ onLogout }) {
       );
     }
     if (isRooms) {
+      if (!features.rooms) return <FeatureDisabled feature="Rooms" description="Hosting and joining rooms is disabled for your account." onBack={() => setActiveIndex(0)} />;
       return currentRoom
         ? <RoomScreen
             roomData={currentRoom}
@@ -878,18 +1167,33 @@ export default function HomeTabs({ onLogout }) {
         : <RoomCreateScreen onRoomCreated={(room) => setCurrentRoom(room)} />;
     }
     if (isBars) {
-      return selectedBar
-        ? <BarsDetailsScreen bar={selectedBar} onBack={() => setSelectedBar(null)} />
-        : <BarsScreen onSelectBar={(bar) => setSelectedBar(bar)} />;
+      if (!features.bars) return <FeatureDisabled feature="Bars & Vendors" description="Browsing nearby bars and vendor profiles is disabled for your account." onBack={() => setActiveIndex(0)} />;
+      if (selectedBar) {
+        // Vendor profile → premium VendorDetailScreen with Products/Combos/Offers tabs
+        if (selectedBar.isVendor) {
+          if (!features.vendors) return <FeatureDisabled feature="Vendor Profiles" description="Viewing vendor products and offers is disabled for your account." onBack={() => setSelectedBar(null)} />;
+          return <VendorDetailScreen vendor={selectedBar} onBack={() => setSelectedBar(null)} />;
+        }
+        return <BarsDetailsScreen bar={selectedBar} onBack={() => setSelectedBar(null)} />;
+      }
+      return <BarsScreen onSelectBar={(bar) => setSelectedBar(bar)} />;
     }
-    if (activeTab === 'Profile') {
-      return <ProfileScreen onLogout={onLogout} />;
+    if (isFriends) {
+      if (!features.chat) return <FeatureDisabled feature="Chat & Calls" description="Real-time chat with friends is disabled for your account." onBack={() => setActiveIndex(0)} />;
+      return <FriendsScreen
+        onBack={() => setActiveIndex(0)}
+        onCall={handleCall}
+        returnToFriend={callReturnFriend}
+        missedCall={lastMissedCall}
+        onMissedCallShown={() => setLastMissedCall(null)}
+        onChatOpen={setIsChatOpen}
+      />;
     }
     return null;
   };
 
-  const showTabBar = !currentRoom;
-  const showFab = !currentRoom && !selectedBar && !sessionOpen && !friendsOpen && !historyOpen && !notifOpen && !achievementsOpen && !favoritesOpen && !storyViewer && !chatBotOpen;
+  const showTabBar = !currentRoom && !isChatOpen && !friendsOpen;
+  const showFab = features.chatbot && !currentRoom && !selectedBar && !sessionOpen && !friendsOpen && !historyOpen && !notifOpen && !achievementsOpen && !favoritesOpen && !storyViewer && !chatBotOpen && !exploreOpen && !selectedDrinkId && !profileOpen;
 
   return (
     <View style={S.root}>
@@ -921,7 +1225,7 @@ export default function HomeTabs({ onLogout }) {
             top: -rs(6), left: -rs(6), right: -rs(6), bottom: -rs(6),
             borderRadius: rs(34),
             borderWidth: 2,
-            borderColor: '#FF9F43',
+            borderColor: '#FF5C00',
             opacity: fabGlow.interpolate({ inputRange: [0, 1], outputRange: [0.15, 0.5] }),
           }} />
           {/* Main button */}
@@ -931,19 +1235,29 @@ export default function HomeTabs({ onLogout }) {
             borderRadius: rs(28),
             alignItems: 'center',
             justifyContent: 'center',
-            shadowColor: '#FF9F43',
-            shadowOffset: { width: 0, height: 6 },
-            shadowOpacity: 0.5,
-            shadowRadius: 16,
-            elevation: 12,
             borderWidth: 2.5,
             borderColor: 'rgba(255,255,255,0.2)',
             overflow: 'hidden',
           }}>
-            <LinearGradient colors={['#FF9F43', '#FF6B35']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+            <LinearGradient colors={['#FF5C00', '#FF3D00']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
             <Text style={{ fontSize: rf(26) }}>🤖</Text>
           </View>
         </Animated.View>
+      )}
+
+      {/* ── FriendsScreen overlay — rendered here (not as early return) so the
+           CallScreen overlay below can appear on top when a call is started
+           from ChatScreen inside FriendsScreen. ── */}
+      {friendsOpen && (
+        <View style={[StyleSheet.absoluteFill, { zIndex: 20 }]}>
+          <FriendsScreen
+            onBack={() => { setFriendsOpen(false); setCallReturnFriend(null); setLastMissedCall(null); refreshHomeData(); }}
+            onCall={handleCall}
+            returnToFriend={callReturnFriend}
+            missedCall={lastMissedCall}
+            onMissedCallShown={() => setLastMissedCall(null)}
+          />
+        </View>
       )}
 
       {/* ── Call Screen overlay (kept out of the main tree so sub-screens don't unmount) ── */}
@@ -955,13 +1269,34 @@ export default function HomeTabs({ onLogout }) {
               if (info) {
                 setLastMissedCall({
                   type: info.type,
-                  name: info.receiverName || activeCall.receiverName,
+                  name: info.receiverName || activeCall?.receiverName,
                   reason: info.reason || (info.missed ? 'missed' : 'ended'),
                   duration: info.duration || 0,
                   time: info.time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                   at: info.at || Date.now(),
                 });
               }
+
+              // ── Save call record as a chat message ──
+              // Determine the peer's user ID from the call that just ended.
+              const peerId = activeCall?.isIncoming
+                ? activeCall?.callerId
+                : activeCall?.receiverId;
+
+              if (peerId) {
+                const callStatus = info?.missed
+                  ? (info?.reason === 'declined' ? 'declined' : 'missed')
+                  : (info?.reason === 'no_webrtc' || info?.reason === 'audio_failed'
+                      ? 'missed'
+                      : 'ended');
+
+                api.sendChatMessage(peerId, '', 'call', {
+                  callType:     activeCall?.type     || info?.type     || 'voice',
+                  callDuration: info?.duration       || 0,
+                  callStatus,
+                }).catch((e) => console.warn('[HomeTabs] call record save failed:', e?.message));
+              }
+
               setActiveCall(null);
             }}
           />
@@ -1007,7 +1342,7 @@ export default function HomeTabs({ onLogout }) {
           {/* Header */}
           <View style={S.pickerHeader}>
             <View style={S.pickerHeaderIcon}>
-              <Wine size={rs(20)} color="#FF9F43" />
+              <Wine size={rs(20)} color="#FF5C00" />
             </View>
             <View>
               <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="900" style={{ fontFamily: F.bold }}>Choose your drink</Text>
@@ -1019,9 +1354,9 @@ export default function HomeTabs({ onLogout }) {
           {pickerKbHeight === 0 && (
             <XStack flexWrap="wrap" gap={rp(10)} marginTop={rp(16)} marginBottom={rp(16)}>
               {[
-                { type: 'Wine', icon: Wine, color: '#FF9F43', bg: 'rgba(255,159,67,0.15)', emoji: '🍷' },
-                { type: 'Whiskey', icon: Grape, color: '#FFB347', bg: 'rgba(255,179,71,0.15)', emoji: '🥃' },
-                { type: 'Beer', icon: Star, color: '#FF9F43', bg: 'rgba(134,239,172,0.15)', emoji: '🍺' },
+                { type: 'Wine', icon: Wine, color: '#FF5C00', bg: 'rgba(255,159,67,0.15)', emoji: '🍷' },
+                { type: 'Whiskey', icon: Grape, color: '#FF7A2E', bg: 'rgba(255,179,71,0.15)', emoji: '🥃' },
+                { type: 'Beer', icon: Star, color: '#FF5C00', bg: 'rgba(134,239,172,0.15)', emoji: '🍺' },
                 { type: 'Vodka', icon: Sparkles, color: '#5CB8FF', bg: 'rgba(103,194,255,0.15)', emoji: '🍸' },
               ].map(({ type, icon: Icon, color, bg, emoji }) => (
                 <Button
@@ -1055,7 +1390,7 @@ export default function HomeTabs({ onLogout }) {
                 style={S.pickerInputText}
                 value={customType}
                 onChangeText={setCustomType}
-                selectionColor="#FF9F43"
+                selectionColor="#FF5C00"
                 returnKeyType="go"
                 onSubmitEditing={() => {
                   if (customType.trim()) { handleSelectType(customType.trim()); setCustomType(''); }
@@ -1096,13 +1431,13 @@ export default function HomeTabs({ onLogout }) {
 
           <View style={S.pickerHeader}>
             <View style={[S.pickerHeaderIcon, { backgroundColor: 'rgba(255,159,67,0.2)' }]}>
-              <Award size={rs(20)} color="#FF9F43" />
+              <Award size={rs(20)} color="#FF5C00" />
             </View>
             <View style={{ flex: 1 }}>
               <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="900" style={{ fontFamily: F.bold }}>Select brand</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6), marginTop: rp(2) }}>
                 <View style={S.selectedTypeBadge}>
-                  <Text color="#FF9F43" fontSize={rf(10)} fontWeight="700">{selectedDrinkType}</Text>
+                  <Text color="#FF5C00" fontSize={rf(10)} fontWeight="700">{selectedDrinkType}</Text>
                 </View>
                 <Text color="rgba(255,255,255,0.75)" fontSize={rf(10)}>selected</Text>
               </View>
@@ -1113,7 +1448,7 @@ export default function HomeTabs({ onLogout }) {
           {pickerKbHeight === 0 && (
             <YStack gap={rp(8)} marginBottom={rp(14)}>
               {getBrandsForType(selectedDrinkType).map((brand, idx) => {
-                const colors = ['#FF9F43', '#FFB347', '#5CB8FF', '#FF9F43'];
+                const colors = ['#FF5C00', '#FF7A2E', '#5CB8FF', '#FF5C00'];
                 const bgs = ['rgba(255,159,67,0.15)', 'rgba(255,179,71,0.15)', 'rgba(103,194,255,0.15)', 'rgba(134,239,172,0.15)'];
                 const c = colors[idx % colors.length];
                 const bg = bgs[idx % bgs.length];
@@ -1150,7 +1485,7 @@ export default function HomeTabs({ onLogout }) {
                 style={S.pickerInputText}
                 value={customBrand}
                 onChangeText={setCustomBrand}
-                selectionColor="#FF9F43"
+                selectionColor="#FF5C00"
                 returnKeyType="go"
                 onSubmitEditing={() => {
                   if (customBrand.trim()) { handleSelectBrand(customBrand.trim()); setCustomBrand(''); }
@@ -1160,7 +1495,7 @@ export default function HomeTabs({ onLogout }) {
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={() => { if (customBrand.trim()) { handleSelectBrand(customBrand.trim()); setCustomBrand(''); } }}
-              style={[S.pickerGoBtn, { backgroundColor: '#FF9F43' }]}
+              style={[S.pickerGoBtn, { backgroundColor: '#FF5C00' }]}
             >
               <Text color="#FFFFFF" fontWeight="800" fontSize={rf(14)}>Go</Text>
             </TouchableOpacity>
@@ -1185,7 +1520,7 @@ export default function HomeTabs({ onLogout }) {
    ═══  STYLES  ═══
    ═══════════════════════════════════════ */
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1A1D29', overflow: 'hidden', maxWidth: '100%', width: '100%' },
+  root: { flex: 1, backgroundColor: '#0E0E0E', overflow: 'hidden', maxWidth: '100%', width: '100%' },
 
   /* ── Tab Bar - Full Width Design ── */
   tabBarContainer: {
@@ -1207,7 +1542,7 @@ const S = StyleSheet.create({
     left: 0,
     right: 0,
     height: rs(70),
-    backgroundColor: '#1F2937',
+    backgroundColor: '#111111',
     borderTopWidth: 1,
     borderTopColor: 'rgba(255,159,67,0.2)',
     ...Platform.select({
@@ -1243,7 +1578,7 @@ const S = StyleSheet.create({
     borderRadius: rs(16),
   },
   tabItemActive: {
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(255,159,67,0.14)',
   },
   
   /* Center Floating Button */
@@ -1273,29 +1608,18 @@ const S = StyleSheet.create({
     height: rs(78),
     borderRadius: rs(39),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(255,159,67,0.16)',
     backgroundColor: 'transparent',
   },
   centerBtnInner: {
     width: rs(66),
     height: rs(66),
     borderRadius: rs(33),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 4,
-    borderColor: '#1A1D29',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#FF9F43',
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: 0.6,
-        shadowRadius: 24,
-      },
-      android: {
-        elevation: 16,
-      },
-    }),
+    borderColor: '#0E0E0E',
   },
 
   /* ── Header - Compact Clean Design ── */
@@ -1323,7 +1647,7 @@ const S = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: '#1F2937',
+    backgroundColor: '#111111',
     borderBottomWidth: 1.5,
     borderBottomColor: 'rgba(255,159,67,0.25)',
     ...Platform.select({
@@ -1345,7 +1669,7 @@ const S = StyleSheet.create({
     width: rs(140),
     height: rs(140),
     borderRadius: rs(70),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(255,159,67,0.14)',
   },
   headerGlowOrb2: {
     position: 'absolute',
@@ -1376,25 +1700,14 @@ const S = StyleSheet.create({
     gap: rp(8),
   },
   headerIconBtn: {
-    width: rs(42), 
-    height: rs(42), 
+    width: rs(42),
+    height: rs(42),
     borderRadius: rs(14),
-    backgroundColor: 'rgba(255,159,67,0.15)',
-    alignItems: 'center', 
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1, 
-    borderColor: 'rgba(255,159,67,0.25)',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#FF9F43',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.15,
-        shadowRadius: 6,
-      },
-      android: {
-        elevation: 3,
-      },
-    }),
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
   },
   notifBadge: {
     position: 'absolute', 
@@ -1403,15 +1716,15 @@ const S = StyleSheet.create({
     minWidth: rs(20), 
     height: rs(20), 
     borderRadius: rs(10),
-    backgroundColor: '#FF9F43', 
+    backgroundColor: '#FF5C00', 
     alignItems: 'center', 
     justifyContent: 'center',
-    borderWidth: 2.5, 
-    borderColor: '#1F2937', 
+    borderWidth: 2.5,
+    borderColor: '#111111',
     paddingHorizontal: rp(4),
     ...Platform.select({
       ios: {
-        shadowColor: '#FF9F43',
+        shadowColor: '#FF5C00',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.4,
         shadowRadius: 6,
@@ -1419,6 +1732,202 @@ const S = StyleSheet.create({
       android: {
         elevation: 6,
       },
+    }),
+  },
+  
+  /* Profile Avatar — premium gradient ring */
+  profileAvatarOuter: {
+    width: rs(46),
+    height: rs(46),
+    borderRadius: rs(23),
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#FF5C00',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.45,
+        shadowRadius: 10,
+      },
+      android: { elevation: 8 },
+    }),
+  },
+  profileAvatarRing: {
+    position: 'absolute',
+    top: 0, left: 0, right: 0, bottom: 0,
+    borderRadius: rs(23),
+  },
+  profileAvatarInner: {
+    width: rs(40),
+    height: rs(40),
+    borderRadius: rs(20),
+    backgroundColor: '#111111',
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profileAvatarImage: {
+    width: rs(40),
+    height: rs(40),
+    borderRadius: rs(20),
+  },
+  profileAvatarEmoji: {
+    fontSize: rf(20),
+  },
+  profileAvatarFallback: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,159,67,0.16)',
+  },
+  profileBadge: {
+    position: 'absolute',
+    bottom: -rs(1),
+    right: -rs(1),
+    width: rs(14),
+    height: rs(14),
+    borderRadius: rs(7),
+    backgroundColor: '#111111',
+    borderWidth: 2,
+    borderColor: '#111111',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profileBadgeDot: {
+    width: rs(8),
+    height: rs(8),
+    borderRadius: rs(4),
+    backgroundColor: '#10B981',
+  },
+
+  /* ── Top Rated Vendors — premium cards ── */
+  trendingChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: rp(7),
+    paddingVertical: rp(3),
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,159,67,0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,159,67,0.35)',
+    marginLeft: rp(8),
+  },
+  viewAllPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    paddingHorizontal: rp(10),
+    paddingVertical: rp(5),
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,159,67,0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,159,67,0.28)',
+  },
+  vendorCardWrap: {
+    width: rs(248),
+    height: rs(208),
+    borderRadius: rs(22),
+    position: 'relative',
+  },
+  vendorCardGlow: {
+    position: 'absolute',
+    top: 4, left: 4, right: 4, bottom: 4,
+    borderRadius: rs(22),
+    ...Platform.select({
+      ios: {
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.35,
+        shadowRadius: 18,
+      },
+      android: { elevation: 10 },
+    }),
+  },
+  vendorCard: {
+    flex: 1,
+    borderRadius: rs(22),
+    overflow: 'hidden',
+    backgroundColor: '#111111',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+  vendorTopRow: {
+    position: 'absolute',
+    top: rp(11),
+    left: rp(11),
+    right: rp(11),
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  vendorRankMedal: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: rp(9),
+    paddingVertical: rp(4.5),
+    borderRadius: 999,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.3,
+        shadowRadius: 6,
+      },
+      android: { elevation: 5 },
+    }),
+  },
+  vendorRatingPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: rp(8),
+    paddingVertical: rp(4),
+    borderRadius: 999,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    borderWidth: 1,
+    borderColor: 'rgba(251,191,36,0.45)',
+  },
+  vendorOpenPill: {
+    position: 'absolute',
+    top: rp(48),
+    left: rp(11),
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: rp(8),
+    paddingVertical: rp(3.5),
+    borderRadius: 999,
+    backgroundColor: 'rgba(16,185,129,0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(16,185,129,0.4)',
+  },
+  vendorOpenDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#10B981',
+  },
+  vendorBody: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: rp(13),
+    paddingVertical: rp(13),
+  },
+  vendorArrowBtn: {
+    width: rs(28),
+    height: rs(28),
+    borderRadius: rs(14),
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.35,
+        shadowRadius: 6,
+      },
+      android: { elevation: 4 },
     }),
   },
 
@@ -1434,10 +1943,10 @@ const S = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: rp(14),
     paddingHorizontal: rp(6),
-    backgroundColor: 'rgba(31,41,55,0.4)',
+    backgroundColor: '#1A1A1A',
     borderRadius: rs(14),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.08)',
+    borderColor: 'rgba(255,159,67,0.14)',
   },
   statIconSmall: {
     width: rs(32),
@@ -1449,13 +1958,13 @@ const S = StyleSheet.create({
 
   /* ── Active Session Card - Compact Better Design ── */
   activeSessionCard: {
-    backgroundColor: 'rgba(31,41,55,0.5)',
+    backgroundColor: '#1A1A1A',
     borderRadius: rs(18),
     padding: rp(18),
     borderWidth: 1,
     borderLeftWidth: 3,
-    borderColor: 'rgba(255,159,67,0.15)',
-    borderLeftColor: '#FF9F43',
+    borderColor: 'rgba(255,159,67,0.16)',
+    borderLeftColor: '#FF5C00',
     position: 'relative',
     overflow: 'hidden',
   },
@@ -1465,7 +1974,7 @@ const S = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(255,159,67,0.02)',
+    backgroundColor: 'rgba(255,159,67,0.04)',
   },
   sessionCardHeader: {
     flexDirection: 'row',
@@ -1477,7 +1986,7 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(6),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(255,159,67,0.14)',
     paddingHorizontal: rp(10),
     paddingVertical: rp(6),
     borderRadius: rs(10),
@@ -1486,7 +1995,7 @@ const S = StyleSheet.create({
     width: rs(6),
     height: rs(6),
     borderRadius: rs(3),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
   },
   sessionTimeBadge: {
     flexDirection: 'row',
@@ -1522,7 +2031,7 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
     paddingVertical: rp(12),
     borderRadius: rs(12),
   },
@@ -1541,7 +2050,7 @@ const S = StyleSheet.create({
     width: rs(5),
     height: rs(5),
     borderRadius: rs(2.5),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
   },
 
   /* ── Quick Access Grid - Compact Better Design ── */
@@ -1554,10 +2063,10 @@ const S = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: rp(14),
     paddingHorizontal: rp(8),
-    backgroundColor: 'rgba(31,41,55,0.5)',
+    backgroundColor: '#1A1A1A',
     borderRadius: rs(14),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.1)',
+    borderColor: 'rgba(255,159,67,0.12)',
   },
   quickAccessIconWrap: {
     width: rs(44),
@@ -1586,10 +2095,10 @@ const S = StyleSheet.create({
     flex: 1,
     paddingVertical: rp(14),
     paddingHorizontal: rp(14),
-    backgroundColor: 'rgba(31,41,55,0.5)',
+    backgroundColor: '#1A1A1A',
     borderRadius: rs(14),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.1)',
+    borderColor: 'rgba(255,159,67,0.12)',
     position: 'relative',
     overflow: 'hidden',
     minHeight: rs(110),
@@ -1600,7 +2109,7 @@ const S = StyleSheet.create({
     right: 0,
     width: '50%',
     height: '100%',
-    backgroundColor: 'rgba(255,159,67,0.02)',
+    backgroundColor: 'rgba(255,159,67,0.04)',
     borderTopRightRadius: rs(14),
     borderBottomRightRadius: rs(14),
   },
@@ -1634,15 +2143,104 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(4),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(255,159,67,0.14)',
     paddingHorizontal: rp(10),
     paddingVertical: rp(5),
     borderRadius: rs(8),
   },
 
-  /* ── Activity List - Enhanced ── */
+  /* ── Activity Cards - Individual Cards with Gaps ── */
+  activityCardsContainer: {
+    gap: rp(10),
+  },
+  activityCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: rp(16),
+    paddingHorizontal: rp(16),
+    backgroundColor: '#1A1A1A',
+    borderRadius: rs(16),
+    borderWidth: 1,
+    borderColor: 'rgba(255,159,67,0.16)',
+    position: 'relative',
+    overflow: 'hidden',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.15,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 3,
+      },
+    }),
+  },
+  activityCardGlow: {
+    position: 'absolute',
+    top: -rs(20),
+    right: -rs(20),
+    width: rs(80),
+    height: rs(80),
+    borderRadius: rs(40),
+    backgroundColor: 'rgba(255,159,67,0.05)',
+  },
+  activityEmojiLarge: {
+    width: rs(52),
+    height: rs(52),
+    borderRadius: rs(16),
+    backgroundColor: 'rgba(255,159,67,0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,159,67,0.25)',
+  },
+  activityTimeBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: rp(6),
+    backgroundColor: 'rgba(255,159,67,0.10)',
+    alignSelf: 'flex-start',
+    paddingHorizontal: rp(8),
+    paddingVertical: rp(4),
+    borderRadius: rs(8),
+  },
+  activityChevronLarge: {
+    width: rs(32),
+    height: rs(32),
+    borderRadius: rs(12),
+    backgroundColor: 'rgba(255,159,67,0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,159,67,0.2)',
+  },
+  viewAllBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: rp(6),
+    marginTop: rp(14),
+    paddingVertical: rp(16),
+    backgroundColor: 'rgba(255,159,67,0.12)',
+    borderRadius: rs(16),
+    borderWidth: 1,
+    borderColor: 'rgba(255,159,67,0.2)',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#FF5C00',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 6,
+      },
+      android: {
+        elevation: 2,
+      },
+    }),
+  },
+  /* ── Activity List ── */
   activityList: {
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(17,17,17,0.8)',
     borderRadius: rs(14),
     marginTop: rp(14),
     borderWidth: 1,
@@ -1677,21 +2275,20 @@ const S = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+
   emptyActivity: {
-    paddingVertical: rp(32),
+    paddingVertical: rp(40),
     alignItems: 'center',
-    backgroundColor: 'rgba(26,29,41,0.6)',
-    borderRadius: rs(14),
-    marginTop: rp(14),
+    backgroundColor: '#1A1A1A',
+    borderRadius: rs(16),
     borderWidth: 1,
-    borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(255,159,67,0.14)',
   },
   emptyIconWrap: {
-    width: rs(56),
-    height: rs(56),
-    borderRadius: rs(14),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    width: rs(64),
+    height: rs(64),
+    borderRadius: rs(16),
+    backgroundColor: 'rgba(255,159,67,0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1705,7 +2302,7 @@ const S = StyleSheet.create({
   },
   pickerSheet: {
     width: '100%', maxWidth: rs(440),
-    backgroundColor: 'rgba(26,29,41,0.95)', borderTopLeftRadius: rs(20), borderTopRightRadius: rs(20),
+    backgroundColor: 'rgba(14,14,14,0.97)', borderTopLeftRadius: rs(20), borderTopRightRadius: rs(20),
     paddingHorizontal: rp(20), paddingTop: rp(14),
     paddingBottom: safeBottom + rp(18),
     borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)',
@@ -1721,7 +2318,7 @@ const S = StyleSheet.create({
   },
   pickerHeaderIcon: {
     width: rs(44), height: rs(44), borderRadius: rs(12),
-    backgroundColor: 'rgba(255,159,67,0.15)',
+    backgroundColor: 'rgba(255,159,67,0.16)',
     borderWidth: 1, borderColor: 'rgba(255,159,67,0.25)',
     alignItems: 'center', justifyContent: 'center',
   },
@@ -1742,7 +2339,7 @@ const S = StyleSheet.create({
     ...(Platform.OS === 'web' ? { outlineStyle: 'none' } : {}),
   },
   pickerGoBtn: {
-    height: rs(56), borderRadius: rs(18), backgroundColor: '#FF9F43',
+    height: rs(56), borderRadius: rs(18), backgroundColor: '#FF5C00',
     paddingHorizontal: rp(32), alignItems: 'center', justifyContent: 'center',
     shadowColor: '#000', shadowOffset: { width: 0, height: rs(5) },
     shadowOpacity: 0.4, shadowRadius: rs(12), elevation: 6,
@@ -1750,6 +2347,805 @@ const S = StyleSheet.create({
   pickerCancelBtn: {
     height: rs(52), borderRadius: rs(18), backgroundColor: 'rgba(255,255,255,0.08)',
     borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.2)',
+    alignItems: 'center', justifyContent: 'center',
+  },
+});
+
+/* ═══════════════════════════════════════
+   ═══  HOME SCREEN STYLES  ═══
+   ═══════════════════════════════════════ */
+const H = StyleSheet.create({
+  // ── Header ──────────────────────────────
+  header: {
+    paddingHorizontal: rp(20),
+    paddingBottom: rp(12),
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  avatarBtn: {
+    position: 'relative',
+  },
+  avatarRing: {
+    width: rs(46),
+    height: rs(46),
+    borderRadius: rs(23),
+    padding: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarInner: {
+    width: rs(42),
+    height: rs(42),
+    borderRadius: rs(21),
+    backgroundColor: '#1A1A1A',
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarImg: {
+    width: '100%',
+    height: '100%',
+    borderRadius: rs(21),
+  },
+  avatarEmoji: {
+    fontSize: rf(22),
+  },
+  avatarFallback: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  onlineDot: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: rs(11),
+    height: rs(11),
+    borderRadius: rs(5.5),
+    backgroundColor: '#22C55E',
+    borderWidth: 2,
+    borderColor: '#0E0E0E',
+  },
+  greetTag: {
+    fontSize: rf(11),
+    fontFamily: F.medium,
+    color: '#666',
+    marginBottom: rp(2),
+    letterSpacing: 0.3,
+  },
+  greetName: {
+    fontSize: rf(18),
+    fontFamily: F.bold,
+    color: '#FFFFFF',
+    letterSpacing: -0.3,
+  },
+  iconsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(10),
+  },
+
+  // ── Hero Stats Card (legacy wrappers, heroCard defined at end) ──────────────────────
+  heroWrap: {
+    marginHorizontal: rp(20),
+    marginBottom: rp(16),
+    borderRadius: rs(20),
+    overflow: 'hidden',
+    shadowColor: '#FF5C00',
+    shadowOffset: { width: 0, height: rs(4) },
+    shadowOpacity: 0.18,
+    shadowRadius: rs(20),
+    elevation: 8,
+  },
+  heroStrip: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: rs(4),
+  },
+  heroGlow: {
+    position: 'absolute',
+    top: -rs(40),
+    right: -rs(40),
+    width: rs(140),
+    height: rs(140),
+    borderRadius: rs(70),
+    backgroundColor: 'rgba(255,159,67,0.05)',
+  },
+  heroTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: rp(16),
+  },
+  heroLivePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(6),
+    backgroundColor: 'rgba(255,159,67,0.12)',
+    paddingHorizontal: rp(10),
+    paddingVertical: rp(4),
+    borderRadius: rs(20),
+    borderWidth: 1,
+    borderColor: 'rgba(255,159,67,0.2)',
+  },
+  heroPulse: {
+    width: rs(7),
+    height: rs(7),
+    borderRadius: rs(3.5),
+    backgroundColor: '#FF5C00',
+  },
+  heroLiveText: {
+    fontSize: rf(10),
+    fontFamily: F.bold,
+    color: '#FF5C00',
+    letterSpacing: 1.5,
+  },
+  heroHistBtn: {
+    paddingHorizontal: rp(12),
+    paddingVertical: rp(5),
+    borderRadius: rs(12),
+    backgroundColor: 'rgba(255,255,255,0.07)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+  heroHistText: {
+    fontSize: rf(11),
+    fontFamily: F.medium,
+    color: '#999',
+  },
+  heroGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  heroStat: {
+    width: '50%',
+    paddingRight: rp(8),
+    paddingBottom: rp(4),
+  },
+  heroStatRight: {
+    paddingRight: 0,
+    paddingLeft: rp(8),
+    borderLeftWidth: 1,
+    borderLeftColor: 'rgba(255,255,255,0.06)',
+  },
+  heroStatBottom: {
+    paddingBottom: 0,
+    paddingTop: rp(14),
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.06)',
+  },
+  heroStatIcon: {
+    width: rs(28),
+    height: rs(28),
+    borderRadius: rs(8),
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: rp(6),
+  },
+  heroStatNum: {
+    fontSize: rf(22),
+    fontFamily: F.bold,
+    color: '#FFFFFF',
+    letterSpacing: -0.5,
+  },
+  heroStatLabel: {
+    fontSize: rf(11),
+    fontFamily: F.regular,
+    color: '#666',
+    marginTop: rp(2),
+  },
+
+  // ── Quick Actions ────────────────────────
+  qaRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginHorizontal: rp(20),
+    marginBottom: rp(20),
+    gap: rp(8),
+  },
+  qaBtn: {
+    flex: 1,
+    alignItems: 'center',
+    backgroundColor: '#111111',
+    borderRadius: rs(14),
+    paddingVertical: rp(12),
+    borderWidth: 1,
+    borderColor: '#1E1E1E',
+  },
+  qaIconCircle: {
+    width: rs(36),
+    height: rs(36),
+    borderRadius: rs(18),
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    marginBottom: rp(6),
+  },
+  qaEmoji: {
+    fontSize: rf(16),
+  },
+  qaLabel: {
+    fontSize: rf(10),
+    fontFamily: F.semibold,
+    letterSpacing: 0.2,
+  },
+
+  // ── Section headers ──────────────────────
+  section: {
+    marginHorizontal: rp(20),
+    marginBottom: rp(20),
+  },
+  sectionHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(8),
+    marginBottom: rp(12),
+  },
+  sectionAccent: {
+    width: rs(3),
+    height: rs(16),
+    borderRadius: rs(2),
+    backgroundColor: '#FF5C00',
+  },
+  sectionTitle: {
+    fontSize: rf(15),
+    fontFamily: F.bold,
+    color: '#FFFFFF',
+    flex: 1,
+    letterSpacing: -0.2,
+  },
+  hotChip: {
+    backgroundColor: 'rgba(255,159,67,0.15)',
+    paddingHorizontal: rp(8),
+    paddingVertical: rp(3),
+    borderRadius: rs(8),
+    borderWidth: 1,
+    borderColor: 'rgba(255,159,67,0.25)',
+  },
+  hotChipText: {
+    fontSize: rf(9),
+    fontFamily: F.bold,
+    color: '#FF5C00',
+    letterSpacing: 1.2,
+  },
+  viewAllBtn: {
+    paddingVertical: rp(3),
+    paddingHorizontal: rp(6),
+  },
+  viewAllText: {
+    fontSize: rf(12),
+    fontFamily: F.medium,
+    color: '#FF5C00',
+  },
+
+  // ── Featured Cards ───────────────────────
+  featCard: {
+    width: rs(140),
+    borderRadius: rs(16),
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.07)',
+    padding: rp(14),
+    marginRight: rp(10),
+    position: 'relative',
+  },
+  featBorderAccent: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: rs(3),
+    borderTopLeftRadius: rs(16),
+    borderTopRightRadius: rs(16),
+  },
+  featIconWrap: {
+    width: rs(38),
+    height: rs(38),
+    borderRadius: rs(12),
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: rp(10),
+    marginTop: rp(6),
+  },
+  featTitle: {
+    fontSize: rf(13),
+    fontFamily: F.bold,
+    color: '#FFFFFF',
+    marginBottom: rp(4),
+    lineHeight: rf(18),
+  },
+  featSub: {
+    fontSize: rf(10),
+    fontFamily: F.regular,
+    color: '#666',
+    marginBottom: rp(10),
+  },
+  featArrow: {
+    width: rs(24),
+    height: rs(24),
+    borderRadius: rs(12),
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'flex-end',
+  },
+
+  // ── Vendor Cards ─────────────────────────
+  vendorWrap: {
+    width: rs(210),
+    marginRight: rp(12),
+    position: 'relative',
+  },
+  vendorGlow: {
+    position: 'absolute',
+    top: rs(10),
+    left: rs(10),
+    right: rs(10),
+    bottom: -rs(4),
+    borderRadius: rs(18),
+    shadowOffset: { width: 0, height: rs(6) },
+    shadowOpacity: 0.2,
+    shadowRadius: rs(14),
+    elevation: 4,
+  },
+  vendorCard: {
+    backgroundColor: '#111111',
+    borderRadius: rs(18),
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#1E1E1E',
+  },
+  vendorTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: rp(12),
+    paddingBottom: rp(8),
+  },
+  vendorRankBadge: {
+    paddingHorizontal: rp(10),
+    paddingVertical: rp(4),
+    borderRadius: rs(10),
+  },
+  vendorRankText: {
+    fontSize: rf(10),
+    fontFamily: F.bold,
+    color: '#FFFFFF',
+    letterSpacing: 0.5,
+  },
+  vendorRatingPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(3),
+    backgroundColor: 'rgba(255,255,255,0.07)',
+    paddingHorizontal: rp(8),
+    paddingVertical: rp(3),
+    borderRadius: rs(8),
+  },
+  vendorRatingText: {
+    fontSize: rf(11),
+    fontFamily: F.semibold,
+    color: '#FBBF24',
+  },
+  vendorOpenPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(5),
+    marginHorizontal: rp(12),
+    marginBottom: rp(8),
+    backgroundColor: 'rgba(34,197,94,0.1)',
+    paddingHorizontal: rp(8),
+    paddingVertical: rp(3),
+    borderRadius: rs(8),
+    alignSelf: 'flex-start',
+  },
+  vendorOpenDot: {
+    width: rs(6),
+    height: rs(6),
+    borderRadius: rs(3),
+    backgroundColor: '#22C55E',
+  },
+  vendorOpenText: {
+    fontSize: rf(9),
+    fontFamily: F.bold,
+    color: '#22C55E',
+    letterSpacing: 0.8,
+  },
+  vendorInfo: {
+    paddingHorizontal: rp(12),
+    paddingBottom: rp(14),
+  },
+  vendorCategory: {
+    fontSize: rf(9),
+    fontFamily: F.bold,
+    letterSpacing: 1,
+    marginBottom: rp(3),
+  },
+  vendorName: {
+    fontSize: rf(14),
+    fontFamily: F.bold,
+    color: '#FFFFFF',
+    marginBottom: rp(6),
+    letterSpacing: -0.2,
+  },
+  vendorMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  vendorMetaText: {
+    fontSize: rf(10),
+    fontFamily: F.regular,
+    color: '#555',
+    flex: 1,
+  },
+  vendorArrow: {
+    width: rs(26),
+    height: rs(26),
+    borderRadius: rs(13),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  // ── Recent Activity ───────────────────────
+  actList: {
+    gap: 0,
+  },
+  actRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  actTimeline: {
+    width: rs(20),
+    alignItems: 'center',
+    marginRight: rp(10),
+    paddingTop: rp(2),
+  },
+  actDot: {
+    width: rs(10),
+    height: rs(10),
+    borderRadius: rs(5),
+    backgroundColor: '#FF5C00',
+    borderWidth: 2,
+    borderColor: 'rgba(255,159,67,0.3)',
+  },
+  actLine: {
+    width: 1.5,
+    flex: 1,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    minHeight: rs(28),
+    marginTop: rp(4),
+  },
+  actEmoji: {
+    width: rs(32),
+    height: rs(32),
+    borderRadius: rs(10),
+    backgroundColor: '#1A1A1A',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: rp(10),
+    borderWidth: 1,
+    borderColor: '#222',
+  },
+  actText: {
+    fontSize: rf(13),
+    fontFamily: F.medium,
+    color: '#CCCCCC',
+    flex: 1,
+    lineHeight: rf(18),
+  },
+  actTimeBadge: {
+    backgroundColor: '#111111',
+    paddingHorizontal: rp(7),
+    paddingVertical: rp(2),
+    borderRadius: rs(8),
+    borderWidth: 1,
+    borderColor: '#1E1E1E',
+    marginLeft: rp(6),
+  },
+  actTimeText: {
+    fontSize: rf(10),
+    fontFamily: F.regular,
+    color: '#555',
+  },
+  actChevron: {
+    width: rs(20),
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: rp(2),
+    marginLeft: rp(4),
+  },
+  actShowMore: {
+    alignItems: 'center',
+    paddingVertical: rp(10),
+    marginTop: rp(4),
+  },
+  actShowMoreText: {
+    fontSize: rf(12),
+    fontFamily: F.medium,
+    color: '#FF5C00',
+  },
+
+  // ── Empty State ──────────────────────────
+  emptyWrap: {
+    paddingVertical: rp(6),
+  },
+  emptyCard: {
+    borderRadius: rs(20),
+    padding: rp(28),
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,159,67,0.12)',
+  },
+  emptyIconRing: {
+    width: rs(64),
+    height: rs(64),
+    borderRadius: rs(32),
+    backgroundColor: 'rgba(255,159,67,0.1)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,159,67,0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: rp(16),
+  },
+  emptyTitle: {
+    fontSize: rf(17),
+    fontFamily: F.bold,
+    color: '#FFFFFF',
+    marginBottom: rp(6),
+  },
+  emptySub: {
+    fontSize: rf(12),
+    fontFamily: F.regular,
+    color: '#666',
+    textAlign: 'center',
+    lineHeight: rf(18),
+    marginBottom: rp(20),
+    paddingHorizontal: rp(8),
+  },
+  emptyCtaOuter: {
+    borderRadius: rs(14),
+    overflow: 'hidden',
+    shadowColor: '#FF5C00',
+    shadowOffset: { width: 0, height: rs(4) },
+    shadowOpacity: 0.3,
+    shadowRadius: rs(12),
+    elevation: 6,
+  },
+  emptyCta: {
+    paddingHorizontal: rp(28),
+    paddingVertical: rp(13),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyCtaText: {
+    fontSize: rf(14),
+    fontFamily: F.bold,
+    color: '#FFFFFF',
+    letterSpacing: 0.3,
+  },
+
+  // ── Hero Card ──
+  heroCard: {
+    borderRadius: rs(20),
+    padding: rp(20),
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  heroOrb1: {
+    position: 'absolute', top: -rs(40), right: -rs(20),
+    width: rs(160), height: rs(160), borderRadius: rs(80),
+    backgroundColor: 'rgba(255,159,67,0.12)',
+  },
+  heroOrb2: {
+    position: 'absolute', bottom: -rs(30), left: -rs(30),
+    width: rs(120), height: rs(120), borderRadius: rs(60),
+    backgroundColor: 'rgba(255,100,0,0.08)',
+  },
+  heroBorder: {
+    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+    borderRadius: rs(20), borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)',
+  },
+  heroStreakBadge: {
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: 'rgba(255,159,67,0.12)',
+    borderRadius: rs(20), paddingHorizontal: rp(10), paddingVertical: rp(5),
+    borderWidth: 1, borderColor: 'rgba(255,159,67,0.25)',
+  },
+  heroCTA: {
+    flexDirection: 'row', alignItems: 'center',
+    borderRadius: rs(14), paddingHorizontal: rp(18), paddingVertical: rp(14),
+    ...Platform.select({
+      ios: { shadowColor: '#FF5C00', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.45, shadowRadius: 16 },
+      android: { elevation: 10 },
+    }),
+  },
+  heroCTAArrow: {
+    width: rs(28), height: rs(28), borderRadius: rs(8),
+    backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center',
+  },
+
+  // ── Quick Actions new cards ──
+  qaCard: {
+    borderRadius: rs(16), padding: rp(16), minHeight: rs(110),
+    overflow: 'hidden', position: 'relative',
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 12 },
+      android: { elevation: 4 },
+    }),
+  },
+  qaIconWrap: {
+    width: rs(46), height: rs(46), borderRadius: rs(14),
+    alignItems: 'center', justifyContent: 'center',
+  },
+
+  // ── Timeline Activity ──
+  timelineDot: {
+    width: rs(36), height: rs(36), borderRadius: rs(12),
+    backgroundColor: 'rgba(255,159,67,0.1)',
+    borderWidth: 1, borderColor: 'rgba(255,159,67,0.15)',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  activityItemNew: {
+    flex: 1, paddingVertical: rp(2),
+  },
+});
+
+const newS = StyleSheet.create({
+  /* ── Vibe Banner ── */
+  vibeBanner: {
+    borderRadius: rs(22),
+    padding: rp(22),
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(167,139,250,0.2)',
+    ...Platform.select({
+      ios: { shadowColor: '#A78BFA', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.25, shadowRadius: 20 },
+      android: { elevation: 10 },
+    }),
+  },
+  vibeOrb1: {
+    position: 'absolute', top: -rs(40), right: -rs(20),
+    width: rs(160), height: rs(160), borderRadius: rs(80),
+    backgroundColor: 'rgba(167,139,250,0.18)',
+  },
+  vibeOrb2: {
+    position: 'absolute', bottom: -rs(50), left: -rs(30),
+    width: rs(130), height: rs(130), borderRadius: rs(65),
+    backgroundColor: 'rgba(255,107,53,0.1)',
+  },
+  vibeBorder: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: rs(22),
+    borderWidth: 1,
+    borderColor: 'rgba(167,139,250,0.15)',
+  },
+  vibeDayRow: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+  },
+  vibeDayPill: {
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: 'rgba(167,139,250,0.14)',
+    borderRadius: 999, paddingHorizontal: rp(10), paddingVertical: rp(5),
+    borderWidth: 1, borderColor: 'rgba(167,139,250,0.25)',
+    gap: rp(6),
+  },
+  vibePulse: {
+    width: rs(6), height: rs(6), borderRadius: rs(3),
+    backgroundColor: '#A78BFA',
+  },
+  streakBadge: {
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: 'rgba(255,159,67,0.14)',
+    borderRadius: 999, paddingHorizontal: rp(10), paddingVertical: rp(5),
+    borderWidth: 1, borderColor: 'rgba(255,159,67,0.3)',
+  },
+  vibeBtnRow: {
+    flexDirection: 'row', gap: rp(10),
+  },
+  vibeCTA: {
+    flex: 1.3, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    height: rs(48), borderRadius: rs(14), overflow: 'hidden',
+    ...Platform.select({
+      ios: { shadowColor: '#FF5C00', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 10 },
+      android: { elevation: 6 },
+    }),
+  },
+  vibeCTASecondary: {
+    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    height: rs(48), borderRadius: rs(14),
+    backgroundColor: 'rgba(167,139,250,0.14)',
+    borderWidth: 1.5, borderColor: 'rgba(167,139,250,0.3)',
+  },
+
+  /* ── Stats Strip ── */
+  statPill: {
+    width: rs(100), borderRadius: rs(18), padding: rp(16),
+    alignItems: 'center',
+    borderWidth: 1,
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 10 },
+      android: { elevation: 4 },
+    }),
+  },
+  statPillIcon: {
+    width: rs(40), height: rs(40), borderRadius: rs(13),
+    alignItems: 'center', justifyContent: 'center',
+  },
+
+  /* ── Quick Actions List ── */
+  qaListItem: {
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: '#161616',
+    borderRadius: rs(16), paddingVertical: rp(14), paddingHorizontal: rp(16),
+    overflow: 'hidden',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.12, shadowRadius: 6 },
+      android: { elevation: 3 },
+    }),
+  },
+  qaListIcon: {
+    width: rs(44), height: rs(44), borderRadius: rs(13),
+    alignItems: 'center', justifyContent: 'center',
+  },
+  qaListArrow: {
+    width: rs(34), height: rs(34), borderRadius: rs(10),
+    alignItems: 'center', justifyContent: 'center',
+  },
+
+  /* ── Explore Feature Cards ── */
+  featureCard: {
+    width: rs(140), borderRadius: rs(18), padding: rp(16),
+    backgroundColor: '#161616',
+    overflow: 'hidden',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)',
+    minHeight: rs(160),
+    position: 'relative',
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 10 },
+      android: { elevation: 5 },
+    }),
+  },
+  featureIconWrap: {
+    width: rs(50), height: rs(50), borderRadius: rs(15),
+    alignItems: 'center', justifyContent: 'center',
+  },
+  featureCountBadge: {
+    position: 'absolute', top: rp(12), right: rp(12),
+    minWidth: rs(22), height: rs(22), borderRadius: rs(11),
+    alignItems: 'center', justifyContent: 'center',
+    paddingHorizontal: rp(6),
+  },
+
+  /* ── Recent Sessions ── */
+  sessionItem: {
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: '#161616',
+    borderRadius: rs(16), paddingVertical: rp(14), paddingHorizontal: rp(16),
+    overflow: 'hidden',
+    borderWidth: 1, borderColor: 'rgba(255,159,67,0.1)',
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 6 },
+      android: { elevation: 2 },
+    }),
+  },
+  sessionItemIcon: {
+    width: rs(44), height: rs(44), borderRadius: rs(13),
+    backgroundColor: 'rgba(255,159,67,0.12)',
+    alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1, borderColor: 'rgba(255,159,67,0.18)',
+  },
+  sessionItemArrow: {
+    width: rs(32), height: rs(32), borderRadius: rs(10),
+    backgroundColor: 'rgba(255,159,67,0.08)',
     alignItems: 'center', justifyContent: 'center',
   },
 });
