@@ -672,6 +672,20 @@ class ApiService {
     });
   }
 
+  // ===== BARS (admin-added venues) =====
+  async getBars({ search, type, page = 1, limit = 100 } = {}) {
+    let qs = `?page=${page}&limit=${limit}`;
+    if (search) qs += `&search=${encodeURIComponent(search)}`;
+    if (type)   qs += `&type=${encodeURIComponent(type)}`;
+    const result = await this.request(`/bars${qs}`, { auth: false });
+    return result.data?.bars || [];
+  }
+
+  async getBar(id) {
+    const result = await this.request(`/bars/${id}`, { auth: false });
+    return result.data?.bar || null;
+  }
+
   // ===== NOTIFICATIONS =====
   async getNotifications(page = 1, limit = 30) {
     const result = await this.request(`/notifications?page=${page}&limit=${limit}`, { auth: true });
