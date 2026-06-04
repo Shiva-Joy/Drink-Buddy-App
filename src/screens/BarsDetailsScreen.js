@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { TouchableOpacity, Platform, View, ScrollView, StyleSheet, Image, Modal, Dimensions, Linking, Alert } from 'react-native';
+import {
+  TouchableOpacity, Platform, View, ScrollView, StyleSheet,
+  Image, Modal, Dimensions, Linking, Alert,
+} from 'react-native';
 import { Text, Spinner } from 'tamagui';
 import {
   ArrowLeft, Wine, Star, MapPin, Phone, Compass, Heart,
@@ -35,29 +38,43 @@ function formatHours(hours) {
   const DAY_LABELS = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
   return hours.map(h => {
     const day = DAY_LABELS[h.day] || h.day;
-    if (h.closed) return `${day}: Closed`;
-    if (h.open && h.close) return `${day}: ${h.open} – ${h.close}`;
-    return `${day}: Open`;
+    if (h.closed) return { day, text: 'Closed', isClosed: true };
+    if (h.open && h.close) return { day, text: `${h.open} – ${h.close}`, isClosed: false };
+    return { day, text: 'Open', isClosed: false };
   });
+}
+
+/** Get today's day key */
+function getTodayKey() {
+  const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  return DAYS[new Date().getDay()];
 }
 
 const SCREEN_W = Dimensions.get('window').width;
 const SCREEN_H = Dimensions.get('window').height;
 
+// ── Section Header component ──────────────────────────────────────────────────
+function SectionTitle({ label }) {
+  return (
+    <View style={Sd.sectionTitle}>
+      <View style={Sd.sectionTitleBar} />
+      <Text color="#FFFFFF" fontSize={rf(17)} fontWeight="800"
+        style={{ fontFamily: F.bold }}>{label}</Text>
+    </View>
+  );
+}
+
 export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
   const { showToast } = useToast();
   const [bar, setBar] = useState(initialBar);
-  const [loadingDetails, setLoadingDetails] = useState(false);
   const [saved, setSaved] = useState(false);
   const [favId, setFavId] = useState(null);
   const [savingFav, setSavingFav] = useState(false);
-
-  // (no OSM/Places fetch needed — data comes directly from the backend)
+  const [galleryViewer, setGalleryViewer] = useState({ visible: false, uri: null });
 
   // ── Get Directions ─────────────────────────────────────────────────────────
   const handleGetDirections = () => {
     const name = encodeURIComponent(bar?.name || '');
-    // Backend stores GeoJSON [lng, lat]; OSM stores { lat, lng }
     const lat = bar?.location?.lat ?? bar?.location?.coordinates?.[1];
     const lng = bar?.location?.lng ?? bar?.location?.coordinates?.[0];
     let url;
@@ -76,7 +93,6 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
 
   // ── Call ────────────────────────────────────────────────────────────────────
   const handleCall = () => {
-    // Backend: bar.contact.phone  |  OSM: bar.phone / bar.phoneIntl
     const phone = bar?.contact?.phone || bar?.phone || bar?.phoneIntl;
     if (!phone) { showToast('No phone number available', 'info'); return; }
     const url = `tel:${phone.replace(/\s+/g, '')}`;
@@ -84,6 +100,11 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
       if (ok) Linking.openURL(url);
       else Alert.alert('Cannot make call', `Phone: ${phone}`);
     });
+  };
+
+  // ── Share ───────────────────────────────────────────────────────────────────
+  const handleShare = () => {
+    showToast('Share feature coming soon', 'info');
   };
 
   useEffect(() => {
@@ -122,11 +143,9 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
     setSavingFav(false);
   };
 
-  const [galleryViewer, setGalleryViewer] = useState({ visible: false, uri: null });
-
   if (!bar) return null;
 
-  // ── Normalise fields — handles both backend venue objects and OSM-mapped items ──
+  // ── Normalise fields ─────────────────────────────────────────────────────────
   const typeLabel    = TYPE_LABELS[bar.type] || bar.type || 'Bar';
   const phone        = bar.contact?.phone  || bar.phone  || bar.phoneIntl || null;
   const website      = bar.contact?.website || bar.website || null;
@@ -134,7 +153,6 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
   const fullAddress  = formatAddress(bar.address) || bar.shortAddress || '';
   const displayAddr  = bar.shortAddress || fullAddress;
 
-  // Gallery: backend uses photos[] + coverPhoto; OSM used gallery[]
   const heroImage    = bar.coverPhoto || bar.image || (bar.photos && bar.photos[0]) || (bar.gallery && bar.gallery[0]) || null;
   const gallery      = (bar.photos && bar.photos.length > 0)
     ? bar.photos
@@ -142,31 +160,35 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
       ? bar.gallery
       : heroImage ? [heroImage] : [];
 
-  // Open/closed status
   const isOpen       = bar.isOpen === true || bar.status === 'Open';
   const hasStatusInfo = bar.hasStatusInfo === true || bar.status === 'Open' || bar.status === 'Closed' || (Array.isArray(bar.hours) && bar.hours.length > 0);
   const openLabel    = isOpen ? 'Open' : 'Closed';
 
-  // Hours: backend has hours[]; OSM had openingHours[]
-  const displayHours = (bar.hours && bar.hours.length > 0)
+  // Hours
+  const rawDisplayHours = (bar.hours && bar.hours.length > 0)
     ? formatHours(bar.hours)
-    : (bar.openingHours && bar.openingHours.length > 0)
-      ? bar.openingHours
-      : [];
+    : [];
+  // If formatHours returns strings (legacy), convert them
+  const displayHours = rawDisplayHours.map(h =>
+    typeof h === 'string' ? { day: '', text: h, isClosed: h.includes('Closed') } : h
+  );
 
-  // Amenities: mapVenue already converts array → object; raw backend has array
+  const todayKey = getTodayKey();
+  const DAY_LABELS_MAP = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
+
+  // Amenities
   const amenObj = (() => {
-    if (bar.amenities && !Array.isArray(bar.amenities)) return bar.amenities; // already object
+    if (bar.amenities && !Array.isArray(bar.amenities)) return bar.amenities;
     const obj = {};
     (bar.amenities || []).forEach(a => {
       const n = (a || '').toLowerCase().replace(/[-\s]/g, '');
-      if (n.includes('wifi'))                                   obj.wifi = true;
-      else if (n.includes('outdoor') || n.includes('seating')) obj.outdoorSeating = true;
-      else if (n.includes('delivery'))                         obj.delivery = true;
-      else if (n.includes('takeaway') || n.includes('takeout'))obj.takeaway = true;
-      else if (n.includes('veg'))                              obj.vegetarian = true;
-      else if (n.includes('card') || n.includes('payment'))    obj.acceptsCards = true;
-      else if (n.includes('parking'))                          obj.parking = true;
+      if (n.includes('wifi'))                                    obj.wifi = true;
+      else if (n.includes('outdoor') || n.includes('seating'))  obj.outdoorSeating = true;
+      else if (n.includes('delivery'))                          obj.delivery = true;
+      else if (n.includes('takeaway') || n.includes('takeout')) obj.takeaway = true;
+      else if (n.includes('veg'))                               obj.vegetarian = true;
+      else if (n.includes('card') || n.includes('payment'))     obj.acceptsCards = true;
+      else if (n.includes('parking'))                           obj.parking = true;
       else if (n.includes('wheelchair') || n.includes('accessible')) obj.wheelchair = true;
       else if (n.includes('reservation') || n.includes('booking'))   obj.reservation = true;
     });
@@ -176,226 +198,289 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
   const amenityItemWidth = (wp(100) - rp(36) - rp(20)) / 3;
 
   const dynamicAmenities = [
-    amenObj.wifi          && { Icon: Wifi,          label: 'Wi-Fi',        color: '#3B82F6' },
-    amenObj.outdoorSeating&& { Icon: Armchair,       label: 'Outdoor',      color: '#22C55E' },
-    amenObj.takeaway      && { Icon: UtensilsCrossed,label: 'Takeaway',     color: '#FB923C' },
-    amenObj.delivery      && { Icon: Zap,            label: 'Delivery',     color: '#FF5C00' },
-    amenObj.vegetarian    && { Icon: Sparkles,        label: 'Veg',          color: '#22C55E' },
-    amenObj.wheelchair    && { Icon: User,            label: 'Accessible',   color: '#A78BFA' },
-    amenObj.acceptsCards  && { Icon: DollarSign,      label: 'Cards',        color: '#FF5C00' },
-    amenObj.parking       && { Icon: MapPin,          label: 'Parking',      color: '#60A5FA' },
-    amenObj.reservation   && { Icon: BookOpen,        label: 'Reservations', color: '#EC4899' },
+    amenObj.wifi           && { Icon: Wifi,           label: 'Wi-Fi',        color: '#3B82F6' },
+    amenObj.outdoorSeating && { Icon: Armchair,        label: 'Outdoor',      color: '#22C55E' },
+    amenObj.takeaway       && { Icon: UtensilsCrossed, label: 'Takeaway',     color: '#FB923C' },
+    amenObj.delivery       && { Icon: Zap,             label: 'Delivery',     color: '#FF5C00' },
+    amenObj.vegetarian     && { Icon: Sparkles,         label: 'Veg',          color: '#22C55E' },
+    amenObj.wheelchair     && { Icon: User,             label: 'Accessible',   color: '#A78BFA' },
+    amenObj.acceptsCards   && { Icon: DollarSign,       label: 'Cards',        color: '#FF5C00' },
+    amenObj.parking        && { Icon: MapPin,           label: 'Parking',      color: '#60A5FA' },
+    amenObj.reservation    && { Icon: BookOpen,         label: 'Reservations', color: '#EC4899' },
   ].filter(Boolean);
 
+  // Price level dots
+  const priceLevel = bar.priceLevel || 0;
+  const priceDots = priceLevel > 0 ? Array.from({ length: 4 }, (_, i) => i < priceLevel) : [];
+
+  // Tags
+  const tags = Array.isArray(bar.tags) ? bar.tags : [];
+
+  // Rating
+  const ratingValue = bar.rating || bar.ratingValue || 0;
+  const reviewCount = bar.reviewCount || 0;
+
+  const descriptionText = bar.description
+    || (bar.cuisineLabel
+      ? `${bar.name} is a ${typeLabel.toLowerCase()} specializing in ${bar.cuisineLabel}.${displayAddr ? ' Located at ' + displayAddr + '.' : ''}`
+      : `${bar.name} is a ${typeLabel.toLowerCase()}.${displayAddr ? ' Located at ' + displayAddr + '.' : ''}`);
+
   return (
-    <View style={S.root}>
+    <View style={Sd.root}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: rs(120) }}>
 
-        {/* === HERO IMAGE === */}
-        {heroImage ? (
-          <TouchableOpacity activeOpacity={0.9} onPress={() => setGalleryViewer({ visible: true, uri: heroImage })}>
-            <View style={S.heroWrap}>
-              <Image source={{ uri: heroImage }} style={S.heroImg} resizeMode="cover" />
-              {/* Gradient overlay */}
-              <View style={S.heroGradient} />
-              {/* Back button overlay */}
-              <TouchableOpacity activeOpacity={0.7} onPress={onBack} style={S.heroBackBtn}>
-                <ArrowLeft size={rs(18)} color="#FFFFFF" />
-              </TouchableOpacity>
-              {/* Actions overlay */}
-              <View style={S.heroActions}>
-                <TouchableOpacity activeOpacity={0.7} onPress={toggleFavorite} disabled={savingFav}>
-                  <View style={S.heroActionBtn}>
-                    {savingFav ? <Spinner size="small" color="#fff" /> : (
-                      <Heart size={rs(17)} color="#fff" fill={saved ? '#FF5C00' : 'transparent'} />
-                    )}
-                  </View>
-                </TouchableOpacity>
-                <View style={S.heroActionBtn}>
-                  <Share2 size={rs(17)} color="#fff" />
-                </View>
+        {/* ════════════════════════ HERO ════════════════════════ */}
+        <View style={Sd.heroWrap}>
+          {heroImage ? (
+            <TouchableOpacity activeOpacity={0.95} onPress={() => setGalleryViewer({ visible: true, uri: heroImage })} style={{ flex: 1 }}>
+              <Image source={{ uri: heroImage }} style={Sd.heroImg} resizeMode="cover" />
+            </TouchableOpacity>
+          ) : (
+            <View style={Sd.heroFallback}>
+              <View style={Sd.heroIconWrap}>
+                <Wine size={rs(44)} color="#FF5C00" />
               </View>
-              {/* Gallery badge */}
-              {gallery.length > 0 && (
-                <View style={S.galleryBadge}>
-                  <Images size={rs(12)} color="#fff" />
-                  <Text color="#fff" fontSize={rf(10)} fontWeight="800" style={{ fontFamily: F.bold }}>{gallery.length} photos</Text>
+            </View>
+          )}
+
+          {/* Gradient overlay — top subtle, bottom heavy */}
+          <View style={Sd.heroGradientTop} />
+          <View style={Sd.heroGradientBottom} />
+
+          {/* Back button — top left glass pill */}
+          <TouchableOpacity activeOpacity={0.7} onPress={onBack} style={Sd.heroBackBtn}>
+            <ArrowLeft size={rs(18)} color="#FFFFFF" />
+          </TouchableOpacity>
+
+          {/* Heart + Share — top right glass pills */}
+          <View style={Sd.heroActions}>
+            <TouchableOpacity activeOpacity={0.7} onPress={toggleFavorite} disabled={savingFav}
+              style={Sd.heroActionBtn}>
+              {savingFav
+                ? <Spinner size="small" color="#fff" />
+                : <Heart size={rs(17)} color="#fff" fill={saved ? '#FF5C00' : 'transparent'} />}
+            </TouchableOpacity>
+            <TouchableOpacity activeOpacity={0.7} onPress={handleShare} style={Sd.heroActionBtn}>
+              <Share2 size={rs(17)} color="#fff" />
+            </TouchableOpacity>
+          </View>
+
+          {/* Gallery count badge */}
+          {gallery.length > 0 && (
+            <View style={Sd.galleryBadge}>
+              <Images size={rs(12)} color="#fff" />
+              <Text color="#fff" fontSize={rf(10)} fontWeight="800"
+                style={{ fontFamily: F.bold }}>{gallery.length} photos</Text>
+            </View>
+          )}
+
+          {/* Hero bottom: bar name + badges */}
+          <View style={Sd.heroBottom}>
+            <Text color="#FFFFFF" fontSize={rf(24)} fontWeight="900" numberOfLines={2}
+              style={{ fontFamily: F.bold, letterSpacing: -0.5, marginBottom: rp(8) }}>
+              {bar.name}
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8), flexWrap: 'wrap' }}>
+              <View style={Sd.typeBadge}>
+                <Wine size={rs(10)} color="#FF5C00" />
+                <Text color="#FF5C00" fontSize={rf(10.5)} fontWeight="800"
+                  style={{ fontFamily: F.bold }}>{typeLabel}</Text>
+              </View>
+              {hasStatusInfo && (
+                <View style={[Sd.statusBadge, { backgroundColor: isOpen ? 'rgba(34,197,94,0.9)' : 'rgba(239,68,68,0.9)' }]}>
+                  <View style={{ width: rs(5), height: rs(5), borderRadius: rs(3), backgroundColor: '#FFFFFF' }} />
+                  <Text color="#FFFFFF" fontSize={rf(10.5)} fontWeight="800"
+                    style={{ fontFamily: F.bold }}>{openLabel}</Text>
+                </View>
+              )}
+              {bar.dietTag && (
+                <View style={Sd.dietBadge}>
+                  <VegIcon dietTag={bar.dietTag} size={rs(11)} />
+                  <Text color="rgba(255,255,255,0.9)" fontSize={rf(10.5)} fontWeight="700"
+                    style={{ fontFamily: F.semibold }}>
+                    {bar.dietTag === 'pure-veg' ? 'Pure Veg' : bar.dietTag === 'veg' ? 'Veg' : bar.dietTag === 'non-veg' ? 'Non-Veg' : 'Veg + Non-Veg'}
+                  </Text>
                 </View>
               )}
             </View>
-          </TouchableOpacity>
-        ) : (
-          <View style={S.heroFallback}>
-            <TouchableOpacity activeOpacity={0.7} onPress={onBack}
-              style={[S.heroBackBtn, { top: safeTop + rp(8), backgroundColor: '#111111' }]}>
-              <ArrowLeft size={rs(18)} color="#FFFFFF" />
-            </TouchableOpacity>
-            <View style={S.heroIconWrap}>
-              <Wine size={rs(40)} color="#FF5C00" />
-            </View>
           </View>
-        )}
+        </View>
 
-        {/* === FLOATING NAME CARD (overlaps hero) === */}
-        <View style={S.nameCard}>
-          {/* Bar name */}
-          <Text color="#FFFFFF" fontSize={rf(22)} fontWeight="900" style={{ fontFamily: F.bold, letterSpacing: -0.5 }}>
-            {bar.name}
-          </Text>
+        {/* ════════════════════════ INFO CARD (floating, overlaps hero) ════════════════════════ */}
+        <View style={Sd.infoCard}>
 
-          {/* Type + status badge row */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8), marginTop: rp(10), flexWrap: 'wrap' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(5), backgroundColor: 'rgba(255,159,67,0.12)', paddingHorizontal: rp(10), paddingVertical: rp(5), borderRadius: rs(999) }}>
-              <Wine size={rs(11)} color="#FF5C00" />
-              <Text color="#FF5C00" fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>{typeLabel}</Text>
-            </View>
-            {hasStatusInfo && (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(5), backgroundColor: isOpen ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)', paddingHorizontal: rp(10), paddingVertical: rp(5), borderRadius: rs(999) }}>
-                <View style={{ width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: isOpen ? '#22C55E' : '#EF4444' }} />
-                <Text color={isOpen ? '#22C55E' : '#EF4444'} fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>{openLabel}</Text>
-              </View>
-            )}
-            {/* Veg / Non-Veg pill (Indian FSSAI-style) */}
-            {bar.dietTag && (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6), backgroundColor: bar.isPureVeg ? 'rgba(0,169,87,0.14)' : bar.dietTag === 'non-veg' ? 'rgba(229,57,53,0.14)' : 'rgba(255,255,255,0.08)', paddingHorizontal: rp(10), paddingVertical: rp(5), borderRadius: rs(999) }}>
-                <VegIcon dietTag={bar.dietTag} size={rs(12)} />
-                <Text color={bar.isPureVeg ? '#00A957' : bar.dietTag === 'non-veg' ? '#E53935' : 'rgba(255,255,255,0.85)'} fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>
-                  {bar.dietTag === 'pure-veg' ? 'Pure Veg' : bar.dietTag === 'veg' ? 'Veg' : bar.dietTag === 'non-veg' ? 'Non-Veg' : 'Veg + Non-Veg'}
-                </Text>
-              </View>
-            )}
-          </View>
-
-          {/* Address row */}
+          {/* Address */}
           {displayAddr ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6), marginTop: rp(8) }}>
-              <View style={S.addressDot} />
-              <Text color="rgba(255,255,255,0.7)" fontSize={rf(13)} fontWeight="500"
-                style={{ fontFamily: F.regular, flex: 1 }} numberOfLines={1}>
-                {displayAddr}
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: rp(8), marginBottom: rp(12) }}>
+              <View style={Sd.infoIconCircle}>
+                <MapPin size={rs(14)} color="#FF5C00" />
+              </View>
+              <Text color="rgba(255,255,255,0.8)" fontSize={rf(13)} fontWeight="500"
+                style={{ fontFamily: F.regular, flex: 1, lineHeight: rf(19) }}>
+                {fullAddress && fullAddress !== displayAddr ? fullAddress : displayAddr}
               </Text>
             </View>
           ) : null}
 
-          {/* Cuisine tags */}
-          {bar.cuisineLabel && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6), marginTop: rp(6) }}>
-              <UtensilsCrossed size={rs(12)} color="rgba(255,255,255,0.5)" />
-              <Text color="rgba(255,255,255,0.6)" fontSize={rf(12)} style={{ fontFamily: F.regular }}>{bar.cuisineLabel}</Text>
+          {/* Rating row */}
+          {ratingValue > 0 && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8), marginBottom: rp(12) }}>
+              <View style={Sd.infoIconCircle}>
+                <Star size={rs(14)} color="#FBBF24" />
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6) }}>
+                {[1,2,3,4,5].map(n => (
+                  <Star key={n} size={rs(13)} color={n <= Math.round(ratingValue) ? '#FBBF24' : 'rgba(255,255,255,0.15)'}
+                    fill={n <= Math.round(ratingValue) ? '#FBBF24' : 'transparent'} />
+                ))}
+                <Text color="#FBBF24" fontSize={rf(13)} fontWeight="800"
+                  style={{ fontFamily: F.bold }}>{ratingValue.toFixed(1)}</Text>
+                {reviewCount > 0 && (
+                  <Text color="rgba(255,255,255,0.45)" fontSize={rf(11.5)}
+                    style={{ fontFamily: F.regular }}>({reviewCount} reviews)</Text>
+                )}
+              </View>
             </View>
           )}
+
+          {/* Price level */}
+          {priceDots.length > 0 && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8), marginBottom: rp(12) }}>
+              <View style={Sd.infoIconCircle}>
+                <DollarSign size={rs(14)} color="#FF5C00" />
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(3) }}>
+                {priceDots.map((filled, i) => (
+                  <Text key={i} color={filled ? '#FF5C00' : 'rgba(255,255,255,0.2)'}
+                    fontSize={rf(14)} fontWeight="800" style={{ fontFamily: F.bold }}>$</Text>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {/* Description */}
+          <Text color="rgba(255,255,255,0.72)" fontSize={rf(13.5)} lineHeight={rf(21)}
+            style={{ fontFamily: F.regular }}>
+            {descriptionText}
+          </Text>
+
+          {/* Cuisine tags */}
+          {bar.cuisineLabel ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6), marginTop: rp(12) }}>
+              <UtensilsCrossed size={rs(12)} color="rgba(255,255,255,0.4)" />
+              <Text color="rgba(255,255,255,0.55)" fontSize={rf(12)} style={{ fontFamily: F.regular }}>
+                {bar.cuisineLabel}
+              </Text>
+            </View>
+          ) : null}
         </View>
 
-        <View style={{ paddingHorizontal: 0, marginTop: rp(16) }}>
+        {/* ════════════════════════ QUICK ACTIONS ════════════════════════ */}
+        <View style={Sd.quickActions}>
+          <TouchableOpacity activeOpacity={0.85} style={Sd.actionBtnPrimary} onPress={handleGetDirections}>
+            <Compass size={rs(16)} color="#FFFFFF" />
+            <Text color="#FFFFFF" fontSize={rf(13)} fontWeight="800"
+              style={{ fontFamily: F.bold }}>Get Directions</Text>
+          </TouchableOpacity>
+          <TouchableOpacity activeOpacity={0.85}
+            style={[Sd.actionBtnOutline, !phone && { opacity: 0.45 }]}
+            onPress={handleCall}
+            disabled={!phone}
+          >
+            <Phone size={rs(16)} color="#FF5C00" />
+            <Text color="#FF5C00" fontSize={rf(13)} fontWeight="800"
+              style={{ fontFamily: F.bold }}>Call</Text>
+          </TouchableOpacity>
+          <TouchableOpacity activeOpacity={0.85} style={Sd.actionBtnOutline} onPress={handleShare}>
+            <Share2 size={rs(16)} color="#FF5C00" />
+            <Text color="#FF5C00" fontSize={rf(13)} fontWeight="800"
+              style={{ fontFamily: F.bold }}>Share</Text>
+          </TouchableOpacity>
+        </View>
 
-          {/* === ABOUT === */}
-          <View style={{ marginBottom: rp(24), paddingHorizontal: rp(20) }}>
-            <View style={S.sectionHeader}>
-              <View style={S.sectionAccent} />
-              <Text color="#FFFFFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold }}>About</Text>
-            </View>
-            <View style={S.aboutCard}>
-              <Text color="rgba(255,255,255,0.8)" fontSize={rf(14)} lineHeight={rf(23)} style={{ fontFamily: F.regular }}>
-                {bar.description
-                  || (bar.cuisineLabel
-                    ? `${bar.name} is a ${typeLabel.toLowerCase()} specializing in ${bar.cuisineLabel}.${displayAddr ? ' Located at ' + displayAddr + '.' : ''}`
-                    : `${bar.name} is a ${typeLabel.toLowerCase()}.${displayAddr ? ' Located at ' + displayAddr + '.' : ''}`)}
-              </Text>
+        <View style={{ paddingHorizontal: rp(0), marginTop: rp(4) }}>
 
-              {/* Full address (only if different from short display) */}
-              {fullAddress && fullAddress !== displayAddr && (
-                <View style={{ marginTop: rp(14), paddingTop: rp(14), borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: rp(8) }}>
-                    <MapPin size={rs(14)} color="#FF5C00" style={{ marginTop: rp(2) }} />
-                    <Text color="rgba(255,255,255,0.75)" fontSize={rf(13)} style={{ fontFamily: F.regular, flex: 1 }}>
-                      {fullAddress}
-                    </Text>
-                  </View>
-                </View>
-              )}
-
-              {/* Opening hours */}
-              {displayHours.length > 0 && (
-                <View style={{ marginTop: rp(14), paddingTop: rp(14), borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: rp(8) }}>
-                    <Clock size={rs(14)} color="#FF5C00" style={{ marginTop: rp(2) }} />
-                    <View style={{ flex: 1, gap: rp(3) }}>
-                      {displayHours.map((h, i) => (
-                        <Text key={i} color="rgba(255,255,255,0.75)" fontSize={rf(12.5)} style={{ fontFamily: F.regular }}>{h}</Text>
-                      ))}
+          {/* ════════════════════════ OPENING HOURS ════════════════════════ */}
+          {bar.hours && bar.hours.length > 0 && (
+            <View style={{ marginBottom: rp(28), paddingHorizontal: rp(20) }}>
+              <SectionTitle label="Opening Hours" />
+              <View style={Sd.hoursCard}>
+                {bar.hours.map((h, i) => {
+                  const isToday = h.day === todayKey;
+                  const dayLabel = DAY_LABELS_MAP[h.day] || h.day;
+                  const timeText = h.closed ? 'Closed' : (h.open && h.close ? `${h.open} – ${h.close}` : 'Open');
+                  const isClosed = !!h.closed;
+                  return (
+                    <View key={h.day || i}
+                      style={[Sd.hoursRow, i > 0 && Sd.hoursRowBorder, isToday && Sd.hoursRowToday]}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8) }}>
+                        <View style={[Sd.hoursDot, { backgroundColor: isClosed ? '#EF4444' : '#22C55E' }]} />
+                        <Text
+                          color={isToday ? '#FF5C00' : 'rgba(255,255,255,0.8)'}
+                          fontSize={rf(13)}
+                          fontWeight={isToday ? '800' : '500'}
+                          style={{ fontFamily: isToday ? F.bold : F.regular }}
+                        >{dayLabel}</Text>
+                        {isToday && (
+                          <View style={Sd.todayBadge}>
+                            <Text color="#FF5C00" fontSize={rf(9)} fontWeight="800"
+                              style={{ fontFamily: F.bold }}>Today</Text>
+                          </View>
+                        )}
+                      </View>
+                      <Text
+                        color={isClosed ? '#EF4444' : isToday ? '#FF5C00' : 'rgba(255,255,255,0.65)'}
+                        fontSize={rf(13)}
+                        fontWeight={isToday ? '700' : '500'}
+                        style={{ fontFamily: isToday ? F.semibold : F.regular }}
+                      >{timeText}</Text>
                     </View>
-                  </View>
-                </View>
-              )}
-
-              {/* Contact links */}
-              {(phone || website) && (
-                <View style={{ marginTop: rp(14), paddingTop: rp(14), borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)', gap: rp(10) }}>
-                  {phone && (
-                    <TouchableOpacity activeOpacity={0.7}
-                      onPress={() => Linking.openURL(`tel:${phone.replace(/\s+/g, '')}`)}
-                      style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8) }}>
-                      <Phone size={rs(14)} color="#3B82F6" />
-                      <Text color="#3B82F6" fontSize={rf(13)} fontWeight="600" style={{ fontFamily: F.semibold }}>{phone}</Text>
-                    </TouchableOpacity>
-                  )}
-                  {website && (
-                    <TouchableOpacity activeOpacity={0.7}
-                      onPress={() => Linking.openURL(website)}
-                      style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8) }}>
-                      <Globe size={rs(14)} color="#22C55E" />
-                      <Text color="#22C55E" fontSize={rf(13)} fontWeight="600" numberOfLines={1}
-                        style={{ fontFamily: F.semibold, flex: 1 }}>
-                        {website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
-              )}
-            </View>
-          </View>
-
-          {/* === AMENITIES GRID === */}
-          {dynamicAmenities.length > 0 && (
-            <View style={{ marginBottom: rp(24), paddingHorizontal: rp(20) }}>
-              <View style={S.sectionHeader}>
-                <View style={S.sectionAccent} />
-                <Text color="#FFFFFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold }}>Amenities</Text>
+                  );
+                })}
               </View>
+            </View>
+          )}
+
+          {/* ════════════════════════ AMENITIES ════════════════════════ */}
+          {dynamicAmenities.length > 0 && (
+            <View style={{ marginBottom: rp(28), paddingHorizontal: rp(20) }}>
+              <SectionTitle label="Amenities" />
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: rp(10) }}>
                 {dynamicAmenities.map(({ Icon, label, color }) => (
-                  <View key={label} style={[S.amenityItem, { width: amenityItemWidth }]}>
-                    <View style={[S.amenityIcon, { backgroundColor: `${color}20` }]}>
+                  <View key={label} style={[Sd.amenityItem, { width: amenityItemWidth }]}>
+                    <View style={[Sd.amenityIconCircle, { backgroundColor: `${color}20` }]}>
                       <Icon size={rs(22)} color={color} />
                     </View>
-                    <Text color="rgba(255,255,255,0.8)" fontSize={rf(11)} fontWeight="600" style={{ fontFamily: F.medium, marginTop: rp(6) }}>{label}</Text>
+                    <Text color="rgba(255,255,255,0.8)" fontSize={rf(11)} fontWeight="600"
+                      style={{ fontFamily: F.medium, marginTop: rp(6) }}>{label}</Text>
                   </View>
                 ))}
               </View>
             </View>
           )}
 
-          {/* === GALLERY === */}
+          {/* ════════════════════════ GALLERY ════════════════════════ */}
           {gallery.length > 0 && (
-            <View style={{ marginBottom: rp(24), paddingHorizontal: rp(20) }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: rp(16) }}>
-                <View style={S.sectionHeader}>
-                  <View style={S.sectionAccent} />
-                  <Text color="#FFFFFF" fontSize={rf(17)} fontWeight="800" style={{ fontFamily: F.bold }}>Gallery</Text>
-                </View>
-                <View style={S.galleryCountBadge}>
+            <View style={{ marginBottom: rp(28), paddingHorizontal: rp(20) }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: rp(14) }}>
+                <SectionTitle label="Gallery" />
+                <View style={Sd.galleryCountBadge}>
                   <Camera size={rs(11)} color="#FF5C00" />
-                  <Text color="#FF5C00" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>{gallery.length}</Text>
+                  <Text color="#FF5C00" fontSize={rf(11)} fontWeight="700"
+                    style={{ fontFamily: F.semibold }}>{gallery.length}</Text>
                 </View>
               </View>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: rp(10) }}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: rp(10) }}>
                 {gallery.map((uri, i) => (
-                  <TouchableOpacity key={i} activeOpacity={0.85} onPress={() => setGalleryViewer({ visible: true, uri })}>
-                    <View style={S.galleryThumb}>
-                      <Image source={{ uri }} style={S.galleryImg} resizeMode="cover" />
+                  <TouchableOpacity key={i} activeOpacity={0.85}
+                    onPress={() => setGalleryViewer({ visible: true, uri })}>
+                    <View style={Sd.galleryThumb}>
+                      <Image source={{ uri }} style={Sd.galleryImg} resizeMode="cover" />
                       {i === gallery.length - 1 && gallery.length > 3 && (
-                        <View style={S.galleryMoreOverlay}>
-                          <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="800" style={{ fontFamily: F.bold }}>+{gallery.length - 3}</Text>
+                        <View style={Sd.galleryMoreOverlay}>
+                          <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="800"
+                            style={{ fontFamily: F.bold }}>+{gallery.length - 3}</Text>
                         </View>
                       )}
                     </View>
@@ -405,73 +490,137 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
             </View>
           )}
 
-          {/* === OPEN IN MAPS === */}
-          {fullAddress || (bar.location?.coordinates?.[0] !== 0) ? (
-            <View style={{ marginBottom: rp(24), paddingHorizontal: rp(20) }}>
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={handleGetDirections}
-                style={{
-                  backgroundColor: 'rgba(255,255,255,0.03)',
-                  borderRadius: rs(14), padding: rp(14),
-                  flexDirection: 'row', alignItems: 'center', gap: rp(10),
-                  borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)',
-                }}
-              >
-                <View style={{ width: rs(36), height: rs(36), borderRadius: rs(10), backgroundColor: 'rgba(255,159,67,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-                  <Navigation size={rs(16)} color="#FF5C00" />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text color="#FFFFFF" fontSize={rf(12.5)} fontWeight="700" style={{ fontFamily: F.semibold }}>Open in Maps</Text>
-                  <Text color="rgba(255,255,255,0.5)" fontSize={rf(10.5)} style={{ fontFamily: F.regular, marginTop: rp(2) }}>
-                    {fullAddress || 'Get directions'}
-                  </Text>
-                </View>
-                <ChevronRight size={rs(14)} color="rgba(255,255,255,0.4)" />
-              </TouchableOpacity>
+          {/* ════════════════════════ CONTACT ════════════════════════ */}
+          {(phone || website || instagram) && (
+            <View style={{ marginBottom: rp(28), paddingHorizontal: rp(20) }}>
+              <SectionTitle label="Contact" />
+              <View style={Sd.contactCard}>
+                {phone && (
+                  <TouchableOpacity activeOpacity={0.7}
+                    onPress={() => Linking.openURL(`tel:${phone.replace(/\s+/g, '')}`)}
+                    style={Sd.contactRow}>
+                    <View style={[Sd.contactIconCircle, { backgroundColor: 'rgba(59,130,246,0.15)' }]}>
+                      <Phone size={rs(15)} color="#3B82F6" />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text color="rgba(255,255,255,0.5)" fontSize={rf(10.5)}
+                        style={{ fontFamily: F.regular }}>Phone</Text>
+                      <Text color="#3B82F6" fontSize={rf(13.5)} fontWeight="700"
+                        style={{ fontFamily: F.semibold }}>{phone}</Text>
+                    </View>
+                    <ChevronRight size={rs(14)} color="rgba(59,130,246,0.5)" />
+                  </TouchableOpacity>
+                )}
+                {website && (
+                  <TouchableOpacity activeOpacity={0.7}
+                    onPress={() => Linking.openURL(website)}
+                    style={[Sd.contactRow, phone && Sd.contactRowBorder]}>
+                    <View style={[Sd.contactIconCircle, { backgroundColor: 'rgba(34,197,94,0.15)' }]}>
+                      <Globe size={rs(15)} color="#22C55E" />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text color="rgba(255,255,255,0.5)" fontSize={rf(10.5)}
+                        style={{ fontFamily: F.regular }}>Website</Text>
+                      <Text color="#22C55E" fontSize={rf(13)} fontWeight="600" numberOfLines={1}
+                        style={{ fontFamily: F.semibold }}>
+                        {website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                      </Text>
+                    </View>
+                    <ChevronRight size={rs(14)} color="rgba(34,197,94,0.5)" />
+                  </TouchableOpacity>
+                )}
+                {instagram && (
+                  <TouchableOpacity activeOpacity={0.7}
+                    onPress={() => Linking.openURL(`https://instagram.com/${instagram.replace('@', '')}`)}
+                    style={[Sd.contactRow, (phone || website) && Sd.contactRowBorder]}>
+                    <View style={[Sd.contactIconCircle, { backgroundColor: 'rgba(168,85,247,0.15)' }]}>
+                      <Music size={rs(15)} color="#A855F7" />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text color="rgba(255,255,255,0.5)" fontSize={rf(10.5)}
+                        style={{ fontFamily: F.regular }}>Instagram</Text>
+                      <Text color="#A855F7" fontSize={rf(13.5)} fontWeight="700"
+                        style={{ fontFamily: F.semibold }}>{instagram.startsWith('@') ? instagram : `@${instagram}`}</Text>
+                    </View>
+                    <ChevronRight size={rs(14)} color="rgba(168,85,247,0.5)" />
+                  </TouchableOpacity>
+                )}
+              </View>
             </View>
-          ) : null}
+          )}
+
+          {/* ════════════════════════ TAGS ════════════════════════ */}
+          {tags.length > 0 && (
+            <View style={{ marginBottom: rp(28), paddingHorizontal: rp(20) }}>
+              <SectionTitle label="Tags" />
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: rp(8), paddingVertical: rp(2) }}>
+                {tags.map(tag => (
+                  <View key={tag} style={Sd.tagPill}>
+                    <Text color="rgba(255,255,255,0.7)" fontSize={rf(12)} fontWeight="600"
+                      style={{ fontFamily: F.medium }}>{tag}</Text>
+                  </View>
+                ))}
+              </ScrollView>
+            </View>
+          )}
 
         </View>
       </ScrollView>
 
-      {/* === BOTTOM ACTION BUTTONS === */}
-      <View style={S.bottomBar}>
-        <View style={S.bottomBarInner}>
-          <TouchableOpacity activeOpacity={0.8} style={S.directionsBtn} onPress={handleGetDirections}>
+      {/* ════════════════════════ BOTTOM BAR ════════════════════════ */}
+      <View style={Sd.bottomBar}>
+        {phone ? (
+          <View style={Sd.bottomBarInner}>
+            <TouchableOpacity activeOpacity={0.85} style={[Sd.bottomBtnPrimary, { flex: 1.4 }]}
+              onPress={handleGetDirections}>
+              <Compass size={rs(17)} color="#FFFFFF" />
+              <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="800"
+                style={{ fontFamily: F.bold }}>Get Directions</Text>
+            </TouchableOpacity>
+            <TouchableOpacity activeOpacity={0.85} style={[Sd.bottomBtnOutline, { flex: 1 }]}
+              onPress={handleCall}>
+              <Phone size={rs(17)} color="#FFFFFF" />
+              <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="800"
+                style={{ fontFamily: F.bold }}>Call</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <TouchableOpacity activeOpacity={0.85} style={[Sd.bottomBtnPrimary, { flex: 1 }]}
+            onPress={handleGetDirections}>
             <Compass size={rs(17)} color="#FFFFFF" />
-            <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="800" style={{ fontFamily: F.bold }}>Get Directions</Text>
+            <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="800"
+              style={{ fontFamily: F.bold }}>Get Directions</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            style={[S.callBtn, !phone && { opacity: 0.5 }]}
-            onPress={handleCall}
-            disabled={!phone}
-          >
-            <Phone size={rs(17)} color="#FFFFFF" />
-            <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="800" style={{ fontFamily: F.bold }}>Call</Text>
-          </TouchableOpacity>
-        </View>
+        )}
       </View>
 
-      {/* === Gallery Viewer Modal === */}
-      <Modal visible={galleryViewer.visible} transparent animationType="fade" onRequestClose={() => setGalleryViewer({ visible: false, uri: null })}>
-        <View style={S.modalBg}>
+      {/* ════════════════════════ GALLERY VIEWER MODAL ════════════════════════ */}
+      <Modal
+        visible={galleryViewer.visible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setGalleryViewer({ visible: false, uri: null })}
+      >
+        <View style={Sd.modalBg}>
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={() => setGalleryViewer({ visible: false, uri: null })}
-            style={S.modalClose}
+            style={Sd.modalClose}
           >
             <X size={rs(22)} color="#fff" />
           </TouchableOpacity>
           {galleryViewer.uri && (
-            <Image source={{ uri: galleryViewer.uri }} style={S.modalImage} resizeMode="contain" />
+            <Image source={{ uri: galleryViewer.uri }} style={Sd.modalImage} resizeMode="contain" />
           )}
           {gallery.length > 1 && (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={S.modalStrip} contentContainerStyle={{ gap: rp(8), paddingHorizontal: rp(20) }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}
+              style={Sd.modalStrip}
+              contentContainerStyle={{ gap: rp(8), paddingHorizontal: rp(20) }}>
               {gallery.map((uri, i) => (
-                <TouchableOpacity key={i} activeOpacity={0.7} onPress={() => setGalleryViewer({ visible: true, uri })}>
-                  <View style={[S.modalThumb, galleryViewer.uri === uri && S.modalThumbActive]}>
+                <TouchableOpacity key={i} activeOpacity={0.7}
+                  onPress={() => setGalleryViewer({ visible: true, uri })}>
+                  <View style={[Sd.modalThumb, galleryViewer.uri === uri && Sd.modalThumbActive]}>
                     <Image source={{ uri }} style={{ width: '100%', height: '100%', borderRadius: rs(10) }} resizeMode="cover" />
                   </View>
                 </TouchableOpacity>
@@ -484,15 +633,15 @@ export default function BarsDetailsScreen({ bar: initialBar, onBack }) {
   );
 }
 
-const S = StyleSheet.create({
+const Sd = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: '#0E0E0E',
   },
 
-  /* Hero - Modern Minimalistic */
+  // ── Hero ──────────────────────────────────────────────────────────────────
   heroWrap: {
-    height: rs(280),
+    height: rs(320),
     position: 'relative',
     overflow: 'hidden',
     backgroundColor: '#111111',
@@ -501,188 +650,264 @@ const S = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  heroGradient: {
+  heroFallback: {
+    flex: 1,
+    backgroundColor: 'rgba(14,14,14,0.8)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroIconWrap: {
+    width: rs(90),
+    height: rs(90),
+    borderRadius: rs(24),
+    backgroundColor: 'rgba(255,92,0,0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,92,0,0.2)',
+  },
+  heroGradientTop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: rs(100),
+    backgroundColor: 'rgba(0,0,0,0.3)',
+  },
+  heroGradientBottom: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    height: rs(140),
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    height: rs(200),
+    backgroundColor: 'rgba(0,0,0,0.72)',
   },
   heroBackBtn: {
     position: 'absolute',
     top: safeTop + rp(10),
     left: rp(18),
-    width: rs(40),
-    height: rs(40),
-    borderRadius: rs(12),
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 10,
+    gap: rp(6),
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    paddingHorizontal: rp(14),
+    paddingVertical: rp(10),
+    borderRadius: rs(999),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: 'rgba(255,255,255,0.18)',
+    zIndex: 10,
   },
   heroActions: {
     position: 'absolute',
     top: safeTop + rp(10),
     right: rp(18),
     flexDirection: 'row',
-    gap: rp(6),
+    gap: rp(8),
     zIndex: 10,
   },
   heroActionBtn: {
-    width: rs(40),
-    height: rs(40),
-    borderRadius: rs(12),
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    width: rs(42),
+    height: rs(42),
+    borderRadius: rs(21),
+    backgroundColor: 'rgba(0,0,0,0.55)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: 'rgba(255,255,255,0.18)',
   },
   galleryBadge: {
     position: 'absolute',
-    bottom: rp(16),
+    bottom: rp(58),
     right: rp(16),
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(4),
     backgroundColor: 'rgba(0,0,0,0.6)',
-    borderRadius: rs(10),
+    borderRadius: rs(999),
     paddingHorizontal: rp(12),
     paddingVertical: rp(6),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: 'rgba(255,255,255,0.18)',
   },
-  heroFallback: {
-    height: rs(280),
-    backgroundColor: 'rgba(14,14,14,0.6)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
+  heroBottom: {
+    position: 'absolute',
+    bottom: rp(20),
+    left: rp(20),
+    right: rp(20),
   },
-  heroIconWrap: {
-    width: rs(80),
-    height: rs(80),
-    borderRadius: rs(20),
-    backgroundColor: 'rgba(255,159,67,0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.2)',
-  },
-
-  /* Floating Name Card - Modern */
-  nameCard: {
-    marginHorizontal: rp(18),
-    marginTop: -rs(50),
-    backgroundColor: 'rgba(14,14,14,0.97)',
-    borderRadius: rs(16),
-    padding: rp(18),
-    borderWidth: 1,
-    borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.15)',
-    marginBottom: rp(20),
-    zIndex: 5,
-  },
-  ratingGoldenBadge: {
+  typeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: rp(4),
-    backgroundColor: '#FF5C00',
+    gap: rp(5),
+    backgroundColor: 'rgba(255,92,0,0.15)',
     paddingHorizontal: rp(10),
     paddingVertical: rp(5),
-    borderRadius: rs(10),
+    borderRadius: rs(999),
+    borderWidth: 1,
+    borderColor: 'rgba(255,92,0,0.3)',
   },
-  addressDot: {
-    width: rs(5),
-    height: rs(5),
-    borderRadius: rs(3),
-    backgroundColor: '#FF5C00',
-  },
-
-  /* Section header - Cleaner */
-  sectionHeader: {
+  statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: rp(8),
+    gap: rp(5),
+    paddingHorizontal: rp(10),
+    paddingVertical: rp(5),
+    borderRadius: rs(999),
+  },
+  dietBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(5),
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    paddingHorizontal: rp(10),
+    paddingVertical: rp(5),
+    borderRadius: rs(999),
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
+  },
+
+  // ── Info Card ─────────────────────────────────────────────────────────────
+  infoCard: {
+    marginHorizontal: rp(18),
+    marginTop: -rs(1),
+    backgroundColor: 'rgba(18,18,18,0.98)',
+    borderTopLeftRadius: rs(24),
+    borderTopRightRadius: rs(24),
+    borderBottomLeftRadius: rs(18),
+    borderBottomRightRadius: rs(18),
+    padding: rp(20),
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.07)',
+    marginBottom: rp(4),
+    zIndex: 5,
+  },
+  infoIconCircle: {
+    width: rs(30),
+    height: rs(30),
+    borderRadius: rs(10),
+    backgroundColor: 'rgba(255,92,0,0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: rp(1),
+  },
+
+  // ── Quick Actions ─────────────────────────────────────────────────────────
+  quickActions: {
+    flexDirection: 'row',
+    gap: rp(10),
+    paddingHorizontal: rp(18),
+    marginTop: rp(14),
+    marginBottom: rp(20),
+  },
+  actionBtnPrimary: {
+    flex: 1.3,
+    height: rs(46),
+    borderRadius: rs(14),
+    backgroundColor: '#FF5C00',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: rp(6),
+  },
+  actionBtnOutline: {
+    flex: 1,
+    height: rs(46),
+    borderRadius: rs(14),
+    backgroundColor: 'transparent',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: rp(6),
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,92,0,0.45)',
+  },
+
+  // ── Section title ─────────────────────────────────────────────────────────
+  sectionTitle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rp(10),
     marginBottom: rp(14),
   },
-  sectionAccent: {
+  sectionTitleBar: {
     width: rs(4),
     height: rs(20),
     borderRadius: rs(2),
     backgroundColor: '#FF5C00',
   },
 
-  /* Info Pills - Modern */
-  infoPill: {
+  // ── Hours ─────────────────────────────────────────────────────────────────
+  hoursCard: {
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: rs(16),
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.07)',
+    overflow: 'hidden',
+  },
+  hoursRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: rp(6),
-    backgroundColor: 'rgba(14,14,14,0.6)',
-    borderRadius: rs(12),
-    paddingHorizontal: rp(12),
-    paddingVertical: rp(10),
-    borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    justifyContent: 'space-between',
+    paddingHorizontal: rp(16),
+    paddingVertical: rp(12),
   },
-  infoPillIcon: {
-    width: rs(24),
-    height: rs(24),
-    borderRadius: rs(8),
-    alignItems: 'center',
-    justifyContent: 'center',
+  hoursRowBorder: {
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.05)',
+  },
+  hoursRowToday: {
+    backgroundColor: 'rgba(255,92,0,0.08)',
+  },
+  hoursDot: {
+    width: rs(6),
+    height: rs(6),
+    borderRadius: rs(3),
+  },
+  todayBadge: {
+    backgroundColor: 'rgba(255,92,0,0.15)',
+    paddingHorizontal: rp(6),
+    paddingVertical: rp(2),
+    borderRadius: rs(999),
+    borderWidth: 1,
+    borderColor: 'rgba(255,92,0,0.3)',
   },
 
-  /* About Card - Modern */
-  aboutCard: {
-    backgroundColor: 'rgba(14,14,14,0.6)',
-    borderRadius: rs(14),
-    padding: rp(16),
-    borderWidth: 1,
-    borderLeftWidth: 3,
-    borderColor: 'rgba(255,159,67,0.15)',
-    borderLeftColor: '#FF5C00',
-  },
-
-  /* Amenities - Modern Cards */
+  // ── Amenities ─────────────────────────────────────────────────────────────
   amenityItem: {
     alignItems: 'center',
-    backgroundColor: 'rgba(14,14,14,0.6)',
+    backgroundColor: 'rgba(255,255,255,0.03)',
     borderRadius: rs(14),
     paddingVertical: rp(14),
     paddingHorizontal: rp(6),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(255,255,255,0.07)',
   },
-  amenityIcon: {
-    width: rs(40),
-    height: rs(40),
+  amenityIconCircle: {
+    width: rs(42),
+    height: rs(42),
     borderRadius: rs(12),
     alignItems: 'center',
     justifyContent: 'center',
   },
 
-  /* Gallery - Modern */
+  // ── Gallery ───────────────────────────────────────────────────────────────
   galleryCountBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(4),
-    backgroundColor: 'rgba(255,159,67,0.12)',
+    backgroundColor: 'rgba(255,92,0,0.12)',
     paddingHorizontal: rp(10),
     paddingVertical: rp(5),
     borderRadius: rs(10),
   },
   galleryThumb: {
-    width: rs(130),
-    height: rs(90),
+    width: rs(160),
+    height: rs(120),
     borderRadius: rs(14),
     overflow: 'hidden',
     backgroundColor: 'rgba(0,0,0,0.3)',
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(255,255,255,0.08)',
   },
   galleryImg: {
     width: '100%',
@@ -690,101 +915,50 @@ const S = StyleSheet.create({
   },
   galleryMoreOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: 'rgba(0,0,0,0.62)',
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: rs(14),
   },
 
-  /* See all button */
-  seeAllBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rp(2),
-  },
-
-  /* Menu - Modern */
-  menuRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: rp(10),
-    backgroundColor: 'rgba(14,14,14,0.6)',
-    borderRadius: rs(14),
-    paddingVertical: rp(14),
-    paddingHorizontal: rp(14),
+  // ── Contact ───────────────────────────────────────────────────────────────
+  contactCard: {
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: rs(16),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(255,255,255,0.07)',
+    overflow: 'hidden',
   },
-  menuAccentLine: {
-    width: rs(3),
-    height: rs(40),
-    backgroundColor: 'transparent',
-    borderRadius: rs(2),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  menuAccentDot: {
-    width: rs(8),
-    height: rs(8),
-    borderRadius: rs(4),
-  },
-  menuIcon: {
-    width: rs(44),
-    height: rs(44),
-    borderRadius: rs(12),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pricePill: {
-    backgroundColor: 'rgba(255,159,67,0.12)',
-    borderRadius: rs(10),
-    paddingHorizontal: rp(12),
-    paddingVertical: rp(6),
-  },
-
-  /* Reviews - Modern */
-  ratingBadge: {
+  contactRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: rp(4),
-    backgroundColor: 'rgba(255,159,67,0.12)',
-    paddingHorizontal: rp(8),
-    paddingVertical: rp(4),
-    borderRadius: rs(8),
-  },
-  reviewCard: {
-    backgroundColor: 'rgba(14,14,14,0.6)',
-    borderRadius: rs(14),
+    gap: rp(14),
+    paddingHorizontal: rp(16),
     paddingVertical: rp(14),
-    paddingHorizontal: rp(14),
-    borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
   },
-  reviewAvatar: {
-    width: rs(44),
-    height: rs(44),
-    borderRadius: rs(12),
-    backgroundColor: '#FF5C00',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  reviewQuote: {
-    flexDirection: 'row',
-    gap: rp(8),
-    marginTop: rp(10),
-    paddingTop: rp(10),
+  contactRowBorder: {
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.1)',
+    borderTopColor: 'rgba(255,255,255,0.06)',
   },
-  reviewQuoteMark: {
-    width: rs(3),
-    height: '100%',
-    minHeight: rs(20),
-    backgroundColor: 'rgba(255,159,67,0.3)',
-    borderRadius: rs(2),
+  contactIconCircle: {
+    width: rs(38),
+    height: rs(38),
+    borderRadius: rs(12),
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
-  /* Bottom Action Bar - Modern */
+  // ── Tags ──────────────────────────────────────────────────────────────────
+  tagPill: {
+    paddingHorizontal: rp(14),
+    paddingVertical: rp(7),
+    borderRadius: rs(999),
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+
+  // ── Bottom Bar ────────────────────────────────────────────────────────────
   bottomBar: {
     position: 'absolute',
     bottom: 0,
@@ -795,39 +969,37 @@ const S = StyleSheet.create({
     paddingBottom: safeBottom + rp(14),
     backgroundColor: 'rgba(14,14,14,0.97)',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,159,67,0.15)',
+    borderTopColor: 'rgba(255,255,255,0.07)',
   },
   bottomBarInner: {
     flexDirection: 'row',
     gap: rp(10),
   },
-  directionsBtn: {
-    flex: 1,
-    height: rs(50),
-    borderRadius: rs(14),
+  bottomBtnPrimary: {
+    height: rs(52),
+    borderRadius: rs(16),
     backgroundColor: '#FF5C00',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: rp(8),
   },
-  callBtn: {
-    flex: 1,
-    height: rs(50),
-    borderRadius: rs(14),
-    backgroundColor: 'rgba(14,14,14,0.6)',
+  bottomBtnOutline: {
+    height: rs(52),
+    borderRadius: rs(16),
+    backgroundColor: 'rgba(255,255,255,0.07)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: rp(8),
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(255,255,255,0.12)',
   },
 
-  /* Modal - Modern */
+  // ── Modal ─────────────────────────────────────────────────────────────────
   modalBg: {
     flex: 1,
-    backgroundColor: 'rgba(14,14,14,0.98)',
+    backgroundColor: 'rgba(10,10,10,0.98)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -835,15 +1007,15 @@ const S = StyleSheet.create({
     position: 'absolute',
     top: Platform.OS === 'web' ? rp(20) : safeTop + rp(10),
     right: rp(20),
-    width: rs(42),
-    height: rs(42),
-    borderRadius: rs(12),
+    width: rs(44),
+    height: rs(44),
+    borderRadius: rs(22),
     zIndex: 10,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: 'rgba(255,255,255,0.1)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: 'rgba(255,255,255,0.18)',
   },
   modalImage: {
     width: wp(100) - rp(40),
