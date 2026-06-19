@@ -151,13 +151,38 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
       try { applyConfig(JSON.parse(raw || '{}')); } catch {}
     }).catch(() => {});
 
-    // Step 2: Fetch live config from backend (overwrites cache if admin changed it)
-    api.getAppConfig().then(cfg => {
-      if (cfg && Object.keys(cfg).length > 0) {
-        applyConfig(cfg);
-        AsyncStorage.setItem(APP_CONFIG_KEY, JSON.stringify(cfg)).catch(() => {});
-      }
-    }).catch(() => {});
+    // Step 2: Fetch live config from backend — try dedicated endpoint first,
+    // fall back to searching active funny messages (works on current live backend).
+    api.getAppConfig()
+      .then(cfg => {
+        if (cfg && cfg.drinkCooldownSeconds > 0) {
+          applyConfig(cfg);
+          AsyncStorage.setItem(APP_CONFIG_KEY, JSON.stringify(cfg)).catch(() => {});
+          return; // dedicated endpoint worked — done
+        }
+        // Fallback: parse __APP_CONFIG__ from active funny messages
+        return api.getActiveFunnyMessages().then(msgs => {
+          const list = Array.isArray(msgs) ? msgs : [];
+          const hit = list.find(m => m?.message?.startsWith('__APP_CONFIG__'));
+          if (hit) {
+            const parsed = JSON.parse(hit.message.replace('__APP_CONFIG__', ''));
+            applyConfig(parsed);
+            AsyncStorage.setItem(APP_CONFIG_KEY, JSON.stringify(parsed)).catch(() => {});
+          }
+        }).catch(() => {});
+      })
+      .catch(() => {
+        // dedicated endpoint not available yet — try funny messages directly
+        api.getActiveFunnyMessages().then(msgs => {
+          const list = Array.isArray(msgs) ? msgs : [];
+          const hit = list.find(m => m?.message?.startsWith('__APP_CONFIG__'));
+          if (hit) {
+            const parsed = JSON.parse(hit.message.replace('__APP_CONFIG__', ''));
+            applyConfig(parsed);
+            AsyncStorage.setItem(APP_CONFIG_KEY, JSON.stringify(parsed)).catch(() => {});
+          }
+        }).catch(() => {});
+      });
   }, []);
 
   // ── Core state ──
