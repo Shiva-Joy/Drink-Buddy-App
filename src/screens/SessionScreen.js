@@ -2,8 +2,11 @@ import React, { useEffect, useRef, useState, useMemo } from 'react';
 import {
   Animated, Easing, Platform, StyleSheet, View, Modal,
   TouchableOpacity, ScrollView, PanResponder, Vibration, TextInput,
+  ActivityIndicator,
 } from 'react-native';
-import { Text, Input, Spinner } from 'tamagui';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import WineGlassLoader from '../components/WineGlassLoader';
+import { Text, Input } from 'tamagui';
 import {
   ArrowLeft, Star, Wine, Timer, GlassWater, Shield, X,
   Plus, Minus, Lock, AlertTriangle, Target, Zap, Edit3,
@@ -12,13 +15,15 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { useToast } from '../components/Toast';
+import FunnyMessagePopup from '../components/FunnyMessagePopup';
 import api from '../services/api';
 import { F } from '../utils/fonts';
 import { rs, rf, rp, wp, hp, safeTop, safeBottom } from '../utils/responsive';
 
 const isWeb = Platform.OS === 'web';
 const useND = !isWeb;
-const DRINK_GAP = 120;
+const DEFAULT_DRINK_GAP = 120; // fallback — overridden by admin config
+const APP_CONFIG_KEY = 'drink_app_config';
 const SWIPE_T = 80;
 
 // ── Cooldown warnings (kept from before) ──
@@ -74,8 +79,8 @@ const pad = n => String(n).padStart(2, '0');
 const THEMES = {
   classic: {
     id: 'classic', label: 'Classic', icon: '🍷',
-    gradient: ['#1F1B0F', '#1A1D29', '#0A0A0F'],
-    accent: '#FF9F43',
+    gradient: ['#1F1B0F', '#0E0E0E', '#0E0E0E'],
+    accent: '#FF5C00',
     description: 'Calm orange vibes',
   },
   party: {
@@ -102,17 +107,6 @@ const THEME_LIST = Object.values(THEMES);
 // ═══════════════════════════════════════
 // MOODS — game-like vibe text under the counter
 // ═══════════════════════════════════════
-function getMood(count) {
-  if (count === 0) return { emoji: '🥂', text: 'Ready to start' };
-  if (count === 1) return { emoji: '😌', text: 'Just getting started' };
-  if (count === 2) return { emoji: '🙂', text: 'Warming up' };
-  if (count === 3) return { emoji: '😄', text: 'Good vibes' };
-  if (count === 4) return { emoji: '😆', text: 'Feeling it' };
-  if (count === 5) return { emoji: '🤪', text: 'Party mode' };
-  if (count === 6) return { emoji: '🥴', text: 'Slow down a bit' };
-  return { emoji: '🚨', text: 'Careful now' };
-}
-
 // ═══════════════════════════════════════
 // ACHIEVEMENTS — milestones
 // ═══════════════════════════════════════
@@ -139,8 +133,32 @@ const NOTE_SUGGESTIONS = [
 // ═══════════════════════════════════════
 export default function SessionScreen({ drinkType, brand, onBack }) {
   const { showToast } = useToast();
-  const tBg = '#0F1118';
-  const tCardBg = '#1A1D29';
+  const tBg = '#0E0E0E';
+  const tCardBg = '#0E0E0E';
+
+  // ── Admin config (cooldown gap, default limit) ──
+  const [drinkGap, setDrinkGap] = useState(DEFAULT_DRINK_GAP);
+
+  useEffect(() => {
+    const applyConfig = (cfg) => {
+      if (!cfg || typeof cfg !== 'object') return;
+      if (cfg.drinkCooldownSeconds > 0) setDrinkGap(cfg.drinkCooldownSeconds);
+      if (cfg.sessionMaxDrinks   > 0) setCustomLim(String(cfg.sessionMaxDrinks));
+    };
+
+    // Step 1: Apply cached config instantly (no network wait, no flicker)
+    AsyncStorage.getItem(APP_CONFIG_KEY).then(raw => {
+      try { applyConfig(JSON.parse(raw || '{}')); } catch {}
+    }).catch(() => {});
+
+    // Step 2: Fetch live config from backend (overwrites cache if admin changed it)
+    api.getAppConfig().then(cfg => {
+      if (cfg && Object.keys(cfg).length > 0) {
+        applyConfig(cfg);
+        AsyncStorage.setItem(APP_CONFIG_KEY, JSON.stringify(cfg)).catch(() => {});
+      }
+    }).catch(() => {});
+  }, []);
 
   // ── Core state ──
   const [sid, setSid] = useState(null);
@@ -172,6 +190,10 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
   const [shownAchievements, setShownAchievements] = useState({});
   const [shownTimerNudges, setShownTimerNudges] = useState({});
 
+  // ── Funny messages state ──
+  const [funnyMessage, setFunnyMessage] = useState(null);
+  const [showFunnyMessage, setShowFunnyMessage] = useState(false);
+
   // ── Animations ──
   const scaleA = useRef(new Animated.Value(1)).current;
   const glowA = useRef(new Animated.Value(0)).current;
@@ -190,10 +212,28 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
   // Done screen animations
   const doneScaleA = useRef(new Animated.Value(0)).current;
   const doneRotA = useRef(new Animated.Value(0)).current;
-  // Particle confetti
+  // Particle confetti (review screen)
   const particlesA = useRef(Array.from({ length: 12 }, () => ({
     x: new Animated.Value(0), y: new Animated.Value(0), op: new Animated.Value(0),
   }))).current;
+
+  // ── New: floating ambient bubbles around the orb (active phase) ──
+  const ambientBubbles = useRef(Array.from({ length: 6 }, () => ({
+    y: new Animated.Value(0),
+    op: new Animated.Value(0),
+    seed: Math.random(),
+  }))).current;
+
+  // ── New: count "pop" animation when count changes ──
+  const countPopA = useRef(new Animated.Value(1)).current;
+
+  // ── New: theme crossfade ──
+  const themeFadeA = useRef(new Animated.Value(1)).current;
+
+  // ── New: badge pulse (active phase header) ──
+  const badgePulseA = useRef(new Animated.Value(1)).current;
+
+  // ── Funny messages: trigger on drink add (see triggerFunnyMessage below) ──
 
   // ── Refs for PanResponder (avoid stale closures) ──
   const addRef = useRef(null);
@@ -213,7 +253,6 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
   const mins = Math.floor((elapsed % 3600) / 60);
   const secs = elapsed % 60;
   const canAdd = cooldown === 0 && !adding;
-  const mood = useMemo(() => getMood(count), [count]);
 
   // ── Swipe pan responder (right = add, left = remove confirm) ──
   const orbPan = useRef(
@@ -244,10 +283,28 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
     return () => clearInterval(id);
   }, [phase]);
 
+  // ── Funny message trigger (called after a successful drink add) ──
+  // Debounced via showFunnyMessage flag — rapid-fire adds don't stack popups.
+  const triggerFunnyMessage = async (newCount) => {
+    try {
+      if (showFunnyMessage) return; // one on screen already
+      const msg = await api.getRandomFunnyMessageByCount(newCount);
+      if (!msg || !msg.message) return;
+      const trigger = Number(msg.triggerAfterDrinks) || 1;
+      // Show every `trigger` drinks (default 1 = every drink).
+      if (trigger > 1 && newCount % trigger !== 0) return;
+      if (showFunnyMessage) return;
+      setFunnyMessage(msg);
+      setShowFunnyMessage(true);
+    } catch {
+      // Silent failure — never break drink logging.
+    }
+  };
+
   // ── Cooldown ──
   useEffect(() => {
     if (!lastDrink || phase !== 'active') { setCooldown(0); return; }
-    const tick = () => setCooldown(Math.ceil(Math.max(0, DRINK_GAP - (Date.now() - new Date(lastDrink).getTime()) / 1000)));
+    const tick = () => setCooldown(Math.ceil(Math.max(0, drinkGap - (Date.now() - new Date(lastDrink).getTime()) / 1000)));
     tick();
     const id = setInterval(tick, 500);
     return () => clearInterval(id);
@@ -308,6 +365,51 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
     moodA.setValue(0.7);
     Animated.spring(moodA, { toValue: 1, friction: 4, tension: 200, useNativeDriver: useND }).start();
   }, [count]);
+
+  // ── Count number "bounce" when count changes ──
+  useEffect(() => {
+    countPopA.setValue(1.3);
+    Animated.spring(countPopA, { toValue: 1, friction: 3.5, tension: 220, useNativeDriver: useND }).start();
+  }, [count]);
+
+  // ── Ambient bubbles floating up around orb (active only) ──
+  useEffect(() => {
+    if (phase !== 'active') return;
+    const loops = ambientBubbles.map((b, i) => {
+      const dur = 4500 + (i * 600);
+      const start = () => {
+        b.y.setValue(0);
+        b.op.setValue(0);
+        Animated.parallel([
+          Animated.timing(b.y, { toValue: 1, duration: dur, easing: Easing.out(Easing.quad), useNativeDriver: useND }),
+          Animated.sequence([
+            Animated.timing(b.op, { toValue: 0.8, duration: dur * 0.25, useNativeDriver: useND }),
+            Animated.timing(b.op, { toValue: 0, duration: dur * 0.75, useNativeDriver: useND }),
+          ]),
+        ]).start(({ finished }) => { if (finished) start(); });
+      };
+      const t = setTimeout(start, i * 700);
+      return () => clearTimeout(t);
+    });
+    return () => loops.forEach(stop => stop && stop());
+  }, [phase]);
+
+  // ── Theme crossfade on switch ──
+  useEffect(() => {
+    themeFadeA.setValue(0);
+    Animated.timing(themeFadeA, { toValue: 1, duration: 600, easing: Easing.out(Easing.cubic), useNativeDriver: useND }).start();
+  }, [theme]);
+
+  // ── Header zone badge gentle pulse ──
+  useEffect(() => {
+    if (phase !== 'active') return;
+    const l = Animated.loop(Animated.sequence([
+      Animated.timing(badgePulseA, { toValue: 1.08, duration: 1100, easing: Easing.inOut(Easing.sin), useNativeDriver: useND }),
+      Animated.timing(badgePulseA, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.sin), useNativeDriver: useND }),
+    ]));
+    l.start();
+    return () => l.stop();
+  }, [phase]);
 
   // ── Progress bar ──
   useEffect(() => {
@@ -455,9 +557,12 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
         setShownAchievements(prev => ({ ...prev, [newCount]: true }));
         setTimeout(() => showAchievement(ach), 400);
       }
+
+      // Fire-and-forget funny message popup (silent on failure).
+      triggerFunnyMessage(newCount);
     } catch (err) {
       if (err?.status === 429) {
-        setCooldown(err?.data?.remainingSeconds || DRINK_GAP);
+        setCooldown(err?.data?.remainingSeconds || drinkGap);
         showToast(pickWarning(), 'warning');
       } else {
         showToast(err?.message || 'Failed', 'error');
@@ -563,7 +668,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
   });
   const rightHintOp = orbDx.interpolate({ inputRange: [0, 30, SWIPE_T], outputRange: [0, 0.6, 1], extrapolate: 'clamp' });
   const leftHintOp = orbDx.interpolate({ inputRange: [-SWIPE_T, -30, 0], outputRange: [1, 0.6, 0], extrapolate: 'clamp' });
-  const coolPct = cooldown > 0 ? `${Math.round((1 - cooldown / DRINK_GAP) * 100)}%` : '100%';
+  const coolPct = cooldown > 0 ? `${Math.round((1 - cooldown / drinkGap) * 100)}%` : '100%';
   const achTranslateY = achA.interpolate({ inputRange: [0, 1], outputRange: [-100, 0] });
   const doneRot = doneRotA.interpolate({ inputRange: [0, 1], outputRange: ['-60deg', '0deg'] });
 
@@ -646,7 +751,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
       <View style={{ paddingHorizontal: rp(20), paddingBottom: safeBottom + rp(14), paddingTop: rp(12), backgroundColor: tBg, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' }}>
         <TouchableOpacity onPress={doStart} disabled={loading} activeOpacity={0.9}
           style={{ backgroundColor: themeObj.accent, borderRadius: rs(16), paddingVertical: rp(16), alignItems: 'center', shadowColor: themeObj.accent, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 12, elevation: 8 }}>
-          {loading ? <Spinner size="small" color="#0F1118" /> : (
+          {loading ? <ActivityIndicator size="small" color="#0F1118" /> : (
             <Text color="#0F1118" fontSize={rf(16)} fontWeight="900" style={{ fontFamily: F.bold }}>Start Session</Text>
           )}
         </TouchableOpacity>
@@ -659,16 +764,18 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
   // ════════════════════════════════════
   if (phase === 'active') return (
     <View style={S.root}>
-      <LinearGradient colors={themeObj.gradient} style={StyleSheet.absoluteFill} />
+      <Animated.View style={[StyleSheet.absoluteFill, { opacity: themeFadeA }]}>
+        <LinearGradient colors={themeObj.gradient} style={StyleSheet.absoluteFill} />
+      </Animated.View>
       <View style={S.container}>
         {/* Header */}
         <View style={S.hdr}>
           <View style={{ width: rs(44) }} />
           <View style={{ flex: 1, alignItems: 'center' }}>
-            <View style={[S.badge, { backgroundColor: `${zc.a}12`, borderColor: `${zc.a}35` }]}>
+            <Animated.View style={[S.badge, { backgroundColor: `${zc.a}12`, borderColor: `${zc.a}35`, transform: [{ scale: badgePulseA }] }]}>
               <View style={[S.dot, { backgroundColor: zc.a }]} />
               <Text color={zc.a} fontSize={rf(10)} fontWeight="800" style={{ fontFamily: F.bold, letterSpacing: 1 }}>{zc.label.toUpperCase()}</Text>
-            </View>
+            </Animated.View>
           </View>
           <TouchableOpacity onPress={doEnd} style={[S.hdrBtn, { backgroundColor: 'rgba(239,68,68,0.1)', borderColor: 'rgba(239,68,68,0.2)' }]}>
             <X size={rs(18)} color="#EF4444" />
@@ -771,24 +878,66 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
               {/* Count */}
               {cooldown === 0 && (
                 <>
-                  <Text color={zc.a} fontSize={rf(72)} fontWeight="900" style={{ fontFamily: F.extrabold, lineHeight: rf(72) }}>{count}</Text>
+                  <Animated.Text
+                    style={{
+                      color: zc.a,
+                      fontSize: rf(72),
+                      fontWeight: '900',
+                      fontFamily: F.extrabold,
+                      lineHeight: rf(72),
+                      transform: [{ scale: countPopA }],
+                      textShadowColor: `${zc.a}66`,
+                      textShadowRadius: 14,
+                      textShadowOffset: { width: 0, height: 0 },
+                    }}
+                  >
+                    {count}
+                  </Animated.Text>
                   <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 3, marginTop: rp(4) }}>DRINKS</Text>
                 </>
               )}
             </Animated.View>
-          </View>
 
-          {/* ═══ MOOD TEXT (animated) ═══ */}
-          <Animated.View style={[S.moodWrap, { transform: [{ scale: moodA }] }]}>
-            <Text style={S.moodEmoji}>{mood.emoji}</Text>
-            <Text color="#FFF" fontSize={rf(14)} fontWeight="800" style={{ fontFamily: F.bold }}>{mood.text}</Text>
-          </Animated.View>
+            {/* Floating ambient bubbles around the orb */}
+            {ambientBubbles.map((b, i) => {
+              const offsetX = (b.seed - 0.5) * rs(220);
+              return (
+                <Animated.View
+                  key={'bub-' + i}
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    width: rs(8 + i),
+                    height: rs(8 + i),
+                    borderRadius: rs(8 + i) / 2,
+                    backgroundColor: `${zc.a}55`,
+                    transform: [
+                      { translateX: offsetX },
+                      { translateY: b.y.interpolate({ inputRange: [0, 1], outputRange: [rs(110), -rs(140)] }) },
+                    ],
+                    opacity: b.op,
+                  }}
+                />
+              );
+            })}
+          </View>
 
           {/* Swipe hints */}
           {cooldown === 0 && !adding && !removing && (
             <Text color="rgba(255,255,255,0.2)" fontSize={rf(10)} style={{ fontFamily: F.regular, marginTop: rp(8) }}>
               {count > 0 ? '← swipe remove   ·   add swipe →' : 'swipe right to add →'}
             </Text>
+          )}
+
+          {/* ═══ FUNNY MESSAGE (below counter) ═══ */}
+          {showFunnyMessage && funnyMessage && (
+            <FunnyMessagePopup
+              data={funnyMessage}
+              onDismiss={() => {
+                setShowFunnyMessage(false);
+                setFunnyMessage(null);
+              }}
+            />
           )}
 
           {/* Danger zone warning */}
@@ -833,7 +982,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
         <Modal visible={showEndModal} transparent animationType="fade" onRequestClose={() => setShowEndModal(false)}>
           <View style={S.modalOverlay}>
             <View style={S.modalCard}>
-              <LinearGradient colors={['#1F2233', '#181B28']} style={[StyleSheet.absoluteFill, { borderRadius: rs(24) }]} />
+              <LinearGradient colors={['#111111', '#0E0E0E']} style={[StyleSheet.absoluteFill, { borderRadius: rs(24) }]} />
               <View style={S.modalIcon}><Wine size={rs(32)} color="#EF4444" /></View>
               <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="900" style={{ fontFamily: F.bold, marginTop: rp(16), textAlign: 'center' }}>End Session?</Text>
               <Text color="rgba(255,255,255,0.45)" fontSize={rf(13)} style={{ fontFamily: F.regular, marginTop: rp(8), textAlign: 'center', lineHeight: rf(19) }}>
@@ -863,7 +1012,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
         <Modal visible={showRemoveModal} transparent animationType="fade" onRequestClose={() => setShowRemoveModal(false)}>
           <View style={S.modalOverlay}>
             <View style={S.modalCard}>
-              <LinearGradient colors={['#1F2233', '#181B28']} style={[StyleSheet.absoluteFill, { borderRadius: rs(24) }]} />
+              <LinearGradient colors={['#111111', '#0E0E0E']} style={[StyleSheet.absoluteFill, { borderRadius: rs(24) }]} />
               <View style={[S.modalIcon, { backgroundColor: 'rgba(245,158,11,0.12)', borderColor: 'rgba(245,158,11,0.25)' }]}>
                 <Minus size={rs(32)} color="#F59E0B" />
               </View>
@@ -925,7 +1074,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
               {/* Locked stats */}
               <View style={S.statsRow}>
                 <View style={S.statBlock}>
-                  <View style={S.lockRow}><GlassWater size={rs(18)} color="#FF9F43" /><Lock size={rs(10)} color="rgba(255,255,255,0.2)" /></View>
+                  <View style={S.lockRow}><GlassWater size={rs(18)} color="#FF5C00" /><Lock size={rs(10)} color="rgba(255,255,255,0.2)" /></View>
                   <Text color="#FFF" fontSize={rf(36)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{count}</Text>
                   <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)} style={{ fontFamily: F.medium }}>drinks</Text>
                 </View>
@@ -1022,7 +1171,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
 
             <View style={S.foot}>
               <TouchableOpacity onPress={doSave} disabled={saving || !rating} style={[S.mainBtn, { backgroundColor: themeObj.accent, shadowColor: themeObj.accent, opacity: !rating ? 0.4 : 1 }]}>
-                {saving ? <Spinner size="small" color="#1A1D29" /> : <Text color="#1A1D29" fontSize={rf(16)} fontWeight="900" style={{ fontFamily: F.bold }}>Save Session</Text>}
+                {saving ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Text color="#FFFFFF" fontSize={rf(16)} fontWeight="900" style={{ fontFamily: F.bold }}>Save Session</Text>}
               </TouchableOpacity>
             </View>
           </View>
@@ -1040,7 +1189,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
       <View style={[S.container, { justifyContent: 'center', alignItems: 'center' }]}>
         {/* Particle confetti */}
         {particlesA.map((p, i) => {
-          const colors = [themeObj.accent, '#FFB347', '#10B981', '#3B82F6', '#A78BFA', '#EC4899'];
+          const colors = [themeObj.accent, '#FF7A2E', '#10B981', '#3B82F6', '#A78BFA', '#EC4899'];
           const color = colors[i % colors.length];
           return (
             <Animated.View
@@ -1080,7 +1229,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
             <>
               <View style={{ width: 1, height: rs(32), backgroundColor: 'rgba(255,255,255,0.1)' }} />
               <View style={S.doneStat}>
-                <Text color="#FFB347" fontSize={rf(24)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{rating}.0</Text>
+                <Text color="#FF7A2E" fontSize={rf(24)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{rating}.0</Text>
                 <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="600" style={{ fontFamily: F.medium }}>rating</Text>
               </View>
             </>
@@ -1096,7 +1245,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0F1118' },
+  root: { flex: 1, backgroundColor: '#0E0E0E' },
   container: { flex: 1 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: rp(20) },
 
@@ -1130,6 +1279,28 @@ const S = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 12,
     elevation: 8,
+  },
+
+  // ── Funny message popup ──
+  funnyMsgPopup: {
+    position: 'absolute',
+    bottom: safeBottom + rs(120),
+    left: rp(20),
+    right: rp(20),
+    zIndex: 99,
+  },
+  funnyMsgInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: rs(16),
+    borderWidth: 1.5,
+    paddingHorizontal: rp(16),
+    paddingVertical: rp(14),
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 16,
+    elevation: 10,
   },
 
   // ── Orb system ──
@@ -1306,7 +1477,7 @@ const S = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.03)',
   },
 
-  foot: { paddingHorizontal: rp(20), paddingBottom: safeBottom + rp(14), paddingTop: rp(12), backgroundColor: '#0F1118', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.04)' },
+  foot: { paddingHorizontal: rp(20), paddingBottom: safeBottom + rp(14), paddingTop: rp(12), backgroundColor: '#0E0E0E', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.04)' },
   mainBtn: { borderRadius: rs(16), paddingVertical: rp(15), alignItems: 'center', justifyContent: 'center', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 12, elevation: 8 },
 
   // ── Done ──

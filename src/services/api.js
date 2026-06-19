@@ -222,6 +222,13 @@ class ApiService {
     };
   }
 
+  // Called after the Google OAuth deep-link returns access + refresh tokens
+  async googleLogin(accessToken, refreshToken) {
+    await this.setTokens(accessToken, refreshToken);
+    const { user } = await this.getMe();
+    return { user, accessToken, refreshToken };
+  }
+
   async login(email, password) {
     const result = await this.request('/auth/login', {
       method: 'POST',
@@ -673,6 +680,14 @@ class ApiService {
   }
 
   // ===== BARS (admin-added venues) =====
+  async getAlcoholBrands({ category, search, page = 1, limit = 50 } = {}) {
+    let qs = `?page=${page}&limit=${limit}`;
+    if (category) qs += `&category=${encodeURIComponent(category)}`;
+    if (search)   qs += `&search=${encodeURIComponent(search)}`;
+    const result = await this.request(`/alcohol-brands${qs}`, { auth: false });
+    return result.data?.brands || [];
+  }
+
   async getBars({ search, type, page = 1, limit = 100 } = {}) {
     let qs = `?page=${page}&limit=${limit}`;
     if (search) qs += `&search=${encodeURIComponent(search)}`;
@@ -889,6 +904,17 @@ class ApiService {
   // ===== HEALTH =====
   async healthCheck() {
     return this.request('/health');
+  }
+
+  // ===== APP CONFIG (admin-controlled global settings) =====
+  // Public endpoint — no auth needed. Returns { drinkCooldownSeconds, sessionMaxDrinks }
+  async getAppConfig() {
+    try {
+      const result = await this.request('/app-config');
+      return result?.data || {};
+    } catch {
+      return {};
+    }
   }
 
   // ===== FUNNY MESSAGES =====
