@@ -18,12 +18,12 @@ import StoryViewerScreen from './StoryViewerScreen';
 const { width: SW } = Dimensions.get('window');
 
 // Rainbow gradient for unseen stories (Instagram-style)
-const UNSEEN_GRADIENT = ['#FF9F43', '#FF6B35', '#EC4899', '#8B5CF6'];
+const UNSEEN_GRADIENT = ['#FF5C00', '#FF3D00', '#EC4899', '#8B5CF6'];
 const SEEN_GRADIENT = ['rgba(255,255,255,0.15)', 'rgba(255,255,255,0.08)'];
 
 // Pastel background colors for avatar fallback (when no profile image)
 const AVATAR_COLORS = [
-  '#FF9F43', '#3B82F6', '#10B981', '#8B5CF6', '#EC4899',
+  '#FF5C00', '#3B82F6', '#10B981', '#8B5CF6', '#EC4899',
   '#F59E0B', '#06B6D4', '#EF4444', '#6366F1', '#14B8A6',
 ];
 function colorForName(name = '') {
@@ -142,7 +142,7 @@ function StoryCircle({ group, isMine, userId, onPress, onAddPress, delay = 0 }) 
       {timeAgo ? (
         <Text style={S.time}>{timeAgo}</Text>
       ) : isMine && !count ? (
-        <Text style={[S.time, { color: '#FF9F43' }]}>Add story</Text>
+        <Text style={[S.time, { color: '#FF5C00' }]}>Add story</Text>
       ) : null}
     </Animated.View>
   );
@@ -277,9 +277,9 @@ export default function AllStoriesScreen({ onBack }) {
         </View>
         <TouchableOpacity activeOpacity={0.7} onPress={handleAddStory} style={S.addBtnHeader}>
           {uploading ? (
-            <Spinner size="small" color="#FF9F43" />
+            <Spinner size="small" color="#FF5C00" />
           ) : (
-            <Camera size={rs(18)} color="#FF9F43" />
+            <Camera size={rs(18)} color="#FF5C00" />
           )}
         </TouchableOpacity>
       </View>
@@ -288,12 +288,12 @@ export default function AllStoriesScreen({ onBack }) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={S.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#FF9F43" />
+          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#FF5C00" />
         }
       >
         {loading ? (
           <View style={S.loadingWrap}>
-            <Spinner size="large" color="#FF9F43" />
+            <Spinner size="large" color="#FF5C00" />
             <Text color="rgba(255,255,255,0.5)" fontSize={rf(12)} marginTop={rp(16)} style={{ fontFamily: F.medium }}>
               Loading stories...
             </Text>
@@ -360,7 +360,7 @@ export default function AllStoriesScreen({ onBack }) {
 const S = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#0F1118',
+    backgroundColor: '#0E0E0E',
     paddingTop: safeTop,
   },
 
@@ -416,7 +416,7 @@ const S = StyleSheet.create({
     width: rs(3),
     height: rs(12),
     borderRadius: rs(2),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
   },
 
   /* Circular grid */
@@ -440,7 +440,7 @@ const S = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: CIRCLE_SIZE / 2,
-    backgroundColor: '#0F1118',
+    backgroundColor: '#0E0E0E',
     padding: rs(3),
     alignItems: 'center',
     justifyContent: 'center',
@@ -512,9 +512,9 @@ const S = StyleSheet.create({
     width: rs(26),
     height: rs(26),
     borderRadius: rs(13),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
     borderWidth: 3,
-    borderColor: '#0F1118',
+    borderColor: '#0E0E0E',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -528,9 +528,9 @@ const S = StyleSheet.create({
     height: rs(22),
     borderRadius: rs(11),
     paddingHorizontal: rs(6),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
     borderWidth: 2,
-    borderColor: '#0F1118',
+    borderColor: '#0E0E0E',
     alignItems: 'center',
     justifyContent: 'center',
   },

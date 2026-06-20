@@ -9,16 +9,18 @@ if (typeof RNLogBox !== 'undefined' && RNLogBox?.ignoreLogs) {
   RNLogBox.ignoreLogs(['Must call import', 'setup-zeego']);
 }
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import tamaguiConfig from './tamagui.config';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { ToastProvider } from './src/components/Toast';
 import ErrorBoundary from './src/components/ErrorBoundary';
-import SplashScreen from './src/screens/SplashScreen';
+import OnboardingScreen, { ONBOARDING_KEY } from './src/screens/OnboardingScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import RegisterScreen from './src/screens/RegisterScreen';
 import ForgotPasswordScreen from './src/screens/ForgotPasswordScreen';
 import VerifyEmailScreen from './src/screens/VerifyEmailScreen';
 import HomeTabs from './src/screens/HomeTabs';
+import { configureNotifications, subscribeToNotifications } from './src/services/notifications';
 
 // Prevent horizontal scroll on web
 if (Platform.OS === 'web' && typeof document !== 'undefined') {
@@ -29,7 +31,7 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
 
 function AppNavigator() {
   const { isAuthenticated, loading, logout } = useAuth();
-  const [screen, setScreen] = useState('splash');
+  const [screen, setScreen] = useState('boot'); // boot → onboarding | login | home
   const [pendingEmail, setPendingEmail] = useState('');
   // Fallback OTP — populated when backend email delivery fails so the user can
   // still verify by seeing their code in the app
@@ -41,26 +43,31 @@ function AppNavigator() {
     setScreen('verify');
   };
 
+  // On mount: check if onboarding was already completed
   useEffect(() => {
-    if (screen === 'splash') {
-      const timer = setTimeout(() => {
+    (async () => {
+      try {
+        const done = await AsyncStorage.getItem(ONBOARDING_KEY);
+        setScreen(done ? (isAuthenticated ? 'home' : 'login') : 'onboarding');
+      } catch {
         setScreen(isAuthenticated ? 'home' : 'login');
-      }, 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [screen, isAuthenticated]);
+      }
+    })();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (loading) {
+  if (loading || screen === 'boot') {
     return (
-      <YStack flex={1} backgroundColor="#FFFFFF" alignItems="center" justifyContent="center">
-        <Spinner size="large" color="#FF6B35" />
+      <YStack flex={1} backgroundColor="#0B0D15" alignItems="center" justifyContent="center">
+        <Spinner size="large" color="#FF9F43" />
       </YStack>
     );
   }
 
-  // Show splash first, then decide
-  if (screen === 'splash') {
-    return <SplashScreen onDone={() => setScreen(isAuthenticated ? 'home' : 'login')} />;
+  // Onboarding — first launch only
+  if (screen === 'onboarding') {
+    return (
+      <OnboardingScreen onDone={() => setScreen(isAuthenticated ? 'home' : 'login')} />
+    );
   }
 
   if (isAuthenticated && (screen === 'home' || screen === 'login' || screen === 'register')) {
@@ -94,7 +101,7 @@ function AppNavigator() {
         <VerifyEmailScreen
           email={pendingEmail}
           prefilledOtp={pendingOtp}
-          onVerified={() => { setPendingOtp(null); setScreen('login'); }}
+          onVerified={() => { setPendingOtp(null); setScreen('home'); }}
           onGoLogin={() => { setPendingOtp(null); setScreen('login'); }}
         />
       );
@@ -135,6 +142,19 @@ export default function App() {
   useEffect(() => {
     if (fontError) console.log('[App] Font error:', fontError.message);
   }, [fontError]);
+
+  // Configure push notifications once on app boot (handler + Android channels).
+  useEffect(() => {
+    configureNotifications();
+    const unsub = subscribeToNotifications({
+      onTap: (data) => {
+        // Tap-to-deep-link payloads { kind: 'chat'|'call', ... }.
+        // Stash on globalThis so HomeTabs can pick it up if it cares.
+        try { globalThis.__pendingNotification = data; } catch {}
+      },
+    });
+    return unsub;
+  }, []);
 
   const ready = fontsLoaded || fontTimeout || fontError;
 

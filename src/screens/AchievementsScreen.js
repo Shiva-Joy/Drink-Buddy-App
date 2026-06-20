@@ -11,18 +11,18 @@ import { F } from '../utils/fonts';
 import { rs, rf, rp, wp, hp, safeTop, safeBottom } from '../utils/responsive';
 
 const ACHIEVEMENTS = [
-  { id: 'first_sip', title: 'First Sip', desc: 'Complete your first session', Icon: GlassWater, color: '#FF9F43', tier: 'bronze', progress: 1, goal: 1, unlocked: true, cat: 'tasting' },
-  { id: 'explorer', title: 'Explorer', desc: 'Try 5 different drinks', Icon: Target, color: '#FF9F43', tier: 'bronze', progress: 3, goal: 5, unlocked: false, cat: 'tasting' },
-  { id: 'connoisseur', title: 'Connoisseur', desc: 'Complete 25 sessions', Icon: Wine, color: '#FF9F43', tier: 'silver', progress: 8, goal: 25, unlocked: false, cat: 'tasting' },
-  { id: 'master_taster', title: 'Master Taster', desc: 'Complete 100 sessions', Icon: Crown, color: '#FF9F43', tier: 'gold', progress: 8, goal: 100, unlocked: false, cat: 'tasting' },
-  { id: 'social_butterfly', title: 'Social Butterfly', desc: 'Add 5 friends', Icon: Users, color: '#FF9F43', tier: 'bronze', progress: 3, goal: 5, unlocked: false, cat: 'social' },
+  { id: 'first_sip', title: 'First Sip', desc: 'Complete your first session', Icon: GlassWater, color: '#FF5C00', tier: 'bronze', progress: 1, goal: 1, unlocked: true, cat: 'tasting' },
+  { id: 'explorer', title: 'Explorer', desc: 'Try 5 different drinks', Icon: Target, color: '#FF5C00', tier: 'bronze', progress: 3, goal: 5, unlocked: false, cat: 'tasting' },
+  { id: 'connoisseur', title: 'Connoisseur', desc: 'Complete 25 sessions', Icon: Wine, color: '#FF5C00', tier: 'silver', progress: 8, goal: 25, unlocked: false, cat: 'tasting' },
+  { id: 'master_taster', title: 'Master Taster', desc: 'Complete 100 sessions', Icon: Crown, color: '#FF5C00', tier: 'gold', progress: 8, goal: 100, unlocked: false, cat: 'tasting' },
+  { id: 'social_butterfly', title: 'Social Butterfly', desc: 'Add 5 friends', Icon: Users, color: '#FF5C00', tier: 'bronze', progress: 3, goal: 5, unlocked: false, cat: 'social' },
   { id: 'room_host', title: 'Room Host', desc: 'Create your first room', Icon: Target, color: '#3B82F6', tier: 'bronze', progress: 1, goal: 1, unlocked: true, cat: 'social' },
   { id: 'party_starter', title: 'Party Starter', desc: 'Host room with 5+ people', Icon: Flame, color: '#EF4444', tier: 'silver', progress: 0, goal: 1, unlocked: false, cat: 'social' },
-  { id: 'influencer', title: 'Influencer', desc: 'Get 50 reactions', Icon: Heart, color: '#FF9F43', tier: 'gold', progress: 12, goal: 50, unlocked: false, cat: 'social' },
-  { id: 'bar_hopper', title: 'Bar Hopper', desc: 'Visit 3 different bars', Icon: MapPin, color: '#FF9F43', tier: 'bronze', progress: 1, goal: 3, unlocked: false, cat: 'discovery' },
+  { id: 'influencer', title: 'Influencer', desc: 'Get 50 reactions', Icon: Heart, color: '#FF5C00', tier: 'gold', progress: 12, goal: 50, unlocked: false, cat: 'social' },
+  { id: 'bar_hopper', title: 'Bar Hopper', desc: 'Visit 3 different bars', Icon: MapPin, color: '#FF5C00', tier: 'bronze', progress: 1, goal: 3, unlocked: false, cat: 'discovery' },
   { id: 'city_crawler', title: 'City Crawler', desc: 'Visit 10 different bars', Icon: MapPin, color: '#3B82F6', tier: 'silver', progress: 1, goal: 10, unlocked: false, cat: 'discovery' },
-  { id: 'weekly_regular', title: 'Weekly Regular', desc: 'Log 3 weeks in a row', Icon: Calendar, color: '#FF9F43', tier: 'bronze', progress: 1, goal: 3, unlocked: false, cat: 'streaks' },
-  { id: 'dedicated', title: 'Dedicated', desc: 'Use app for 30 days', Icon: Clock, color: '#FF9F43', tier: 'silver', progress: 5, goal: 30, unlocked: false, cat: 'streaks' },
+  { id: 'weekly_regular', title: 'Weekly Regular', desc: 'Log 3 weeks in a row', Icon: Calendar, color: '#FF5C00', tier: 'bronze', progress: 1, goal: 3, unlocked: false, cat: 'streaks' },
+  { id: 'dedicated', title: 'Dedicated', desc: 'Use app for 30 days', Icon: Clock, color: '#FF5C00', tier: 'silver', progress: 5, goal: 30, unlocked: false, cat: 'streaks' },
 ];
 
 const CATEGORIES = [
@@ -123,7 +123,7 @@ function CategorySection({ cat, items }) {
     <View style={{ marginBottom: rp(24) }}>
       <View style={S.categoryHeader}>
         <View style={S.categoryIcon}>
-          <cat.Icon size={rs(14)} color="#FF9F43" />
+          <cat.Icon size={rs(14)} color="#FF5C00" />
         </View>
         <Text
           color="#FFFFFF"
@@ -198,9 +198,9 @@ export default function AchievementsScreen({ onBack }) {
           Achievements
         </Text>
         <View style={S.headerBadge}>
-          <Trophy size={rs(14)} color="#FF9F43" />
+          <Trophy size={rs(14)} color="#FF5C00" />
           <Text
-            color="#FF9F43"
+            color="#FF5C00"
             fontSize={rf(12)}
             fontWeight="700"
             style={{ fontFamily: F.bold }}
@@ -216,7 +216,7 @@ export default function AchievementsScreen({ onBack }) {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(16) }}>
             {/* Progress Circle */}
             <View style={S.progressCircle}>
-              <View style={[S.progressCircleInner, { borderColor: '#FF9F43', borderTopWidth: rs(3), borderRightWidth: overallPct > 0.25 ? rs(3) : 0, borderBottomWidth: overallPct > 0.5 ? rs(3) : 0, borderLeftWidth: overallPct > 0.75 ? rs(3) : 0 }]} />
+              <View style={[S.progressCircleInner, { borderColor: '#FF5C00', borderTopWidth: rs(3), borderRightWidth: overallPct > 0.25 ? rs(3) : 0, borderBottomWidth: overallPct > 0.5 ? rs(3) : 0, borderLeftWidth: overallPct > 0.75 ? rs(3) : 0 }]} />
               <View style={S.progressCircleCenter}>
                 <Text
                   color="#FFFFFF"
@@ -260,7 +260,7 @@ export default function AchievementsScreen({ onBack }) {
           {/* Progress Bar */}
           <View style={{ marginTop: rp(16) }}>
             <View style={S.progressTrack}>
-              <View style={[S.progressFill, { width: `${Math.max(4, overallPct * 100)}%`, backgroundColor: '#FF9F43' }]} />
+              <View style={[S.progressFill, { width: `${Math.max(4, overallPct * 100)}%`, backgroundColor: '#FF5C00' }]} />
             </View>
           </View>
         </View>
@@ -324,7 +324,7 @@ export default function AchievementsScreen({ onBack }) {
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1A1D29', paddingTop: safeTop },
+  root: { flex: 1, backgroundColor: '#0E0E0E', paddingTop: safeTop },
 
   particle1: { position: 'absolute', top: hp(10), left: wp(10), width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: 'rgba(255,159,67,0.2)' },
   particle2: { position: 'absolute', top: hp(30), right: wp(15), width: rs(4), height: rs(4), borderRadius: rs(2), backgroundColor: 'rgba(255,140,26,0.15)' },

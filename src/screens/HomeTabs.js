@@ -260,8 +260,12 @@ export default function HomeTabs({ onLogout }) {
   const brandPickerAnim = useRef(new Animated.Value(0)).current;
   const [selectedDrinkType, setSelectedDrinkType] = useState('');
   const [selectedBrand, setSelectedBrand] = useState('');
+  const [brandsList, setBrandsList] = useState([]);
+  const [brandsLoading, setBrandsLoading] = useState(false);
+  const [brandSearch, setBrandSearch] = useState('');
   const [sessionOpen, setSessionOpen] = useState(false);
   const [selectedBar, setSelectedBar] = useState(null);
+  const [selectedHomeVendor, setSelectedHomeVendor] = useState(null);
   const [currentRoom, setCurrentRoom] = useState(null);
   const roomDrinkCb = useRef(null);
   const [friendsOpen, setFriendsOpen] = useState(false);
@@ -620,8 +624,20 @@ export default function HomeTabs({ onLogout }) {
   const handleSelectType = async (type) => {
     setSelectedDrinkType(type);
     setSelectedBrand('');
+    setBrandSearch('');
+    setBrandsList([]);
     await closeTypePicker();
     openBrandPicker();
+    // Fetch real brands for this category from the backend
+    setBrandsLoading(true);
+    try {
+      const brands = await api.getAlcoholBrands({ category: type, limit: 60 });
+      setBrandsList(brands);
+    } catch (_) {
+      setBrandsList([]);
+    } finally {
+      setBrandsLoading(false);
+    }
   };
 
   const VALID_DRINK_TYPES = ['beer', 'wine', 'whiskey', 'vodka', 'rum', 'tequila', 'gin', 'cocktail', 'mocktail', 'other'];
@@ -694,6 +710,12 @@ export default function HomeTabs({ onLogout }) {
   if (sessionOpen) {
     if (!features.sessions) return <FeatureDisabled feature="Drinking Sessions" description="Creating drinking sessions is disabled for your account." onBack={() => setSessionOpen(false)} />;
     return <SessionScreen drinkType={selectedDrinkType} brand={selectedBrand} onBack={() => { setSessionOpen(false); refreshHomeData(); }} />;
+  }
+
+  // Venue card tapped from the Home tab → open VendorDetailScreen and return to Home on back
+  if (selectedHomeVendor) {
+    if (!features.vendors) return <FeatureDisabled feature="Vendor Profiles" description="Viewing vendor products and offers is disabled for your account." onBack={() => setSelectedHomeVendor(null)} />;
+    return <VendorDetailScreen vendor={selectedHomeVendor} onBack={() => setSelectedHomeVendor(null)} />;
   }
 
   // ── Computed stats ──
@@ -933,18 +955,19 @@ export default function HomeTabs({ onLogout }) {
               contentContainerStyle={{ paddingLeft: rp(18), paddingRight: rp(8), gap: rp(10), paddingVertical: rp(4) }}
             >
               {[
-                { n: computedTotalSessions, l: 'Sessions',  c: '#FF5C00', Icon: Wine,       bg: 'rgba(255,159,67,0.12)'  },
-                { n: computedTotalDrinks,   l: 'Drinks',    c: '#60A5FA', Icon: GlassWater, bg: 'rgba(96,165,250,0.12)'  },
-                { n: weekSessions,          l: 'This Week', c: '#A78BFA', Icon: Flame,      bg: 'rgba(167,139,250,0.12)' },
-                { n: friendCount,           l: 'Friends',   c: '#34D399', Icon: Users,      bg: 'rgba(52,211,153,0.12)'  },
-              ].map(({ n, l, c, Icon, bg }) => (
-                <View key={l} style={[newS.statPill, { backgroundColor: bg, borderColor: `${c}30` }]}>
+                { n: computedTotalSessions, l: 'Sessions',  c: '#FF5C00', Icon: Wine,       bg: 'rgba(255,159,67,0.12)',  action: () => setHistoryOpen(true)       },
+                { n: computedTotalDrinks,   l: 'Drinks',    c: '#60A5FA', Icon: GlassWater, bg: 'rgba(96,165,250,0.12)',  action: () => openDrinkPicker()          },
+                { n: weekSessions,          l: 'This Week', c: '#A78BFA', Icon: Flame,      bg: 'rgba(167,139,250,0.12)', action: () => setHealthReportOpen(true)  },
+                { n: friendCount,           l: 'Friends',   c: '#34D399', Icon: Users,      bg: 'rgba(52,211,153,0.12)',  action: () => setFriendsOpen(true)       },
+              ].map(({ n, l, c, Icon, bg, action }) => (
+                <TouchableOpacity key={l} activeOpacity={0.75} onPress={action} style={[newS.statPill, { backgroundColor: bg, borderColor: `${c}30` }]}>
                   <View style={[newS.statPillIcon, { backgroundColor: `${c}25` }]}>
                     <Icon size={rs(16)} color={c} strokeWidth={2.5} />
                   </View>
                   <Text color="#FFFFFF" fontSize={rf(22)} fontWeight="900" style={{ fontFamily: F.bold, letterSpacing: -0.5, marginTop: rp(8) }}>{n}</Text>
                   <Text color="rgba(255,255,255,0.4)" fontSize={rf(9)} fontWeight="600" marginTop={rp(3)} style={{ fontFamily: F.medium }}>{l}</Text>
-                </View>
+                  <ChevronRight size={rs(10)} color={`${c}80`} strokeWidth={2.5} style={{ marginTop: rp(4) }} />
+                </TouchableOpacity>
               ))}
             </ScrollView>
           </Animated.View>
@@ -967,14 +990,20 @@ export default function HomeTabs({ onLogout }) {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ paddingLeft: rp(18), paddingRight: rp(8), gap: rp(14), paddingVertical: rp(4) }}
               decelerationRate="fast"
-              snapToInterval={rs(248) + rp(14)}
+              snapToInterval={rs(220) + rp(14)}
               snapToAlignment="start"
             >
               {VENDORS.map(v => (
                 <TouchableOpacity
                   key={v.id}
                   activeOpacity={0.9}
-                  onPress={() => setActiveIndex(3)}
+                  onPress={() => setSelectedHomeVendor({
+                    ...v,
+                    isVendor: true,
+                    businessName: v.name,
+                    coverImage: v.cover,
+                    reviewCount: v.reviews,
+                  })}
                   style={S.vendorCardWrap}
                 >
                   <View style={[S.vendorCardGlow, { shadowColor: v.accent }]} />
@@ -1327,83 +1356,91 @@ export default function HomeTabs({ onLogout }) {
       >
         <Animated.View
           onTouchEnd={(e) => e.stopPropagation()}
-          style={[S.pickerSheet, {
+          style={[S.typePickerSheet, {
             transform: [
-              { translateY: pickerAnim.interpolate({ inputRange: [0, 1], outputRange: [300, 0] }) },
+              { translateY: pickerAnim.interpolate({ inputRange: [0, 1], outputRange: [500, 0] }) },
               { translateY: -pickerKbHeight },
             ],
           }]}
         >
           {/* Handle */}
-          <View style={S.pickerHandle}>
-            <View style={S.pickerHandleBar} />
-          </View>
+          <View style={S.pickerHandle}><View style={S.pickerHandleBar} /></View>
 
           {/* Header */}
-          <View style={S.pickerHeader}>
-            <View style={S.pickerHeaderIcon}>
-              <Wine size={rs(20)} color="#FF5C00" />
-            </View>
-            <View>
-              <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="900" style={{ fontFamily: F.bold }}>Choose your drink</Text>
-              <Text color="rgba(255,255,255,0.75)" fontSize={rf(11)} fontWeight="500">What are you in the mood for?</Text>
-            </View>
+          <View style={{ paddingHorizontal: rp(4), marginBottom: rp(20) }}>
+            <Text color="#FFFFFF" fontSize={rf(22)} fontWeight="900" style={{ fontFamily: F.bold, letterSpacing: -0.4 }}>
+              What are you drinking?
+            </Text>
+            <Text color="rgba(255,255,255,0.45)" fontSize={rf(12)} fontWeight="500" marginTop={rp(3)}>
+              Pick a drink type to find your brand
+            </Text>
           </View>
 
-          {/* Drink grid */}
+          {/* Drink type grid */}
           {pickerKbHeight === 0 && (
-            <XStack flexWrap="wrap" gap={rp(10)} marginTop={rp(16)} marginBottom={rp(16)}>
+            <View style={S.typeGrid}>
               {[
-                { type: 'Wine', icon: Wine, color: '#FF5C00', bg: 'rgba(255,159,67,0.15)', emoji: '🍷' },
-                { type: 'Whiskey', icon: Grape, color: '#FF7A2E', bg: 'rgba(255,179,71,0.15)', emoji: '🥃' },
-                { type: 'Beer', icon: Star, color: '#FF5C00', bg: 'rgba(134,239,172,0.15)', emoji: '🍺' },
-                { type: 'Vodka', icon: Sparkles, color: '#5CB8FF', bg: 'rgba(103,194,255,0.15)', emoji: '🍸' },
-              ].map(({ type, icon: Icon, color, bg, emoji }) => (
-                <Button
+                { type: 'Beer',      emoji: '🍺', color: '#F59E0B' },
+                { type: 'Wine',      emoji: '🍷', color: '#EC4899' },
+                { type: 'Whiskey',   emoji: '🥃', color: '#D97706' },
+                { type: 'Vodka',     emoji: '🫙', color: '#3B82F6' },
+                { type: 'Rum',       emoji: '🍹', color: '#8B5CF6' },
+                { type: 'Gin',       emoji: '🌿', color: '#14B8A6' },
+                { type: 'Tequila',   emoji: '🌵', color: '#22C55E' },
+                { type: 'Brandy',    emoji: '🥂', color: '#EF4444' },
+                { type: 'Champagne', emoji: '🍾', color: '#FBBF24' },
+                { type: 'Liqueur',   emoji: '🍸', color: '#A855F7' },
+                { type: 'Cider',     emoji: '🍏', color: '#FB923C' },
+                { type: 'Other',     emoji: '🍶', color: '#94A3B8' },
+              ].map(({ type, emoji, color }) => (
+                <TouchableOpacity
                   key={type}
-                  width="47%" flexGrow={1} height={rs(90)}
-                  backgroundColor="rgba(255,255,255,0.12)" borderRadius={rs(20)}
-                  borderWidth={1.5} borderColor="rgba(255,255,255,0.15)"
+                  activeOpacity={0.7}
                   onPress={() => handleSelectType(type)}
-                  pressStyle={{ backgroundColor: `${color}20`, scale: 0.97, borderColor: `${color}40` }}
+                  style={[S.typeCard, { borderColor: `${color}30` }]}
                 >
-                  <YStack alignItems="center" gap={rp(8)}>
-                    <YStack width={rs(42)} height={rs(42)} borderRadius={rs(14)} backgroundColor={bg} alignItems="center" justifyContent="center">
-                      <Icon size={rs(20)} color={color} />
-                    </YStack>
-                    <Text color="#FFFFFF" fontSize={rf(13)} fontWeight="700">{type}</Text>
-                  </YStack>
-                </Button>
+                  <View style={[S.typeCardIconBg, { backgroundColor: `${color}18` }]}>
+                    <Text style={{ fontSize: rs(26) }}>{emoji}</Text>
+                  </View>
+                  <Text color="#FFFFFF" fontSize={rf(11.5)} fontWeight="800"
+                    style={{ fontFamily: F.bold, marginTop: rp(6), letterSpacing: -0.2 }}>
+                    {type}
+                  </Text>
+                </TouchableOpacity>
               ))}
-            </XStack>
+            </View>
           )}
 
-          {/* Custom input */}
-          <Text color="rgba(255,255,255,0.75)" fontSize={rf(10)} fontWeight="600" marginBottom={rp(8)} marginTop={pickerKbHeight > 0 ? rp(16) : 0}>
-            Or type your own
-          </Text>
-          <View style={{ flexDirection: 'row', gap: rp(10) }}>
-            <View style={[S.pickerInput, pickerKbHeight > 0 && S.pickerInputFocused]}>
-              <RNTextInput
-                placeholder="Type drink name..."
-                placeholderTextColor="rgba(255,255,255,0.5)"
-                style={S.pickerInputText}
-                value={customType}
-                onChangeText={setCustomType}
-                selectionColor="#FF5C00"
-                returnKeyType="go"
-                onSubmitEditing={() => {
-                  if (customType.trim()) { handleSelectType(customType.trim()); setCustomType(''); }
-                }}
-              />
+          {/* Custom type input */}
+          <View style={{ marginTop: rp(16) }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8), marginBottom: rp(10) }}>
+              <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.08)' }} />
+              <Text color="rgba(255,255,255,0.3)" fontSize={rf(10)} fontWeight="700">OR TYPE CUSTOM</Text>
+              <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.08)' }} />
             </View>
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => { if (customType.trim()) { handleSelectType(customType.trim()); setCustomType(''); } }}
-              style={S.pickerGoBtn}
-            >
-              <Text color="#FFFFFF" fontWeight="800" fontSize={rf(14)}>Go</Text>
-            </TouchableOpacity>
+            <View style={{ flexDirection: 'row', gap: rp(10) }}>
+              <View style={[S.pickerInput, pickerKbHeight > 0 && S.pickerInputFocused, { flex: 1 }]}>
+                <RNTextInput
+                  placeholder="e.g. Champagne, Cider…"
+                  placeholderTextColor="rgba(255,255,255,0.35)"
+                  style={S.pickerInputText}
+                  value={customType}
+                  onChangeText={setCustomType}
+                  selectionColor="#FF5C00"
+                  returnKeyType="go"
+                  onSubmitEditing={() => {
+                    if (customType.trim()) { handleSelectType(customType.trim()); setCustomType(''); }
+                  }}
+                />
+              </View>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => { if (customType.trim()) { handleSelectType(customType.trim()); setCustomType(''); } }}
+                style={S.pickerGoBtn}
+              >
+                <Text color="#FFFFFF" fontWeight="800" fontSize={rf(14)}>Go</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </Animated.View>
       </Animated.View>
@@ -1418,96 +1455,205 @@ export default function HomeTabs({ onLogout }) {
       >
         <Animated.View
           onTouchEnd={(e) => e.stopPropagation()}
-          style={[S.pickerSheet, {
+          style={[S.brandPickerSheet, {
             transform: [
-              { translateY: brandPickerAnim.interpolate({ inputRange: [0, 1], outputRange: [300, 0] }) },
+              { translateY: brandPickerAnim.interpolate({ inputRange: [0, 1], outputRange: [500, 0] }) },
               { translateY: -pickerKbHeight },
             ],
           }]}
         >
-          <View style={S.pickerHandle}>
-            <View style={S.pickerHandleBar} />
-          </View>
+          {/* Handle */}
+          <View style={S.pickerHandle}><View style={S.pickerHandleBar} /></View>
 
-          <View style={S.pickerHeader}>
-            <View style={[S.pickerHeaderIcon, { backgroundColor: 'rgba(255,159,67,0.2)' }]}>
-              <Award size={rs(20)} color="#FF5C00" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="900" style={{ fontFamily: F.bold }}>Select brand</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6), marginTop: rp(2) }}>
+          {/* Header */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: rp(4), marginBottom: rp(14) }}>
+            <YStack flex={1}>
+              <Text color="#FFFFFF" fontSize={rf(21)} fontWeight="900"
+                style={{ fontFamily: F.bold, letterSpacing: -0.4 }}>
+                Select Brand
+              </Text>
+              <XStack alignItems="center" gap={rp(6)} marginTop={rp(3)}>
                 <View style={S.selectedTypeBadge}>
                   <Text color="#FF5C00" fontSize={rf(10)} fontWeight="700">{selectedDrinkType}</Text>
                 </View>
-                <Text color="rgba(255,255,255,0.75)" fontSize={rf(10)}>selected</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Brand options */}
-          {pickerKbHeight === 0 && (
-            <YStack gap={rp(8)} marginBottom={rp(14)}>
-              {getBrandsForType(selectedDrinkType).map((brand, idx) => {
-                const colors = ['#FF5C00', '#FF7A2E', '#5CB8FF', '#FF5C00'];
-                const bgs = ['rgba(255,159,67,0.15)', 'rgba(255,179,71,0.15)', 'rgba(103,194,255,0.15)', 'rgba(134,239,172,0.15)'];
-                const c = colors[idx % colors.length];
-                const bg = bgs[idx % bgs.length];
-                return (
-                  <Button
-                    key={brand} height={rs(56)}
-                    backgroundColor="rgba(255,255,255,0.12)" borderRadius={rs(18)}
-                    borderWidth={1.5} borderColor="rgba(255,255,255,0.15)"
-                    onPress={() => handleSelectBrand(brand)}
-                    pressStyle={{ backgroundColor: `${c}20`, scale: 0.98, borderColor: `${c}40` }}
-                  >
-                    <XStack flex={1} alignItems="center" gap={rp(14)} paddingHorizontal={rp(6)}>
-                      <YStack width={rs(36)} height={rs(36)} borderRadius={rs(12)} backgroundColor={bg} alignItems="center" justifyContent="center">
-                        <Text color={c} fontSize={rf(15)} fontWeight="900">{brand.charAt(0)}</Text>
-                      </YStack>
-                      <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700" flex={1}>{brand}</Text>
-                      <ArrowRight size={rs(14)} color="rgba(255,255,255,0.8)" />
-                    </XStack>
-                  </Button>
-                );
-              })}
+                {brandsLoading ? (
+                  <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)}>Loading brands…</Text>
+                ) : brandsList.length > 0 ? (
+                  <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)}>
+                    {brandsList.length} brand{brandsList.length !== 1 ? 's' : ''} found
+                  </Text>
+                ) : (
+                  <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)}>No brands yet — type below</Text>
+                )}
+              </XStack>
             </YStack>
-          )}
-
-          {/* Custom brand input */}
-          <Text color="rgba(255,255,255,0.75)" fontSize={rf(10)} fontWeight="600" marginBottom={rp(8)} marginTop={pickerKbHeight > 0 ? rp(12) : 0}>
-            Or type your own brand
-          </Text>
-          <View style={{ flexDirection: 'row', gap: rp(10), marginBottom: rp(12) }}>
-            <View style={[S.pickerInput, pickerKbHeight > 0 && { borderColor: 'rgba(255,159,67,0.4)' }]}>
-              <RNTextInput
-                placeholder="Type brand name..."
-                placeholderTextColor="rgba(255,255,255,0.5)"
-                style={S.pickerInputText}
-                value={customBrand}
-                onChangeText={setCustomBrand}
-                selectionColor="#FF5C00"
-                returnKeyType="go"
-                onSubmitEditing={() => {
-                  if (customBrand.trim()) { handleSelectBrand(customBrand.trim()); setCustomBrand(''); }
-                }}
-              />
-            </View>
             <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => { if (customBrand.trim()) { handleSelectBrand(customBrand.trim()); setCustomBrand(''); } }}
-              style={[S.pickerGoBtn, { backgroundColor: '#FF5C00' }]}
+              onPress={async () => { Keyboard.dismiss(); await closeBrandPicker(); }}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              style={S.brandCloseBtn}
             >
-              <Text color="#FFFFFF" fontWeight="800" fontSize={rf(14)}>Go</Text>
+              <Text color="rgba(255,255,255,0.7)" fontSize={rf(17)} fontWeight="700">✕</Text>
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={async () => { Keyboard.dismiss(); await closeBrandPicker(); }}
-            style={S.pickerCancelBtn}
+          {/* Search bar */}
+          <View style={S.brandSearchBox}>
+            <Text style={{ fontSize: rs(15), marginRight: rp(8) }}>🔍</Text>
+            <RNTextInput
+              placeholder={`Search ${selectedDrinkType} brands…`}
+              placeholderTextColor="rgba(255,255,255,0.3)"
+              style={[S.pickerInputText, { flex: 1, paddingVertical: 0, fontSize: rf(13) }]}
+              value={brandSearch}
+              onChangeText={setBrandSearch}
+              selectionColor="#FF5C00"
+              returnKeyType="search"
+              autoCorrect={false}
+            />
+            {brandSearch.length > 0 && (
+              <TouchableOpacity onPress={() => setBrandSearch('')}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                <View style={S.brandSearchClear}>
+                  <Text color="rgba(255,255,255,0.6)" fontSize={rf(11)} fontWeight="700">✕</Text>
+                </View>
+              </TouchableOpacity>
+            )}
+          </View>
+
+          {/* Scrollable brand list */}
+          <ScrollView
+            style={S.brandScroll}
+            contentContainerStyle={{ paddingBottom: rp(12), paddingTop: rp(4) }}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
           >
-            <Text color="rgba(255,255,255,0.75)" fontWeight="600" fontSize={rf(13)}>Cancel</Text>
-          </TouchableOpacity>
+            {/* ── Skeleton loading ── */}
+            {brandsLoading && (
+              <YStack gap={rp(8)}>
+                {[1, 0.75, 0.55, 0.35].map((op, i) => (
+                  <View key={i} style={[S.brandRow, { opacity: op }]}>
+                    <View style={[S.brandAvatar, { backgroundColor: 'rgba(255,255,255,0.06)' }]} />
+                    <YStack flex={1} gap={rp(6)}>
+                      <View style={{ height: rs(13), width: `${50 + i * 8}%`, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.07)' }} />
+                      <View style={{ height: rs(10), width: '30%', borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.04)' }} />
+                    </YStack>
+                  </View>
+                ))}
+              </YStack>
+            )}
+
+            {/* ── Brand rows ── */}
+            {!brandsLoading && (() => {
+              const q = brandSearch.trim().toLowerCase();
+              const filtered = q
+                ? brandsList.filter(b =>
+                    b.name.toLowerCase().includes(q) ||
+                    (b.country || '').toLowerCase().includes(q) ||
+                    (b.description || '').toLowerCase().includes(q)
+                  )
+                : brandsList;
+
+              if (filtered.length === 0) {
+                return (
+                  <YStack alignItems="center" paddingVertical={rp(28)} gap={rp(8)}>
+                    <Text style={{ fontSize: rs(40) }}>🔍</Text>
+                    <Text color="rgba(255,255,255,0.55)" fontSize={rf(14)} fontWeight="700" textAlign="center">
+                      {q ? `No results for "${brandSearch}"` : `No ${selectedDrinkType} brands yet`}
+                    </Text>
+                    <Text color="rgba(255,255,255,0.3)" fontSize={rf(11.5)} textAlign="center">
+                      Type a name in the box below to continue
+                    </Text>
+                  </YStack>
+                );
+              }
+
+              return (
+                <YStack gap={rp(9)}>
+                  {filtered.map((brand) => {
+                    const catEmoji = {
+                      Beer:'🍺', Wine:'🍷', Whiskey:'🥃', Vodka:'🫙', Rum:'🍹',
+                      Gin:'🌿', Tequila:'🌵', Champagne:'🍾', Liqueur:'🍸',
+                      Cider:'🍏', Brandy:'🥂', Other:'🍶',
+                    }[brand.category] || '🍶';
+                    return (
+                      <TouchableOpacity
+                        key={brand._id}
+                        activeOpacity={0.72}
+                        onPress={() => handleSelectBrand(brand.name)}
+                        style={S.brandRow}
+                      >
+                        <View style={S.brandAvatar}>
+                          {brand.image ? (
+                            <Image
+                              source={{ uri: brand.image }}
+                              style={{ width: '100%', height: '100%', borderRadius: rs(13) }}
+                              resizeMode="contain"
+                            />
+                          ) : (
+                            <Text style={{ fontSize: rs(24) }}>{catEmoji}</Text>
+                          )}
+                        </View>
+                        <YStack flex={1} gap={rp(3)}>
+                          <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="800" numberOfLines={1}
+                            style={{ fontFamily: F.bold }}>
+                            {brand.name}
+                          </Text>
+                          <XStack alignItems="center" gap={rp(8)}>
+                            {brand.country ? (
+                              <Text color="rgba(255,255,255,0.45)" fontSize={rf(11)}>
+                                📍 {brand.country}
+                              </Text>
+                            ) : null}
+                            {brand.abv != null ? (
+                              <View style={S.abvBadge}>
+                                <Text color="#FF9F43" fontSize={rf(10)} fontWeight="700">
+                                  {brand.abv}% ABV
+                                </Text>
+                              </View>
+                            ) : null}
+                          </XStack>
+                        </YStack>
+                        <View style={S.brandArrow}>
+                          <ArrowRight size={rs(13)} color="rgba(255,255,255,0.5)" />
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </YStack>
+              );
+            })()}
+
+            {/* ── Divider ── */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(10), marginVertical: rp(16) }}>
+              <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.07)' }} />
+              <Text color="rgba(255,255,255,0.28)" fontSize={rf(10)} fontWeight="700">OR TYPE CUSTOM</Text>
+              <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.07)' }} />
+            </View>
+
+            {/* ── Custom brand input ── */}
+            <View style={{ flexDirection: 'row', gap: rp(10) }}>
+              <View style={[S.pickerInput, { flex: 1 }]}>
+                <RNTextInput
+                  placeholder="Type any brand name…"
+                  placeholderTextColor="rgba(255,255,255,0.35)"
+                  style={S.pickerInputText}
+                  value={customBrand}
+                  onChangeText={setCustomBrand}
+                  selectionColor="#FF5C00"
+                  returnKeyType="go"
+                  onSubmitEditing={() => {
+                    if (customBrand.trim()) { handleSelectBrand(customBrand.trim()); setCustomBrand(''); }
+                  }}
+                />
+              </View>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => { if (customBrand.trim()) { handleSelectBrand(customBrand.trim()); setCustomBrand(''); } }}
+                style={[S.pickerGoBtn, { backgroundColor: '#FF5C00' }]}
+              >
+                <Text color="#FFFFFF" fontWeight="800" fontSize={rf(14)}>Go</Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
         </Animated.View>
       </Animated.View>
 
@@ -1826,8 +1972,8 @@ const S = StyleSheet.create({
     borderColor: 'rgba(255,159,67,0.28)',
   },
   vendorCardWrap: {
-    width: rs(248),
-    height: rs(208),
+    width: rs(220),
+    height: rs(160),
     borderRadius: rs(22),
     position: 'relative',
   },
@@ -2296,22 +2442,98 @@ const S = StyleSheet.create({
   /* ── Picker Modals - Modern ── */
   pickerOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: 'rgba(0,0,0,0.72)',
     justifyContent: 'flex-end', alignItems: 'center',
     zIndex: 100,
   },
-  pickerSheet: {
-    width: '100%', maxWidth: rs(440),
-    backgroundColor: 'rgba(14,14,14,0.97)', borderTopLeftRadius: rs(20), borderTopRightRadius: rs(20),
-    paddingHorizontal: rp(20), paddingTop: rp(14),
-    paddingBottom: safeBottom + rp(18),
-    borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)',
-    borderBottomWidth: 0,
+
+  /* ── Type Picker Sheet ── */
+  typePickerSheet: {
+    width: '100%', maxWidth: rs(480),
+    backgroundColor: '#111318',
+    borderTopLeftRadius: rs(28), borderTopRightRadius: rs(28),
+    paddingHorizontal: rp(20), paddingTop: rp(6),
+    paddingBottom: safeBottom + rp(24),
+    borderWidth: 1, borderColor: 'rgba(255,159,67,0.15)', borderBottomWidth: 0,
   },
-  pickerHandle: { alignItems: 'center', paddingVertical: rp(10), marginBottom: rp(6) },
+
+  /* ── Type grid ── */
+  typeGrid: {
+    flexDirection: 'row', flexWrap: 'wrap', gap: rp(10),
+  },
+  typeCard: {
+    width: '30%', flexGrow: 1,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: rs(18), borderWidth: 1.5,
+    paddingVertical: rp(14), paddingHorizontal: rp(8),
+    alignItems: 'center',
+  },
+  typeCardIconBg: {
+    width: rs(50), height: rs(50), borderRadius: rs(16),
+    alignItems: 'center', justifyContent: 'center',
+  },
+
+  /* ── Brand Picker Sheet — fixed height so ScrollView works ── */
+  brandPickerSheet: {
+    width: '100%', maxWidth: rs(480),
+    height: hp(78),
+    backgroundColor: '#111318',
+    borderTopLeftRadius: rs(28), borderTopRightRadius: rs(28),
+    paddingHorizontal: rp(20), paddingTop: rp(6),
+    paddingBottom: safeBottom + rp(16),
+    borderWidth: 1, borderColor: 'rgba(255,159,67,0.15)', borderBottomWidth: 0,
+  },
+  brandCloseBtn: {
+    width: rs(36), height: rs(36), borderRadius: rs(12),
+    backgroundColor: 'rgba(255,255,255,0.07)',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  brandSearchBox: {
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderRadius: rs(16), borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.1)',
+    paddingHorizontal: rp(14), height: rs(48),
+    marginBottom: rp(12),
+  },
+  brandSearchClear: {
+    width: rs(22), height: rs(22), borderRadius: rs(11),
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  brandScroll: {
+    flex: 1,
+  },
+  brandRow: {
+    flexDirection: 'row', alignItems: 'center', gap: rp(12),
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: rs(16), borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.07)',
+    paddingHorizontal: rp(14), paddingVertical: rp(11),
+  },
+  brandAvatar: {
+    width: rs(48), height: rs(48), borderRadius: rs(14),
+    backgroundColor: 'rgba(255,255,255,0.07)',
+    alignItems: 'center', justifyContent: 'center',
+    overflow: 'hidden', flexShrink: 0,
+  },
+  brandArrow: {
+    width: rs(28), height: rs(28), borderRadius: rs(8),
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  abvBadge: {
+    backgroundColor: 'rgba(255,159,67,0.1)',
+    borderRadius: rs(7), borderWidth: 1,
+    borderColor: 'rgba(255,159,67,0.22)',
+    paddingHorizontal: rp(6), paddingVertical: rp(2),
+  },
+
+  /* ── Shared picker inputs ── */
+  pickerHandle: { alignItems: 'center', paddingVertical: rp(10), marginBottom: rp(4) },
   pickerHandleBar: {
-    width: rs(40), height: rs(4), borderRadius: rs(2),
-    backgroundColor: 'rgba(255,159,67,0.3)',
+    width: rs(36), height: rs(4), borderRadius: rs(2),
+    backgroundColor: 'rgba(255,255,255,0.15)',
   },
   pickerHeader: {
     flexDirection: 'row', alignItems: 'center', gap: rp(12), marginBottom: rp(10),
@@ -2323,31 +2545,26 @@ const S = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   selectedTypeBadge: {
-    backgroundColor: 'rgba(255,159,67,0.25)', borderRadius: rs(10),
-    paddingHorizontal: rp(10), paddingVertical: rp(4),
-    borderWidth: 1.5, borderColor: 'rgba(255,159,67,0.4)',
+    backgroundColor: 'rgba(255,92,0,0.2)', borderRadius: rs(9),
+    paddingHorizontal: rp(10), paddingVertical: rp(3),
+    borderWidth: 1, borderColor: 'rgba(255,92,0,0.35)',
   },
   pickerInput: {
-    flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: rs(16),
-    borderWidth: 2, borderColor: 'rgba(255,255,255,0.15)',
-    paddingHorizontal: rp(16), height: rs(54), justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: rs(14),
+    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.12)',
+    paddingHorizontal: rp(14), height: rs(52), justifyContent: 'center',
   },
-  pickerInputFocused: { borderColor: 'rgba(255,159,67,0.5)', backgroundColor: 'rgba(255,255,255,0.12)' },
+  pickerInputFocused: { borderColor: 'rgba(255,159,67,0.45)', backgroundColor: 'rgba(255,255,255,0.10)' },
   pickerInputText: {
     color: '#FFFFFF', fontSize: rf(14), paddingVertical: rp(8),
     backgroundColor: 'transparent', borderWidth: 0,
     ...(Platform.OS === 'web' ? { outlineStyle: 'none' } : {}),
   },
   pickerGoBtn: {
-    height: rs(56), borderRadius: rs(18), backgroundColor: '#FF5C00',
-    paddingHorizontal: rp(32), alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#000', shadowOffset: { width: 0, height: rs(5) },
-    shadowOpacity: 0.4, shadowRadius: rs(12), elevation: 6,
-  },
-  pickerCancelBtn: {
-    height: rs(52), borderRadius: rs(18), backgroundColor: 'rgba(255,255,255,0.08)',
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.2)',
-    alignItems: 'center', justifyContent: 'center',
+    height: rs(52), borderRadius: rs(14), backgroundColor: '#FF5C00',
+    paddingHorizontal: rp(24), alignItems: 'center', justifyContent: 'center',
+    shadowColor: '#FF5C00', shadowOffset: { width: 0, height: rs(4) },
+    shadowOpacity: 0.5, shadowRadius: rs(10), elevation: 6,
   },
 });
 

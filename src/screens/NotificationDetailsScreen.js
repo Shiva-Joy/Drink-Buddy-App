@@ -9,14 +9,14 @@ import { safeTop, safeBottom, rs, rf, rp, wp, hp } from '../utils/responsive';
 import { F } from '../utils/fonts';
 
 const TYPE_CONFIG = {
-  welcome: { Icon: Gift, color: '#FF9F43', bg: 'rgba(255,159,67,0.15)', label: 'Welcome' },
+  welcome: { Icon: Gift, color: '#FF5C00', bg: 'rgba(255,159,67,0.15)', label: 'Welcome' },
   friend_request: { Icon: UserPlus, color: '#3B82F6', bg: 'rgba(59,130,246,0.15)', label: 'Friend Request' },
   friend_accepted: { Icon: Heart, color: '#10B981', bg: 'rgba(16,185,129,0.15)', label: 'Friends' },
   message: { Icon: MessageCircle, color: '#A78BFA', bg: 'rgba(167,139,250,0.15)', label: 'Message' },
   like: { Icon: Heart, color: '#EF4444', bg: 'rgba(239,68,68,0.15)', label: 'Like' },
-  achievement: { Icon: Trophy, color: '#FF9F43', bg: 'rgba(255,159,67,0.15)', label: 'Achievement' },
-  bar_trending: { Icon: Wine, color: '#FF9F43', bg: 'rgba(255,159,67,0.15)', label: 'Trending' },
-  session_reminder: { Icon: Clock, color: '#FF9F43', bg: 'rgba(255,159,67,0.15)', label: 'Reminder' },
+  achievement: { Icon: Trophy, color: '#FF5C00', bg: 'rgba(255,159,67,0.15)', label: 'Achievement' },
+  bar_trending: { Icon: Wine, color: '#FF5C00', bg: 'rgba(255,159,67,0.15)', label: 'Trending' },
+  session_reminder: { Icon: Clock, color: '#FF5C00', bg: 'rgba(255,159,67,0.15)', label: 'Reminder' },
   session_complete: { Icon: Check, color: '#10B981', bg: 'rgba(16,185,129,0.15)', label: 'Session Complete' },
   story: { Icon: Camera, color: '#3B82F6', bg: 'rgba(59,130,246,0.15)', label: 'Story' },
   system: { Icon: AlertCircle, color: '#9CA3AF', bg: 'rgba(156,163,175,0.15)', label: 'System' },
@@ -119,8 +119,8 @@ export default function NotificationDetailsScreen({ notification, onBack }) {
 
         {/* Read Status */}
         <View style={[S.statusChip, { backgroundColor: n.read ? 'rgba(255,255,255,0.05)' : 'rgba(255,159,67,0.1)' }]}>
-          <View style={[S.statusDot, { backgroundColor: n.read ? 'rgba(255,255,255,0.4)' : '#FF9F43' }]} />
-          <Text color={n.read ? 'rgba(255,255,255,0.5)' : '#FF9F43'} fontSize={rf(11)} fontWeight="600" style={{ fontFamily: F.semibold }}>
+          <View style={[S.statusDot, { backgroundColor: n.read ? 'rgba(255,255,255,0.4)' : '#FF5C00' }]} />
+          <Text color={n.read ? 'rgba(255,255,255,0.5)' : '#FF5C00'} fontSize={rf(11)} fontWeight="600" style={{ fontFamily: F.semibold }}>
             {n.read ? 'Read' : 'Unread'}
           </Text>
         </View>
@@ -157,7 +157,7 @@ export default function NotificationDetailsScreen({ notification, onBack }) {
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1A1D29', paddingTop: safeTop },
+  root: { flex: 1, backgroundColor: '#0E0E0E', paddingTop: safeTop },
 
   particle1: { position: 'absolute', top: hp(10), left: wp(10), width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: 'rgba(255,159,67,0.2)' },
   particle2: { position: 'absolute', top: hp(30), right: wp(15), width: rs(4), height: rs(4), borderRadius: rs(2), backgroundColor: 'rgba(255,140,26,0.15)' },
@@ -182,5 +182,5 @@ const S = StyleSheet.create({
   actionsContainer: { marginTop: rp(24) },
   actionsRow: { flexDirection: 'row', gap: rp(12) },
   btnOutlined: { flex: 1, height: rs(48), borderRadius: rs(12), borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.03)' },
-  btnSolid: { flex: 1, height: rs(48), borderRadius: rs(12), backgroundColor: '#FF9F43', alignItems: 'center', justifyContent: 'center' },
+  btnSolid: { flex: 1, height: rs(48), borderRadius: rs(12), backgroundColor: '#FF5C00', alignItems: 'center', justifyContent: 'center' },
 });

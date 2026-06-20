@@ -71,6 +71,16 @@ export function AuthProvider({ children }) {
     return data;
   };
 
+  const googleLogin = async (accessToken, refreshToken) => {
+    const data = await api.googleLogin(accessToken, refreshToken);
+    if (data.user) {
+      setUser(data.user);
+      setIsAuthenticated(true);
+      try { require('../services/notifications').registerForPush(); } catch {}
+    }
+    return data;
+  };
+
   const register = async (userData) => {
     const data = await api.register(userData);
     // After registration, email verification is required before login
@@ -144,6 +154,7 @@ export function AuthProvider({ children }) {
         loading,
         isAuthenticated,
         login,
+        googleLogin,
         register,
         logout,
         refreshUser,

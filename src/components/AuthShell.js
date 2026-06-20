@@ -18,7 +18,9 @@ export default function AuthShell({ children, titleTop, titleMain, subtitle }) {
       <View style={S.particle6} />
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}  
+
+        
         style={{ flex: 1, width: '100%' }}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
       >
@@ -97,7 +99,7 @@ const S = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: 'rgba(37,41,54,0.7)',
+    backgroundColor: 'rgba(17,17,17,0.9)',
   },
   particle4: {
     position: 'absolute',
@@ -149,11 +151,11 @@ const S = StyleSheet.create({
   },
   logoCard: {
     width: 88, height: 88, borderRadius: 28,
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: '#111111',
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 2, borderColor: 'rgba(255,159,67,0.25)',
     ...Platform.select({
-      ios: { shadowColor: '#FF9F43', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.25, shadowRadius: 20 },
+      ios: { shadowColor: '#FF5C00', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.25, shadowRadius: 20 },
       android: { elevation: 10 },
     }),
   },
@@ -194,7 +196,7 @@ const S = StyleSheet.create({
 
   /* Card */
   card: {
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: '#111111',
     borderRadius: 32, paddingHorizontal: 24, paddingTop: 36, paddingBottom: 30,
     borderWidth: 2, borderColor: 'rgba(255,255,255,0.2)',
     overflow: 'hidden',
@@ -206,6 +208,6 @@ const S = StyleSheet.create({
   cardAccentTop: {
     position: 'absolute', top: 0, left: 30, right: 30,
     height: 4, borderBottomLeftRadius: 4, borderBottomRightRadius: 4,
-    backgroundColor: '#FF9F43', opacity: 0.8,
+    backgroundColor: '#FF5C00', opacity: 0.8,
   },
 });

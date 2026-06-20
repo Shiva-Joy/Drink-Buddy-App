@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { View, ScrollView, StyleSheet, TouchableOpacity, RefreshControl, ActivityIndicator } from 'react-native';
+import WineGlassLoader from '../components/WineGlassLoader';
 import { Text } from 'tamagui';
 import {
   ArrowLeft, Heart, Droplets, Clock, Utensils, Moon, ShieldAlert, AlertTriangle,
@@ -59,7 +60,7 @@ export default function HealthReportScreen({ onBack }) {
       <View style={S.root}>
         <Header onBack={onBack} />
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <ActivityIndicator size="large" color="#FF9F43" />
+          <WineGlassLoader size="large" color="#FF5C00" />
           <Text color="rgba(255,255,255,0.5)" fontSize={rf(13)} marginTop={rp(12)} style={{ fontFamily: F.regular }}>
             Analyzing your drinking history…
           </Text>
@@ -77,7 +78,7 @@ export default function HealthReportScreen({ onBack }) {
           <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="800" marginTop={rp(14)} style={{ fontFamily: F.bold }}>
             Unable to load report
           </Text>
-          <TouchableOpacity activeOpacity={0.75} onPress={() => load()} style={{ marginTop: rp(16), backgroundColor: '#FF9F43', paddingHorizontal: rp(22), paddingVertical: rp(10), borderRadius: rs(999) }}>
+          <TouchableOpacity activeOpacity={0.75} onPress={() => load()} style={{ marginTop: rp(16), backgroundColor: '#FF5C00', paddingHorizontal: rp(22), paddingVertical: rp(10), borderRadius: rs(999) }}>
             <Text color="#0F1118" fontSize={rf(13)} fontWeight="800" style={{ fontFamily: F.bold }}>Try Again</Text>
           </TouchableOpacity>
         </View>
@@ -96,7 +97,7 @@ export default function HealthReportScreen({ onBack }) {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: rp(40) }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF9F43" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF5C00" />}
       >
         {/* ═══ HEALTH SCORE HERO ═══ */}
         <View style={{ alignItems: 'center', paddingTop: rp(24), paddingBottom: rp(28) }}>
@@ -128,11 +129,11 @@ export default function HealthReportScreen({ onBack }) {
         <View style={{ paddingHorizontal: rp(16), marginBottom: rp(20) }}>
           <View style={{ flexDirection: 'row', gap: rp(10), marginBottom: rp(10) }}>
             <StatCard
-              icon={<Wine size={rs(16)} color="#FF9F43" />}
+              icon={<Wine size={rs(16)} color="#FF5C00" />}
               label="This Week"
               value={summary.weeklyDrinks}
               sub={`${summary.weeklyDrinks <= 14 ? 'within' : 'over'} limit (${riskAssessment.weeklyLimit})`}
-              color="#FF9F43"
+              color="#FF5C00"
             />
             <StatCard
               icon={<Activity size={rs(16)} color="#3B82F6" />}
@@ -165,10 +166,10 @@ export default function HealthReportScreen({ onBack }) {
           <View style={S.cardBox}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: rp(12) }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8) }}>
-                <TrendingUp size={rs(15)} color="#FF9F43" />
+                <TrendingUp size={rs(15)} color="#FF5C00" />
                 <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="800" style={{ fontFamily: F.bold }}>Weekly Alcohol Usage</Text>
               </View>
-              <Text color={riskAssessment.weeklyUsagePercent > 100 ? '#EF4444' : '#FF9F43'} fontSize={rf(13)} fontWeight="900" style={{ fontFamily: F.bold }}>
+              <Text color={riskAssessment.weeklyUsagePercent > 100 ? '#EF4444' : '#FF5C00'} fontSize={rf(13)} fontWeight="900" style={{ fontFamily: F.bold }}>
                 {riskAssessment.weeklyUsagePercent}%
               </Text>
             </View>
@@ -269,7 +270,7 @@ export default function HealthReportScreen({ onBack }) {
         {/* ═══ TIPS SECTION WITH TABS ═══ */}
         <View style={{ paddingHorizontal: rp(16), marginBottom: rp(20) }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8), marginBottom: rp(12) }}>
-            <Lightbulb size={rs(16)} color="#FF9F43" />
+            <Lightbulb size={rs(16)} color="#FF5C00" />
             <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="800" style={{ fontFamily: F.bold }}>
               Personalized Tips
             </Text>
@@ -286,8 +287,8 @@ export default function HealthReportScreen({ onBack }) {
               const Icon = ICON_MAP[tip.icon] || Heart;
               return (
                 <View key={i} style={S.tipCard}>
-                  <View style={[S.tipIcon, { backgroundColor: (tip.color || '#FF9F43') + '18' }]}>
-                    <Icon size={rs(18)} color={tip.color || '#FF9F43'} />
+                  <View style={[S.tipIcon, { backgroundColor: (tip.color || '#FF5C00') + '18' }]}>
+                    <Icon size={rs(18)} color={tip.color || '#FF5C00'} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text color="#FFFFFF" fontSize={rf(13.5)} fontWeight="800" style={{ fontFamily: F.bold }}>
@@ -354,7 +355,7 @@ function TipTab({ active, label, onPress }) {
   return (
     <TouchableOpacity activeOpacity={0.7} onPress={onPress} style={{ flex: 1 }}>
       <View style={[S.tipTab, active && S.tipTabActive]}>
-        <Text color={active ? '#0F1118' : 'rgba(255,255,255,0.6)'} fontSize={rf(12)} fontWeight="800" style={{ fontFamily: F.bold }}>
+        <Text color={active ? '#0E0E0E' : 'rgba(255,255,255,0.6)'} fontSize={rf(12)} fontWeight="800" style={{ fontFamily: F.bold }}>
           {label}
         </Text>
       </View>
@@ -364,7 +365,7 @@ function TipTab({ active, label, onPress }) {
 
 /* ──────────────── Styles ──────────────── */
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0F1118' },
+  root: { flex: 1, backgroundColor: '#0E0E0E' },
   header: {
     paddingTop: safeTop + rp(8),
     paddingHorizontal: rp(16),
@@ -396,7 +397,7 @@ const S = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.06)',
   },
   cardBox: {
-    backgroundColor: '#181B26',
+    backgroundColor: '#111111',
     borderRadius: rs(16),
     padding: rp(16),
     borderWidth: 1,
@@ -420,7 +421,7 @@ const S = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    backgroundColor: '#181B26',
+    backgroundColor: '#111111',
     borderRadius: rs(14),
     padding: rp(14),
     borderWidth: 1,
@@ -440,13 +441,13 @@ const S = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.04)',
   },
   tipTabActive: {
-    backgroundColor: '#FF9F43',
-    borderColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
+    borderColor: '#FF5C00',
   },
   tipCard: {
     flexDirection: 'row',
     gap: rp(12),
-    backgroundColor: '#181B26',
+    backgroundColor: '#111111',
     borderRadius: rs(14),
     padding: rp(14),
     borderWidth: 1,

@@ -13,9 +13,9 @@ const iconMap = {
 };
 
 const colorMap = {
-  success: '#FF9F43',
+  success: '#FF5C00',
   error: '#E53935',
-  warning: '#FF9F43',
+  warning: '#FF5C00',
   info: '#3B82F6',
 };
 

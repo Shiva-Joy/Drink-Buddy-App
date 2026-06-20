@@ -42,9 +42,9 @@ function Field({ label, icon: Icon, value, onChangeText, placeholder, multiline,
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8) }}>
           <View style={[ES.labelIcon, focused && { backgroundColor: 'rgba(255,159,67,0.12)', borderColor: 'rgba(255,159,67,0.25)' }]}>
-            <Icon size={rs(12)} color={focused ? '#FF9F43' : '#6B7280'} />
+            <Icon size={rs(12)} color={focused ? '#FF5C00' : '#6B7280'} />
           </View>
-          <Text color={focused ? '#FF9F43' : '#6B7280'} fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 0.3 }}>{label}</Text>
+          <Text color={focused ? '#FF5C00' : '#6B7280'} fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold, letterSpacing: 0.3 }}>{label}</Text>
         </View>
         {maxLength && (
           <Text color={value.length > maxLength * 0.9 ? '#E53935' : 'rgba(255,255,255,0.2)'} fontSize={rf(9)} fontWeight="700"
@@ -156,7 +156,13 @@ export default function EditProfileScreen({ onBack }) {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8,
       });
-      if (!result.canceled && result.assets?.[0]) { setImageUri(result.assets[0].uri); setRemoveImage(false); }
+      if (!result.canceled && result.assets?.[0]) {
+        setImageUri(result.assets[0].uri);
+        setRemoveImage(false);
+        // Critical: clear the emoji-avatar selection so the photo-upload save
+        // branch runs (otherwise selectedAvatar wins and the photo is ignored).
+        setSelectedAvatarId(null);
+      }
     } catch { showToast('Failed to pick image', 'error'); }
   };
 
@@ -194,8 +200,11 @@ export default function EditProfileScreen({ onBack }) {
         }
         if (imageUri) {
           setUploadingImage(true);
-          try { await api.uploadProfileImage(imageUri); }
-          catch (err) {
+          try {
+            const uploadResult = await api.uploadProfileImage(imageUri);
+            console.log('[EditProfile] uploaded:', uploadResult?.profileImage || uploadResult);
+          } catch (err) {
+            console.error('[EditProfile] upload failed:', err);
             showToast(err?.message || 'Upload failed', 'error');
             setUploadingImage(false);
             setSaving(false);
@@ -268,10 +277,10 @@ export default function EditProfileScreen({ onBack }) {
           </View>
           {hasChanges ? (
             <TouchableOpacity activeOpacity={0.6} onPress={handleSave} disabled={saving} style={ES.saveHeaderBtn}>
-              {saving ? <Spinner size="small" color="#FF9F43" /> : (
+              {saving ? <Spinner size="small" color="#FF5C00" /> : (
                 <>
-                  <Save size={rs(13)} color="#FF9F43" />
-                  <Text color="#FF9F43" fontSize={rf(12)} fontWeight="800" style={{ fontFamily: F.bold }}>Save</Text>
+                  <Save size={rs(13)} color="#FF5C00" />
+                  <Text color="#FF5C00" fontSize={rf(12)} fontWeight="800" style={{ fontFamily: F.bold }}>Save</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -302,7 +311,7 @@ export default function EditProfileScreen({ onBack }) {
                       ) : imgSrc?.uri ? (
                         <Image source={{ uri: imgSrc.uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
                       ) : (
-                        <Text color="#FF9F43" fontSize={rf(52)} fontWeight="900" style={{ fontFamily: F.bold }}>{initial}</Text>
+                        <Text color="#FF5C00" fontSize={rf(52)} fontWeight="900" style={{ fontFamily: F.bold }}>{initial}</Text>
                       )}
                     </View>
                   </View>
@@ -323,8 +332,8 @@ export default function EditProfileScreen({ onBack }) {
             {/* Photo action buttons */}
             <View style={{ flexDirection: 'row', gap: rp(10), marginTop: rp(14) }}>
               <TouchableOpacity activeOpacity={0.6} onPress={pickImage} style={ES.photoBtn}>
-                <Camera size={rs(13)} color="#FF9F43" />
-                <Text color="#FF9F43" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>
+                <Camera size={rs(13)} color="#FF5C00" />
+                <Text color="#FF5C00" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>
                   {imgSrc ? 'Change Photo' : 'Add Photo'}
                 </Text>
               </TouchableOpacity>
@@ -341,7 +350,7 @@ export default function EditProfileScreen({ onBack }) {
             {uploadingImage && (
               <View style={ES.uploadOverlay}>
                 <View style={ES.uploadCard}>
-                  <Spinner size="small" color="#FF9F43" />
+                  <Spinner size="small" color="#FF5C00" />
                   <Text color="#F8F9FA" fontSize={rf(12)} fontWeight="700" style={{ fontFamily: F.semibold }}>Uploading photo...</Text>
                   <View style={ES.uploadBar}>
                     <View style={ES.uploadBarFill} />
@@ -371,11 +380,11 @@ export default function EditProfileScreen({ onBack }) {
                 onPress={() => setAvatarsListOpen(true)}
                 style={ES.viewAllBtn}
               >
-                <Sparkles size={rs(12)} color="#FF9F43" />
-                <Text color="#FF9F43" fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>
+                <Sparkles size={rs(12)} color="#FF5C00" />
+                <Text color="#FF5C00" fontSize={rf(11)} fontWeight="800" style={{ fontFamily: F.bold }}>
                   View All
                 </Text>
-                <ChevronRight size={rs(12)} color="#FF9F43" />
+                <ChevronRight size={rs(12)} color="#FF5C00" />
               </TouchableOpacity>
             </View>
 
@@ -463,7 +472,7 @@ export default function EditProfileScreen({ onBack }) {
 
             {/* ── Interest Tags Section ── */}
             <View style={ES.sectionHeader}>
-              <View style={[ES.sectionDot, { backgroundColor: '#FFB347' }]} />
+              <View style={[ES.sectionDot, { backgroundColor: '#FF7A2E' }]} />
               <View style={[ES.sectionLine, { backgroundColor: 'rgba(255,179,71,0.15)' }]} />
               <Text color="rgba(255,255,255,0.35)" fontSize={rf(9)} fontWeight="900" letterSpacing={2}
                 style={{ fontFamily: F.bold, textTransform: 'uppercase', marginHorizontal: rp(10) }}>Your Interests</Text>
@@ -475,7 +484,7 @@ export default function EditProfileScreen({ onBack }) {
                 <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="700" style={{ fontFamily: F.semibold }}>
                   Pick up to 8 tags
                 </Text>
-                <Text color={interestTags.length >= 8 ? '#FF9F43' : 'rgba(255,255,255,0.3)'}
+                <Text color={interestTags.length >= 8 ? '#FF5C00' : 'rgba(255,255,255,0.3)'}
                   fontSize={rf(10)} fontWeight="800" style={{ fontFamily: F.bold }}>
                   {interestTags.length}/8
                 </Text>
@@ -496,9 +505,9 @@ export default function EditProfileScreen({ onBack }) {
                         disabled && { opacity: 0.3 },
                       ]}
                     >
-                      {selected && <Check size={rs(11)} color="#FF9F43" />}
+                      {selected && <Check size={rs(11)} color="#FF5C00" />}
                       <Text
-                        color={selected ? '#FF9F43' : 'rgba(255,255,255,0.55)'}
+                        color={selected ? '#FF5C00' : 'rgba(255,255,255,0.55)'}
                         fontSize={rf(12)}
                         fontWeight={selected ? '800' : '600'}
                         style={{ fontFamily: selected ? F.bold : F.semibold }}
@@ -563,7 +572,7 @@ export default function EditProfileScreen({ onBack }) {
 const ES = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#1A1D29',
+    backgroundColor: '#0E0E0E',
     paddingTop: safeTop,
   },
 
@@ -573,7 +582,7 @@ const ES = StyleSheet.create({
     paddingHorizontal: rp(18),
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(26,29,41,0.95)',
+    backgroundColor: 'rgba(14,14,14,0.97)',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255,159,67,0.15)',
   },
@@ -616,9 +625,9 @@ const ES = StyleSheet.create({
     height: rs(114),
     borderRadius: rs(57),
     borderWidth: rs(3),
-    borderColor: '#FF9F43',
+    borderColor: '#FF5C00',
     padding: rs(2),
-    backgroundColor: '#1A1D29',
+    backgroundColor: '#0E0E0E',
     overflow: 'hidden',
   },
   avatarInner: {
@@ -644,11 +653,11 @@ const ES = StyleSheet.create({
     width: rs(36),
     height: rs(36),
     borderRadius: rs(18),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: rs(3),
-    borderColor: '#1A1D29',
+    borderColor: '#0E0E0E',
   },
   photoBtn: {
     flexDirection: 'row', alignItems: 'center', gap: rp(6),
@@ -661,13 +670,13 @@ const ES = StyleSheet.create({
   uploadOverlay: {
     position: 'absolute',
     top: 0, left: 0, right: 0, bottom: 0,
-    backgroundColor: 'rgba(26,29,41,0.9)',
+    backgroundColor: 'rgba(14,14,14,0.95)',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 10,
   },
   uploadCard: {
-    backgroundColor: 'rgba(26,29,41,0.95)',
+    backgroundColor: 'rgba(14,14,14,0.97)',
     borderRadius: rs(14),
     paddingHorizontal: rp(24),
     paddingVertical: rp(20),
@@ -689,7 +698,7 @@ const ES = StyleSheet.create({
     width: '60%',
     height: '100%',
     borderRadius: rs(2),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
   },
 
   /* ── Section Headers - Modern ── */
@@ -698,7 +707,7 @@ const ES = StyleSheet.create({
     paddingBottom: rp(4),
   },
   sectionDot: {
-    width: rs(5), height: rs(5), borderRadius: rs(3), backgroundColor: '#FF9F43',
+    width: rs(5), height: rs(5), borderRadius: rs(3), backgroundColor: '#FF5C00',
   },
   sectionLine: {
     flex: 1, height: 1, backgroundColor: 'rgba(255,159,67,0.12)',
@@ -721,7 +730,7 @@ const ES = StyleSheet.create({
   saveBtn: {
     alignItems: 'center', justifyContent: 'center',
     height: rs(50), borderRadius: rs(14),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
   },
 
   /* ── Cancel Button - Modern ── */

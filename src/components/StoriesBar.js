@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback, useImperativeHandle, forwardRef } from 'react';
 import { ScrollView, Pressable, Image, Animated, View, StyleSheet } from 'react-native';
 import { Text, Spinner } from 'tamagui';
-import { Plus } from '@tamagui/lucide-icons';
+import { Plus, Camera } from '@tamagui/lucide-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 
 import api from '../services/api';
@@ -9,237 +10,260 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from './Toast';
 import { rs, rf, rp } from '../utils/responsive';
 
-const RING_COLORS = [
-  ['#FF9F43', '#FF9F43'],
+/* Gradient ring palettes for unseen stories */
+const RING_GRADIENTS = [
+  ['#FF5C00', '#FF3D00'],
   ['#3B82F6', '#47D4FF'],
-  ['#FF9F43', '#86EFAC'],
-  ['#FF9F43', '#FFA500'],
-  ['#EF4444', '#FF8C94'],
-  ['#A78BFA', '#C4B5FD'],
+  ['#A78BFA', '#EC4899'],
+  ['#10B981', '#06B6D4'],
+  ['#F59E0B', '#EF4444'],
+  ['#8B5CF6', '#3B82F6'],
 ];
 
-/* ── Story Avatar ── */
-function StoryAvatar({ name, color, size = 64, seen, profileImage, isAdd, uploading, storyCount, isOwn }) {
-  const ringColor = seen ? 'rgba(156,163,175,0.3)' : color || '#FF9F43';
+const AVATAR_SIZE = rs(62);
+const RING_SIZE   = AVATAR_SIZE + rs(6);
+
+/* ─────────────────────────────────────────
+   Story Avatar Item
+───────────────────────────────────────── */
+function StoryAvatar({ name, gradientColors, seen, profileImage, isAdd, uploading, storyCount, isOwn }) {
   const pulseAnim = useRef(new Animated.Value(1)).current;
+  const fadeAnim  = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
+    // Entrance fade-in
+    Animated.timing(fadeAnim, { toValue: 1, duration: 350, useNativeDriver: true }).start();
+    // Pulse glow for unseen
     if (!seen && !isAdd) {
       Animated.loop(
         Animated.sequence([
-          Animated.timing(pulseAnim, { toValue: 1.06, duration: 1500, useNativeDriver: true }),
-          Animated.timing(pulseAnim, { toValue: 1, duration: 1500, useNativeDriver: true }),
+          Animated.timing(pulseAnim, { toValue: 1.05, duration: 1600, useNativeDriver: true }),
+          Animated.timing(pulseAnim, { toValue: 1,    duration: 1600, useNativeDriver: true }),
         ])
       ).start();
     }
   }, [seen, isAdd]);
 
+  const initial = name?.charAt(0)?.toUpperCase() || '?';
+  const ringColor = gradientColors?.[0] || '#FF5C00';
+
   return (
-    <View style={SA.wrapper}>
-      {/* Soft glow behind unseen stories */}
+    <Animated.View style={[SA.wrapper, { opacity: fadeAnim }]}>
+      {/* Outer glow for unseen */}
       {!seen && !isAdd && (
-        <View style={[SA.glowRing, { backgroundColor: `${ringColor}18` }]} />
+        <Animated.View style={[
+          SA.glowHalo,
+          { backgroundColor: `${ringColor}22`, transform: [{ scale: pulseAnim }] },
+        ]} />
       )}
 
-      <Animated.View style={[
-        SA.ringOuter,
-        {
-          width: rs(size + 10),
-          height: rs(size + 10),
-          borderRadius: rs((size + 10) / 2),
-          borderWidth: isAdd ? 0 : rs(2.5),
-          borderColor: ringColor,
-          backgroundColor: isAdd ? 'transparent' : `${ringColor}08`,
-        },
-        !seen && !isAdd && { transform: [{ scale: pulseAnim }] },
-      ]}>
-        <View style={[
-          SA.avatarContainer,
-          {
-            width: rs(size),
-            height: rs(size),
-            borderRadius: rs(size / 2),
-            backgroundColor: isAdd ? 'rgba(255,159,67,0.04)' : `${color}08`,
-          },
-        ]}>
-          {profileImage ? (
-            <Image source={{ uri: profileImage }} style={SA.avatarImage} />
-          ) : isAdd ? (
-            <View style={SA.addCenter}>
-              {uploading ? (
-                <Spinner size="small" color="#FF9F43" />
-              ) : (
-                <View style={SA.addIcon}>
-                  <Plus size={rf(15)} color="#FFFFFF" strokeWidth={3} />
+      {/* Gradient ring or dashed add ring */}
+      {isAdd ? (
+        <View style={SA.addRing}>
+          <View style={SA.addInner}>
+            {uploading ? (
+              <Spinner size="small" color="#FF5C00" />
+            ) : (
+              <>
+                <Camera size={rs(20)} color="#FF5C00" strokeWidth={2} />
+                <View style={SA.addPlusBadge}>
+                  <Plus size={rs(9)} color="#FFF" strokeWidth={3.5} />
                 </View>
-              )}
-            </View>
-          ) : (
-            <View style={SA.initialCenter}>
-              <Text color={color} fontSize={rf(size * 0.38)} fontWeight="900" letterSpacing={-0.5}>
-                {name?.charAt(0)?.toUpperCase() || '?'}
-              </Text>
-            </View>
-          )}
-
-          {/* Subtle gradient overlay on images */}
-          {profileImage && !isAdd && (
-            <View style={SA.imageOverlay} />
-          )}
+              </>
+            )}
+          </View>
         </View>
+      ) : (
+        <LinearGradient
+          colors={seen ? ['rgba(255,255,255,0.12)', 'rgba(255,255,255,0.06)'] : gradientColors}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={SA.gradientRing}
+        >
+          <View style={SA.avatarInner}>
+            {profileImage ? (
+              <Image source={{ uri: profileImage }} style={SA.avatarImage} />
+            ) : (
+              <LinearGradient
+                colors={seen ? ['#2A2A2A', '#1A1A1A'] : [`${ringColor}30`, `${ringColor}10`]}
+                style={SA.initialBg}
+              >
+                <Text
+                  color={seen ? 'rgba(255,255,255,0.4)' : ringColor}
+                  fontSize={rf(22)}
+                  fontWeight="900"
+                  style={{ letterSpacing: -0.5 }}
+                >
+                  {initial}
+                </Text>
+              </LinearGradient>
+            )}
 
-        {/* Story count badge */}
-        {!isAdd && storyCount > 1 && (
-          <View style={SA.countBadge}>
-            <Text color="#FFFFFF" fontSize={rf(7)} fontWeight="900" letterSpacing={0.2}>
-              {storyCount}
-            </Text>
+            {/* Dim overlay for seen */}
+            {seen && profileImage && (
+              <View style={SA.seenOverlay} />
+            )}
           </View>
-        )}
+        </LinearGradient>
+      )}
 
-        {/* "+" overlay on own story */}
-        {isOwn && (
-          <View style={SA.addOverlay}>
-            <Plus size={rf(10)} color="#FFFFFF" strokeWidth={3.5} />
-          </View>
-        )}
-      </Animated.View>
+      {/* Story count badge */}
+      {!isAdd && storyCount > 1 && (
+        <View style={[SA.countBadge, { backgroundColor: ringColor }]}>
+          <Text color="#FFF" fontSize={rf(8)} fontWeight="900">{storyCount}</Text>
+        </View>
+      )}
 
+      {/* Own story add overlay */}
+      {isOwn && !isAdd && (
+        <View style={SA.ownAddBadge}>
+          <Plus size={rs(9)} color="#FFF" strokeWidth={3.5} />
+        </View>
+      )}
+
+      {/* Name label */}
       <Text
-        color={isAdd ? '#8A8595' : seen ? '#9CA3AF' : '#252936'}
-        fontSize={rf(10)}
-        fontWeight={isAdd || seen ? '600' : '700'}
         numberOfLines={1}
-        style={SA.nameText}
-        letterSpacing={0.1}
+        style={[
+          SA.nameText,
+          { color: seen ? 'rgba(255,255,255,0.35)' : isAdd ? 'rgba(255,159,67,0.8)' : 'rgba(255,255,255,0.85)' },
+        ]}
       >
-        {isAdd ? 'Add' : isOwn ? 'Your story' : name}
+        {isAdd ? 'Add story' : isOwn ? 'Your story' : name}
       </Text>
-    </View>
+    </Animated.View>
   );
 }
 
 const SA = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
-    width: rs(80),
-  },
-  glowRing: {
-    position: 'absolute',
-    top: rs(-3),
     width: rs(78),
-    height: rs(78),
-    borderRadius: rs(39),
   },
-  ringOuter: {
+  glowHalo: {
+    position: 'absolute',
+    top: rs(-5),
+    width: RING_SIZE + rs(10),
+    height: RING_SIZE + rs(10),
+    borderRadius: (RING_SIZE + rs(10)) / 2,
+  },
+  gradientRing: {
+    width: RING_SIZE,
+    height: RING_SIZE,
+    borderRadius: RING_SIZE / 2,
+    padding: rs(2.5),
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#FF9F43',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.35,
-    shadowRadius: 14,
-    elevation: 6,
+    shadowColor: '#FF5C00',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 8,
   },
-  avatarContainer: {
-    borderWidth: rs(2.5),
-    borderColor: '#FFFFFF',
+  avatarInner: {
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: AVATAR_SIZE / 2,
     overflow: 'hidden',
+    borderWidth: rs(2),
+    borderColor: '#0E0E0E',
   },
   avatarImage: {
     width: '100%',
     height: '100%',
   },
-  imageOverlay: {
+  initialBg: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  seenOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.04)',
+    backgroundColor: 'rgba(0,0,0,0.45)',
   },
-  addCenter: {
-    flex: 1,
+  /* Add story ring */
+  addRing: {
+    width: RING_SIZE,
+    height: RING_SIZE,
+    borderRadius: RING_SIZE / 2,
+    borderWidth: rs(2),
+    borderColor: 'rgba(255,159,67,0.35)',
+    borderStyle: 'dashed',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,159,67,0.06)',
+  },
+  addInner: {
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: AVATAR_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  initialCenter: {
-    flex: 1,
+  addPlusBadge: {
+    position: 'absolute',
+    bottom: rs(2),
+    right: rs(2),
+    width: rs(16),
+    height: rs(16),
+    borderRadius: rs(8),
+    backgroundColor: '#FF5C00',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: rs(1.5),
+    borderColor: '#0E0E0E',
   },
-  addIcon: {
-    width: rs(28),
-    height: rs(28),
-    borderRadius: rs(18),
-    backgroundColor: '#FF9F43',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#FF9F43',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 14,
-    elevation: 8,
-  },
+  /* Badges */
   countBadge: {
     position: 'absolute',
-    bottom: rs(-1),
-    right: rs(-1),
+    top: rs(2),
+    right: rs(4),
     minWidth: rs(18),
     height: rs(18),
     borderRadius: rs(9),
-    backgroundColor: '#FF9F43',
+    paddingHorizontal: rs(4),
     borderWidth: rs(2),
-    borderColor: '#FFFFFF',
+    borderColor: '#0E0E0E',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: rs(3),
-    shadowColor: '#FF9F43',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.25,
-    shadowRadius: 14,
-    elevation: 6,
   },
-  addOverlay: {
+  ownAddBadge: {
     position: 'absolute',
-    bottom: rs(-1),
-    right: rs(-1),
-    width: rs(20),
-    height: rs(20),
-    borderRadius: rs(10),
-    backgroundColor: '#FF9F43',
+    bottom: rs(18),
+    right: rs(4),
+    width: rs(18),
+    height: rs(18),
+    borderRadius: rs(9),
+    backgroundColor: '#FF5C00',
     borderWidth: rs(2),
-    borderColor: '#FFFFFF',
+    borderColor: '#0E0E0E',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#FF9F43',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.3,
-    shadowRadius: 14,
-    elevation: 6,
   },
   nameText: {
-    marginTop: rp(6),
+    marginTop: rp(7),
+    fontSize: rf(10),
+    fontWeight: '700',
+    letterSpacing: 0.1,
     maxWidth: rs(72),
+    textAlign: 'center',
   },
 });
 
-/* ── Main StoriesBar ── */
+/* ─────────────────────────────────────────
+   Main StoriesBar
+───────────────────────────────────────── */
 const StoriesBar = forwardRef(function StoriesBar({ onViewStory }, ref) {
   const { user } = useAuth();
   const { showToast } = useToast();
-  const [stories, setStories] = useState([]);
+  const [stories, setStories]   = useState([]);
   const [uploading, setUploading] = useState(false);
-  const [myStory, setMyStory] = useState(null);
+  const [myStory, setMyStory]   = useState(null);
 
   const loadStories = useCallback(async () => {
     try {
       const result = await api.getFriendsStories();
-      // result could be: array directly, or { data: [...] }, or { success, data: [...] }
-      let data;
-      if (Array.isArray(result)) {
-        data = result;
-      } else if (Array.isArray(result?.data)) {
-        data = result.data;
-      } else {
-        data = [];
-      }
-      console.log('[StoriesBar] Loaded', data.length, 'story groups');
+      let data = Array.isArray(result) ? result : (Array.isArray(result?.data) ? result.data : []);
       const uid = user?._id || user?.id;
       const own = data.find(s => {
         const sid = s.user?.id || s.user?._id;
@@ -249,19 +273,16 @@ const StoriesBar = forwardRef(function StoriesBar({ onViewStory }, ref) {
         const sid = s.user?.id || s.user?._id;
         return !sid || !uid || String(sid) !== String(uid);
       });
-      console.log('[StoriesBar] Own story:', !!own, 'Others:', others.length);
       setMyStory(own && own.stories?.length > 0 ? own : null);
       setStories(others);
     } catch (e) {
-      console.log('[StoriesBar] Error:', e?.message || e);
       setMyStory(null);
       setStories([]);
     }
-  }, []); // Empty deps — reads user via closure
+  }, []);
 
-  useEffect(() => { loadStories(); }, []); // Load once on mount
+  useEffect(() => { loadStories(); }, []);
 
-  // Expose refresh to parent
   useImperativeHandle(ref, () => ({ refresh: loadStories }), [loadStories]);
 
   const handleAddStory = async () => {
@@ -280,13 +301,10 @@ const StoriesBar = forwardRef(function StoriesBar({ onViewStory }, ref) {
         }
         setUploading(true);
         try {
-          const result = await api.createStory(asset.uri, isVideo ? 'video' : 'image', '');
-          console.log('Story created:', JSON.stringify(result));
+          await api.createStory(asset.uri, isVideo ? 'video' : 'image', '');
           showToast('Story added!', 'success');
-          // Wait briefly for backend to save, then reload
           setTimeout(() => loadStories(), 500);
-        } catch (err) {
-          console.log('Story upload error:', JSON.stringify(err));
+        } catch {
           showToast('Failed to upload story', 'error');
         } finally {
           setUploading(false);
@@ -298,100 +316,86 @@ const StoriesBar = forwardRef(function StoriesBar({ onViewStory }, ref) {
   };
 
   const handleViewStory = (group, i) => {
-    // Combine all story groups for swiping through
     const allGroups = myStory ? [myStory, ...stories] : [...stories];
-    let adjustedIndex;
-    if (i === -1) {
-      // Viewing own story — it's at index 0
-      adjustedIndex = 0;
-    } else {
-      adjustedIndex = myStory ? i + 1 : i;
-    }
+    const adjustedIndex = i === -1 ? 0 : (myStory ? i + 1 : i);
     onViewStory?.(group, adjustedIndex, allGroups, loadStories);
   };
 
+  const userId = user?._id || user?.id;
+
   return (
-    <View style={SB.container}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={SB.scrollContent}
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={SB.scrollContent}
+    >
+      {/* Your Story / Add */}
+      <Pressable
+        onPress={myStory ? () => handleViewStory(myStory, -1) : handleAddStory}
+        onLongPress={myStory ? handleAddStory : undefined}
+        style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}
       >
-        {/* Your Story / Add */}
-        <Pressable
-          onPress={myStory ? () => handleViewStory(myStory, -1) : handleAddStory}
-          onLongPress={myStory ? handleAddStory : undefined}
-          style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
-        >
-          {myStory ? (
-            <StoryAvatar
-              name="You"
-              color="#FF9F43"
-              seen={false}
-              profileImage={user?.profileImage}
-              storyCount={myStory.stories?.length || 1}
-              isOwn
-            />
-          ) : (
-            <StoryAvatar isAdd uploading={uploading} color="#FF9F43" />
-          )}
-        </Pressable>
-
-        {/* Friends */}
-        {stories.map((group, i) => {
-          const gName = group.user?.firstName || '';
-          const [c1] = RING_COLORS[i % RING_COLORS.length];
-          // Check if all stories in this group have been viewed by current user
-          const userId = user?._id || user?.id;
-          const allStoriesSeen = group.stories?.every(story => 
-            story.viewers?.some(viewerId => String(viewerId) === String(userId))
-          ) || false;
-          const seen = allStoriesSeen;
-          return (
-            <Pressable
-              key={group.user?.id || group.user?._id || i}
-              onPress={() => handleViewStory(group, i)}
-              style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
-            >
-              <StoryAvatar
-                name={gName}
-                color={c1}
-                seen={seen}
-                profileImage={group.user?.profileImage}
-                storyCount={group.stories?.length || 1}
-              />
-            </Pressable>
-          );
-        })}
-
-        {/* Empty state hint */}
-        {stories.length === 0 && !myStory && (
-          <View style={SB.emptyState}>
-            <Text color="#9CA3AF" fontSize={rf(11)} fontWeight="600" letterSpacing={0.2}>
-              No stories yet
-            </Text>
-          </View>
+        {myStory ? (
+          <StoryAvatar
+            name="You"
+            gradientColors={['#FF5C00', '#FF3D00']}
+            seen={false}
+            profileImage={user?.profileImage}
+            storyCount={myStory.stories?.length || 1}
+            isOwn
+          />
+        ) : (
+          <StoryAvatar isAdd uploading={uploading} gradientColors={['#FF5C00', '#FF3D00']} />
         )}
-      </ScrollView>
-    </View>
+      </Pressable>
+
+      {/* Friends */}
+      {stories.map((group, i) => {
+        const gName = `${group.user?.firstName || ''}`.trim() || 'Friend';
+        const [c1, c2] = RING_GRADIENTS[i % RING_GRADIENTS.length];
+        const allSeen = group.stories?.every(story =>
+          story.viewers?.some(v => String(v) === String(userId))
+        ) ?? false;
+        return (
+          <Pressable
+            key={group.user?.id || group.user?._id || i}
+            onPress={() => handleViewStory(group, i)}
+            style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}
+          >
+            <StoryAvatar
+              name={gName}
+              gradientColors={[c1, c2]}
+              seen={allSeen}
+              profileImage={group.user?.profileImage}
+              storyCount={group.stories?.length || 1}
+            />
+          </Pressable>
+        );
+      })}
+
+      {/* Empty state */}
+      {stories.length === 0 && !myStory && (
+        <View style={SB.emptyState}>
+          <Text color="rgba(255,255,255,0.25)" fontSize={rf(11)} fontWeight="600" letterSpacing={0.3}>
+            No stories yet — be the first!
+          </Text>
+        </View>
+      )}
+    </ScrollView>
   );
 });
 
 const SB = StyleSheet.create({
-  container: {
-    marginBottom: rp(18),
-    paddingTop: rp(4),
-  },
   scrollContent: {
-    gap: rs(6),
-    paddingRight: rp(16),
-    paddingLeft: rp(2),
-    paddingVertical: rp(4),
+    gap: rs(10),
+    paddingHorizontal: rp(16),
+    paddingVertical: rp(14),
   },
   emptyState: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: rp(20),
+    paddingHorizontal: rp(16),
+    paddingVertical: rp(8),
   },
 });
 

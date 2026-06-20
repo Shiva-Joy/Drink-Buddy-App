@@ -38,7 +38,7 @@ const S = StyleSheet.create({
     overflow: 'hidden',
   },
   btnPrimary: {
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
     ...Platform.select({
       ios: {
         shadowColor: '#FF8C1A',
@@ -50,7 +50,7 @@ const S = StyleSheet.create({
     }),
   },
   btnOutline: {
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: '#111111',
     borderWidth: 1.5,
     borderColor: 'rgba(255,159,67,0.25)',
     ...Platform.select({

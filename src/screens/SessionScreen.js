@@ -333,7 +333,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
     tick();
     const id = setInterval(tick, 500);
     return () => clearInterval(id);
-  }, [lastDrink, phase]);
+  }, [lastDrink, phase, drinkGap]);
 
   // ── Cooldown pulse ──
   useEffect(() => {

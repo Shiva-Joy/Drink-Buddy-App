@@ -5,7 +5,7 @@
  */
 
 import { useContext } from 'react';
-import { AuthContext } from '../context/AuthContext';
+import AuthContext from '../context/AuthContext';
 import { Platform } from 'react-native';
 
 export const useDesignSystem = () => {
@@ -16,9 +16,9 @@ export const useDesignSystem = () => {
     bg: '#0F1118',
     bgCard: '#1A1D29',
     bgCardAlt: '#252A36',
-    primary: '#FF9F43',
+    primary: '#FF5C00',
     primaryLight: '#FFB86C',
-    accent: '#FF9F43',
+    accent: '#FF5C00',
     text: '#FFFFFF',
     textSecondary: 'rgba(255,255,255,0.7)',
     textMuted: 'rgba(255,255,255,0.45)',
@@ -27,7 +27,7 @@ export const useDesignSystem = () => {
     error: '#EF4444',
     warning: '#F59E0B',
     info: '#3B82F6',
-    iconColor: '#FF9F43',
+    iconColor: '#FF5C00',
   };
   
   const card = {
@@ -37,7 +37,7 @@ export const useDesignSystem = () => {
     backgroundColor: theme?.card?.bgColor || '#1A1D29',
     borderColor: theme?.card?.borderColor || 'rgba(255,255,255,0.08)',
     borderWidth: theme?.card?.borderWidth || 1,
-    shadowColor: theme?.card?.shadowColor || '#FF9F43',
+    shadowColor: theme?.card?.shadowColor || '#FF5C00',
     shadowOpacity: theme?.card?.shadowOpacity || 0.15,
     // Additional properties from backend
     hasGradient: theme?.card?.hasGradient || false,
@@ -50,7 +50,7 @@ export const useDesignSystem = () => {
     shadowDark: theme?.card?.shadowDark || 'rgba(0,0,0,0.5)',
     hasTopAccent: theme?.card?.hasTopAccent || false,
     accentHeight: theme?.card?.accentHeight || 4,
-    accentColor: theme?.card?.accentColor || '#FF9F43',
+    accentColor: theme?.card?.accentColor || '#FF5C00',
     neonGlow: theme?.card?.neonGlow || false,
     glowColor: theme?.card?.glowColor || 'rgba(255,159,67,0.5)',
     glowIntensity: theme?.card?.glowIntensity || 'medium',
@@ -114,7 +114,7 @@ export const useDesignSystem = () => {
   const bottomNav = {
     height: theme?.bottomNav?.height || 70,
     bgColor: theme?.bottomNav?.bgColor || '#0F1118',
-    activeIconColor: theme?.bottomNav?.activeIconColor || '#FF9F43',
+    activeIconColor: theme?.bottomNav?.activeIconColor || '#FF5C00',
     inactiveIconColor: theme?.bottomNav?.inactiveIconColor || 'rgba(255,255,255,0.45)',
     borderColor: theme?.bottomNav?.borderColor || 'rgba(255,255,255,0.08)',
     blur: theme?.bottomNav?.blur || false,
@@ -144,7 +144,7 @@ export const useDesignSystem = () => {
  * Shadow utility function
  * Returns shadow styles based on shadow type
  */
-export const getShadowStyle = (shadowType, accentColor = '#FF9F43') => {
+export const getShadowStyle = (shadowType, accentColor = '#FF5C00') => {
   switch (shadowType) {
     case 'none':
       return {};

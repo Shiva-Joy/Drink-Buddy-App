@@ -60,7 +60,7 @@ export default function SplashScreen() {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['#0F1117', '#1A1D29', '#252A3A']}
+        colors={['#0E0E0E', '#0A0A0A', '#0E0E0E']}
         style={styles.gradient}
       >
         {/* Animated circles background */}
@@ -105,7 +105,7 @@ export default function SplashScreen() {
             ]}
           >
             <LinearGradient
-              colors={['#FF9F43', '#FF6B35']}
+              colors={['#FF5C00', '#FF3D00']}
               style={styles.logoGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
     height: 160,
     borderRadius: 80,
     overflow: 'hidden',
-    shadowColor: '#FF9F43',
+    shadowColor: '#FF5C00',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.5,
     shadowRadius: 30,
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
   },
   bottomText: {
     position: 'absolute',

@@ -237,15 +237,15 @@ export default function SessionDetailsScreen({ session, onBack }) {
 
   // ── Stat tiles (locked) ──
   const lockedStats = [
-    { label: 'Drink Type', value: s.alcoholType || 'Unknown', Icon: Wine, color: '#FF9F43' },
-    { label: 'Brand', value: s.alcoholName || '—', Icon: Wine, color: '#FF9F43' },
+    { label: 'Drink Type', value: s.alcoholType || 'Unknown', Icon: Wine, color: '#FF5C00' },
+    { label: 'Brand', value: s.alcoholName || '—', Icon: Wine, color: '#FF5C00' },
     { label: 'Glasses', value: String(s.drinkCount || 0), Icon: GlassWater, color: '#3B82F6' },
     { label: 'Duration', value: dur > 0 ? durText : '—', Icon: Timer, color: '#10B981' },
   ];
 
   return (
     <View style={ST.root}>
-      <LinearGradient colors={['#1A1D29', '#13151E', '#0A0A0F']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#0E0E0E', '#0E0E0E', '#0E0E0E']} style={StyleSheet.absoluteFill} />
 
       {/* ─── Header ─── */}
       <View style={ST.header}>
@@ -280,8 +280,8 @@ export default function SessionDetailsScreen({ session, onBack }) {
           <View style={ST.heroAccent} />
           <View style={ST.heroContent}>
             <View style={ST.heroDateBadge}>
-              <Calendar size={rs(11)} color="#FF9F43" />
-              <Text color="#FF9F43" fontSize={rf(10)} fontWeight="800" style={{ fontFamily: F.bold, letterSpacing: 1 }}>
+              <Calendar size={rs(11)} color="#FF5C00" />
+              <Text color="#FF5C00" fontSize={rf(10)} fontWeight="800" style={{ fontFamily: F.bold, letterSpacing: 1 }}>
                 {fmtDate.toUpperCase()}
               </Text>
             </View>
@@ -300,7 +300,7 @@ export default function SessionDetailsScreen({ session, onBack }) {
             {/* Big drink/duration counters */}
             <View style={ST.heroCounters}>
               <View style={ST.heroCounter}>
-                <Text color="#FF9F43" fontSize={rf(28)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{s.drinkCount || 0}</Text>
+                <Text color="#FF5C00" fontSize={rf(28)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{s.drinkCount || 0}</Text>
                 <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="600" style={{ fontFamily: F.medium, marginTop: rp(2), letterSpacing: 0.5, textTransform: 'uppercase' }}>Drinks</Text>
               </View>
               <View style={ST.heroDivider} />
@@ -313,8 +313,8 @@ export default function SessionDetailsScreen({ session, onBack }) {
                   <View style={ST.heroDivider} />
                   <View style={ST.heroCounter}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(4) }}>
-                      <Star size={rs(20)} color="#FFB347" fill="#FFB347" />
-                      <Text color="#FFB347" fontSize={rf(28)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{s.rating}</Text>
+                      <Star size={rs(20)} color="#FF7A2E" fill="#FF7A2E" />
+                      <Text color="#FF7A2E" fontSize={rf(28)} fontWeight="900" style={{ fontFamily: F.extrabold }}>{s.rating}</Text>
                     </View>
                     <Text color="rgba(255,255,255,0.4)" fontSize={rf(10)} fontWeight="600" style={{ fontFamily: F.medium, marginTop: rp(2), letterSpacing: 0.5, textTransform: 'uppercase' }}>Rating</Text>
                   </View>
@@ -327,8 +327,8 @@ export default function SessionDetailsScreen({ session, onBack }) {
         {/* ─── EDITABLE: Session Name ─── */}
         <EditableSection
           field="sessionName"
-          icon={<Edit3 size={rs(15)} color="#FF9F43" />}
-          iconColor="#FF9F43"
+          icon={<Edit3 size={rs(15)} color="#FF5C00" />}
+          iconColor="#FF5C00"
           iconBg="rgba(255,159,67,0.15)"
           title="Session Name"
           value={data.sessionName}
@@ -407,8 +407,8 @@ export default function SessionDetailsScreen({ session, onBack }) {
 
         <EditableSection
           field="budget"
-          icon={<Text style={{ color: '#FFB347', fontSize: rf(14), fontWeight: '900', fontFamily: F.bold }}>₹</Text>}
-          iconColor="#FFB347"
+          icon={<Text style={{ color: '#FF7A2E', fontSize: rf(14), fontWeight: '900', fontFamily: F.bold }}>₹</Text>}
+          iconColor="#FF7A2E"
           iconBg="rgba(255,179,71,0.15)"
           title="Budget"
           value={data.budget > 0 ? `₹${data.budget}` : ''}
@@ -453,7 +453,7 @@ export default function SessionDetailsScreen({ session, onBack }) {
 }
 
 const ST = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0F1118' },
+  root: { flex: 1, backgroundColor: '#0E0E0E' },
 
   // Header — no fixed height; lets the content + safe area determine size
   header: {
@@ -476,7 +476,7 @@ const ST = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  headerAccent: { width: rs(4), height: rs(28), borderRadius: rs(2), backgroundColor: '#FF9F43' },
+  headerAccent: { width: rs(4), height: rs(28), borderRadius: rs(2), backgroundColor: '#FF5C00' },
 
   scrollContent: {
     paddingHorizontal: rp(20),
@@ -495,7 +495,7 @@ const ST = StyleSheet.create({
   },
   heroAccent: {
     height: rs(3),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
   },
   heroContent: {
     padding: rp(20),

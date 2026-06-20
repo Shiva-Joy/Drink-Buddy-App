@@ -353,7 +353,7 @@ const TYPO_MAP = {
   'frend': 'friend', 'freind': 'friend', 'frind': 'friend',
   'profle': 'profile', 'profiel': 'profile',
   'notfication': 'notification', 'notificaton': 'notification',
-  'pasword': 'password', 'passwrd': 'password', 'pasword': 'password',
+  'pasword': 'password', 'passwrd': 'password', 'passowrd': 'password',
   // Conversation
   'helo': 'hello', 'hllo': 'hello', 'helllo': 'hello',
   'thanx': 'thanks', 'thnx': 'thanks', 'thnks': 'thanks',

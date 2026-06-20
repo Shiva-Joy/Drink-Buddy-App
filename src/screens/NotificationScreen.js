@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { TouchableOpacity, Platform, Animated, RefreshControl, View, StyleSheet } from 'react-native';
-import { YStack, XStack, Text, ScrollView, Spinner } from 'tamagui';
+import { TouchableOpacity, Platform, Animated, RefreshControl, View, StyleSheet, ActivityIndicator } from 'react-native';
+import WineGlassLoader from '../components/WineGlassLoader';
+import { YStack, XStack, Text, ScrollView } from 'tamagui';
 import {
   ArrowLeft, Bell, Heart, MessageCircle, Wine, Star, UserPlus,
   Trophy, Camera, Check, Trash2, AlertCircle, Gift, Clock,
-  CheckCheck, X, UserCheck, BellOff, Sparkles,
+  CheckCheck, X, UserCheck, BellOff, Sparkles, Filter, MoreVertical,
 } from '@tamagui/lucide-icons';
 
 import api from '../services/api';
@@ -18,27 +19,18 @@ import { rs, rf, rp, wp, hp, safeTop, safeBottom } from '../utils/responsive';
 const useND = Platform.OS !== 'web';
 
 const TYPE_CONFIG = {
-  welcome:          { Icon: Gift,          color: '#FF9F43', bg: 'rgba(255,159,67,0.15)' },
+  welcome:          { Icon: Gift,          color: '#FF5C00', bg: 'rgba(255,159,67,0.15)' },
   friend_request:   { Icon: UserPlus,      color: '#3B82F6', bg: 'rgba(59,130,246,0.15)' },
-  friend_accepted:  { Icon: UserCheck,     color: '#FF9F43', bg: 'rgba(34,197,94,0.15)' },
+  friend_accepted:  { Icon: UserCheck,     color: '#FF5C00', bg: 'rgba(34,197,94,0.15)' },
   message:          { Icon: MessageCircle, color: '#A78BFA', bg: 'rgba(167,139,250,0.15)' },
   like:             { Icon: Heart,         color: '#EF4444', bg: 'rgba(255,107,107,0.15)' },
-  achievement:      { Icon: Trophy,        color: '#FF9F43', bg: 'rgba(255,159,67,0.15)' },
-  bar_trending:     { Icon: Wine,          color: '#FF9F43', bg: 'rgba(255,159,67,0.15)' },
-  session_reminder: { Icon: Clock,         color: '#FF9F43', bg: 'rgba(255,159,67,0.15)' },
-  session_complete: { Icon: Check,         color: '#FF9F43', bg: 'rgba(34,197,94,0.15)' },
+  achievement:      { Icon: Trophy,        color: '#FF5C00', bg: 'rgba(255,159,67,0.15)' },
+  bar_trending:     { Icon: Wine,          color: '#FF5C00', bg: 'rgba(255,159,67,0.15)' },
+  session_reminder: { Icon: Clock,         color: '#FF5C00', bg: 'rgba(255,159,67,0.15)' },
+  session_complete: { Icon: Check,         color: '#FF5C00', bg: 'rgba(34,197,94,0.15)' },
   story:            { Icon: Camera,        color: '#3B82F6', bg: 'rgba(59,130,246,0.15)' },
   system:           { Icon: AlertCircle,   color: '#9CA3AF', bg: 'rgba(156,163,175,0.15)' },
 };
-
-const DEMO_NOTIFICATIONS = [
-  { _id: '1', type: 'welcome', title: 'Welcome to Drink Buddy!', body: 'Start exploring bars and track your sessions. Cheers!', createdAt: new Date(Date.now() - 2 * 60000).toISOString(), read: false },
-  { _id: '2', type: 'friend_request', title: 'New friend request', body: 'Sophia M. wants to connect with you', data: { fromUserId: 'demo' }, createdAt: new Date(Date.now() - 15 * 60000).toISOString(), read: false },
-  { _id: '3', type: 'achievement', title: 'Achievement unlocked!', body: 'You earned the "First Sip" badge', createdAt: new Date(Date.now() - 60 * 60000).toISOString(), read: false },
-  { _id: '4', type: 'message', title: 'New message from Sophia', body: '"Hey, want to check out the new bar?"', createdAt: new Date(Date.now() - 2 * 3600000).toISOString(), read: true },
-  { _id: '5', type: 'bar_trending', title: 'Velvet Cork is trending', body: 'A bar near you is popular right now!', createdAt: new Date(Date.now() - 4 * 3600000).toISOString(), read: true },
-  { _id: '6', type: 'session_reminder', title: 'Stay hydrated!', body: 'Remember to drink water during sessions', createdAt: new Date(Date.now() - 24 * 3600000).toISOString(), read: true },
-];
 
 function timeAgo(dateStr) {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -180,14 +172,14 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedNotif, setSelectedNotif] = useState(null);
-  const [usingDemo, setUsingDemo] = useState(false);
+  const [filter, setFilter] = useState('all'); // all | unread | social | activity
+  const [confirmClear, setConfirmClear] = useState(false);
 
   const loadNotifications = useCallback(async () => {
     try {
       const result = await api.getNotifications(1, 50);
       const list = result?.notifications || (Array.isArray(result) ? result : []);
       setNotifications(list);
-      setUsingDemo(false); // real data, even if empty
       // Prefer server-computed unreadCount when available (more accurate than filter)
       const unread = typeof result?.unreadCount === 'number'
         ? result.unreadCount
@@ -196,7 +188,6 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
     } catch (error) {
       if (__DEV__) console.warn('[Notifications] Load error:', error?.message);
       setNotifications([]);
-      setUsingDemo(false); // don't fall back to demo — show empty state
       onCountChange?.(0);
     } finally {
       setLoading(false);
@@ -224,16 +215,12 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
   const unreadCount = notifications.filter(n => !n.read).length;
 
   const markAllRead = async () => {
-    if (!usingDemo) {
-      try {
-        console.log('[Notifications] Marking all as read...');
-        await api.markAllNotificationsRead();
-        console.log('[Notifications] All marked as read successfully');
-      } catch (error) {
-        console.error('[Notifications] Error marking all as read:', error);
-        showToast('Failed to mark all as read', 'error');
-        return;
-      }
+    try {
+      await api.markAllNotificationsRead();
+    } catch (error) {
+      if (__DEV__) console.warn('[Notifications] markAllRead error:', error?.message);
+      showToast('Failed to mark all as read', 'error');
+      return;
     }
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
     onCountChange?.(0);
@@ -242,14 +229,10 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
 
   const markRead = async (n) => {
     if (!n.read) {
-      if (!usingDemo) {
-        try {
-          console.log('[Notifications] Marking notification as read:', n._id);
-          await api.markNotificationRead(n._id);
-          console.log('[Notifications] Marked as read successfully');
-        } catch (error) {
-          console.error('[Notifications] Error marking as read:', error);
-        }
+      try {
+        await api.markNotificationRead(n._id);
+      } catch (error) {
+        if (__DEV__) console.warn('[Notifications] markRead error:', error?.message);
       }
       setNotifications(prev => {
         const updated = prev.map(x => x._id === n._id ? { ...x, read: true } : x);
@@ -266,16 +249,12 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
   };
 
   const removeNotification = async (id) => {
-    if (!usingDemo) {
-      try {
-        console.log('[Notifications] Deleting notification:', id);
-        await api.deleteNotification(id);
-        console.log('[Notifications] Deleted successfully');
-      } catch (error) {
-        console.error('[Notifications] Error deleting:', error);
-        showToast('Failed to delete notification', 'error');
-        return;
-      }
+    try {
+      await api.deleteNotification(id);
+    } catch (error) {
+      if (__DEV__) console.warn('[Notifications] delete error:', error?.message);
+      showToast('Failed to delete notification', 'error');
+      return;
     }
     setNotifications(prev => {
       const updated = prev.filter(n => n._id !== id);
@@ -286,16 +265,12 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
   };
 
   const clearAll = async () => {
-    if (!usingDemo) {
-      try {
-        console.log('[Notifications] Clearing all notifications...');
-        await api.deleteAllNotifications();
-        console.log('[Notifications] All cleared successfully');
-      } catch (error) {
-        console.error('[Notifications] Error clearing all:', error);
-        showToast('Failed to clear notifications', 'error');
-        return;
-      }
+    try {
+      await api.deleteAllNotifications();
+    } catch (error) {
+      if (__DEV__) console.warn('[Notifications] clearAll error:', error?.message);
+      showToast('Failed to clear notifications', 'error');
+      return;
     }
     setNotifications([]);
     onCountChange?.(0);
@@ -305,32 +280,26 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
   // Friend request actions
   const handleAccept = async (n) => {
     const fromId = n.data?.fromUserId;
-    if (fromId && !usingDemo) {
+    if (fromId) {
       try {
-        console.log('[Notifications] Accepting friend request from:', fromId);
         await api.respondToFriendRequest(fromId, 'accept');
-        console.log('[Notifications] Friend request accepted');
         showToast('Friend request accepted!', 'success');
       } catch (error) {
-        console.error('[Notifications] Error accepting friend request:', error);
+        if (__DEV__) console.warn('[Notifications] accept friend request error:', error?.message);
         showToast('Failed to accept', 'error');
         return;
       }
-    } else {
-      showToast('Friend request accepted!', 'success');
     }
     removeNotification(n._id);
   };
 
   const handleDecline = async (n) => {
     const fromId = n.data?.fromUserId;
-    if (fromId && !usingDemo) {
+    if (fromId) {
       try {
-        console.log('[Notifications] Declining friend request from:', fromId);
         await api.respondToFriendRequest(fromId, 'decline');
-        console.log('[Notifications] Friend request declined');
       } catch (error) {
-        console.error('[Notifications] Error declining friend request:', error);
+        if (__DEV__) console.warn('[Notifications] decline friend request error:', error?.message);
       }
     }
     removeNotification(n._id);
@@ -346,10 +315,27 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
     return new Date(d).toDateString() === y.toDateString();
   };
 
-  const newNotifs = notifications.filter(n => !n.read);
-  const todayRead = notifications.filter(n => n.read && isToday(n.createdAt));
-  const yesterdayNotifs = notifications.filter(n => n.read && isYesterday(n.createdAt));
-  const olderNotifs = notifications.filter(n => n.read && !isToday(n.createdAt) && !isYesterday(n.createdAt));
+  // Apply active filter
+  const SOCIAL_TYPES = new Set(['friend_request', 'friend_accepted', 'message', 'like', 'story']);
+  const ACTIVITY_TYPES = new Set(['session_reminder', 'session_complete', 'achievement', 'bar_trending', 'welcome', 'system']);
+  const filtered = notifications.filter(n => {
+    if (filter === 'unread') return !n.read;
+    if (filter === 'social') return SOCIAL_TYPES.has(n.type);
+    if (filter === 'activity') return ACTIVITY_TYPES.has(n.type);
+    return true;
+  });
+
+  const newNotifs = filtered.filter(n => !n.read);
+  const todayRead = filtered.filter(n => n.read && isToday(n.createdAt));
+  const yesterdayNotifs = filtered.filter(n => n.read && isYesterday(n.createdAt));
+  const olderNotifs = filtered.filter(n => n.read && !isToday(n.createdAt) && !isYesterday(n.createdAt));
+
+  const filterTabs = [
+    { id: 'all',      label: 'All',      count: notifications.length },
+    { id: 'unread',   label: 'Unread',   count: notifications.filter(n => !n.read).length },
+    { id: 'social',   label: 'Social',   count: notifications.filter(n => SOCIAL_TYPES.has(n.type)).length },
+    { id: 'activity', label: 'Activity', count: notifications.filter(n => ACTIVITY_TYPES.has(n.type)).length },
+  ];
 
   if (selectedNotif) {
     return <NotificationDetailsScreen notification={selectedNotif} onBack={() => setSelectedNotif(null)} />;
@@ -409,16 +395,95 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
               <Text style={S.countBadgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
             </View>
           )}
+
+          {/* Clear All overflow button */}
+          {notifications.length > 0 && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => setConfirmClear(true)}
+              style={S.headerOverflow}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <MoreVertical size={rs(20)} color="#FFFFFF" />
+            </TouchableOpacity>
+          )}
         </View>
 
-        {/* Mark all as read pill */}
-        {unreadCount > 0 && (
-          <TouchableOpacity activeOpacity={0.7} onPress={markAllRead} style={S.markAllPill}>
-            <CheckCheck size={rs(14)} color="#FFFFFF" />
-            <Text style={S.markAllText}>Mark all as read</Text>
-          </TouchableOpacity>
+        {/* Action row: Mark-all + Filter chips */}
+        <View style={S.actionRow}>
+          {unreadCount > 0 && (
+            <TouchableOpacity activeOpacity={0.7} onPress={markAllRead} style={S.markAllPill}>
+              <CheckCheck size={rs(14)} color="#FF5C00" />
+              <Text style={S.markAllText}>Mark all read</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+
+        {/* Filter chips */}
+        {notifications.length > 0 && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={S.filterChips}
+            style={{ marginTop: rp(10) }}
+          >
+            {filterTabs.map(t => {
+              const on = filter === t.id;
+              return (
+                <TouchableOpacity
+                  key={t.id}
+                  activeOpacity={0.85}
+                  onPress={() => setFilter(t.id)}
+                  style={[S.filterChip, on && S.filterChipOn]}
+                >
+                  <Text style={[S.filterChipTxt, { color: on ? '#100A03' : 'rgba(255,255,255,0.85)' }]}>
+                    {t.label}
+                  </Text>
+                  {t.count > 0 && (
+                    <View style={[S.filterChipCount, on && S.filterChipCountOn]}>
+                      <Text style={[S.filterChipCountTxt, { color: on ? '#100A03' : '#FF5C00' }]}>
+                        {t.count > 99 ? '99+' : t.count}
+                      </Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
         )}
       </View>
+
+      {/* Clear-all confirmation sheet */}
+      {confirmClear && (
+        <View style={S.confirmOverlay}>
+          <View style={S.confirmSheet}>
+            <View style={S.confirmIcon}>
+              <Trash2 size={rs(22)} color="#EF4444" />
+            </View>
+            <Text style={S.confirmTitle}>Clear all notifications?</Text>
+            <Text style={S.confirmBody}>
+              This will permanently delete all {notifications.length} notifications. This cannot be undone.
+            </Text>
+            <View style={S.confirmActions}>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => setConfirmClear(false)}
+                style={S.confirmCancel}
+              >
+                <Text style={S.confirmCancelTxt}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() => { setConfirmClear(false); clearAll(); }}
+                style={S.confirmDelete}
+              >
+                <Trash2 size={rs(15)} color="#FFFFFF" />
+                <Text style={S.confirmDeleteTxt}>Clear All</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      )}
 
       {/* Notifications List */}
       <ScrollView
@@ -429,8 +494,8 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor="#FF9F43"
-            colors={['#FF9F43']}
+            tintColor="#FF5C00"
+            colors={['#FF5C00']}
             progressBackgroundColor="#FFFFFF"
           />
         }
@@ -438,7 +503,7 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
         {loading ? (
           <YStack alignItems="center" paddingVertical={rp(80)}>
             <View style={S.loadingIconWrap}>
-              <Spinner size="large" color="#FF9F43" />
+              <WineGlassLoader size="large" color="#FF5C00" />
             </View>
             <Text
               color="rgba(255,255,255,0.7)"
@@ -455,7 +520,7 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
             <View style={S.emptyIconOuter}>
               <View style={S.emptyIconMiddle}>
                 <View style={S.emptyIconInner}>
-                  <BellOff size={rs(96)} color="#FF9F43" />
+                  <BellOff size={rs(96)} color="#FF5C00" />
                 </View>
               </View>
             </View>
@@ -483,10 +548,26 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
           </YStack>
         ) : (
           <>
-            {renderGroup('NEW', newNotifs)}
-            {renderGroup('TODAY', todayRead)}
-            {renderGroup('YESTERDAY', yesterdayNotifs)}
-            {renderGroup('EARLIER', olderNotifs)}
+            {filtered.length === 0 ? (
+              <YStack alignItems="center" paddingVertical={rp(60)} gap={rp(12)}>
+                <View style={[S.loadingIconWrap, { backgroundColor: 'rgba(255,255,255,0.04)' }]}>
+                  <Filter size={rs(28)} color="rgba(255,255,255,0.4)" />
+                </View>
+                <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="800" style={{ fontFamily: F.bold }}>
+                  No {filter === 'all' ? '' : filter + ' '}notifications
+                </Text>
+                <Text color="rgba(255,255,255,0.55)" fontSize={rf(12)} textAlign="center" style={{ fontFamily: F.regular, paddingHorizontal: rp(40) }}>
+                  Try a different filter or pull down to refresh.
+                </Text>
+              </YStack>
+            ) : (
+              <>
+                {renderGroup('NEW', newNotifs)}
+                {renderGroup('TODAY', todayRead)}
+                {renderGroup('YESTERDAY', yesterdayNotifs)}
+                {renderGroup('EARLIER', olderNotifs)}
+              </>
+            )}
           </>
         )}
       </ScrollView>
@@ -495,7 +576,7 @@ export default function NotificationScreen({ onBack, onCountChange, onOpenSessio
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1A1D29' },
+  root: { flex: 1, backgroundColor: '#0E0E0E' },
 
   /* Particles */
   particle1: { position: 'absolute', top: hp(10), left: wp(10), width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: 'rgba(255,159,67,0.2)' },
@@ -507,7 +588,7 @@ const S = StyleSheet.create({
     paddingTop: safeTop,
     paddingBottom: rp(12),
     paddingHorizontal: rp(20),
-    backgroundColor: '#1A1D29',
+    backgroundColor: '#0E0E0E',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255,255,255,0.05)',
   },
@@ -527,7 +608,7 @@ const S = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.1)',
   },
   countBadge: {
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
     minWidth: rs(24),
     height: rs(24),
     borderRadius: rs(12),
@@ -541,25 +622,99 @@ const S = StyleSheet.create({
     fontWeight: '700',
     fontFamily: F.bold,
   },
+  headerOverflow: {
+    width: rs(40), height: rs(40), borderRadius: rs(12),
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    alignItems: 'center', justifyContent: 'center',
+    marginLeft: rp(8),
+  },
+  actionRow: { marginTop: rp(10) },
   markAllPill: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: rp(6),
-    marginTop: rp(12),
     paddingHorizontal: rp(14),
-    paddingVertical: rp(10),
-    borderRadius: rs(12),
-    backgroundColor: 'rgba(255,159,67,0.1)',
+    paddingVertical: rp(8),
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,159,67,0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.2)',
+    borderColor: 'rgba(255,159,67,0.28)',
   },
   markAllText: {
-    color: '#FF9F43',
+    color: '#FF5C00',
     fontSize: rf(12),
-    fontWeight: '600',
+    fontWeight: '700',
     fontFamily: F.semibold,
   },
+
+  /* Filter chips */
+  filterChips: { gap: rp(8), paddingRight: rp(8) },
+  filterChip: {
+    flexDirection: 'row', alignItems: 'center', gap: rp(6),
+    paddingHorizontal: rp(14), height: rs(34),
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)',
+  },
+  filterChipOn: {
+    backgroundColor: '#FF5C00',
+    borderColor: '#FF5C00',
+  },
+  filterChipTxt: { fontSize: rf(12.5), fontWeight: '700', fontFamily: F.semibold, letterSpacing: 0.2 },
+  filterChipCount: {
+    paddingHorizontal: rp(7), paddingVertical: rp(1), borderRadius: 999,
+    backgroundColor: 'rgba(255,159,67,0.18)',
+    borderWidth: 1, borderColor: 'rgba(255,159,67,0.32)',
+    minWidth: rs(20), alignItems: 'center',
+  },
+  filterChipCountOn: {
+    backgroundColor: 'rgba(16,10,3,0.18)',
+    borderColor: 'rgba(16,10,3,0.32)',
+  },
+  filterChipCountTxt: { fontSize: rf(10.5), fontWeight: '900', fontFamily: F.bold },
+
+  /* Confirm overlay */
+  confirmOverlay: {
+    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    alignItems: 'center', justifyContent: 'center',
+    paddingHorizontal: rp(24),
+    zIndex: 100,
+  },
+  confirmSheet: {
+    width: '100%', maxWidth: rs(360),
+    padding: rp(22),
+    borderRadius: rs(20),
+    backgroundColor: '#111111',
+    borderWidth: 1, borderColor: 'rgba(239,68,68,0.24)',
+    alignItems: 'center',
+    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 14,
+  },
+  confirmIcon: {
+    width: rs(56), height: rs(56), borderRadius: rs(16),
+    backgroundColor: 'rgba(239,68,68,0.16)',
+    borderWidth: 1, borderColor: 'rgba(239,68,68,0.32)',
+    alignItems: 'center', justifyContent: 'center',
+    marginBottom: rp(14),
+  },
+  confirmTitle: { color: '#FFFFFF', fontSize: rf(17), fontWeight: '900', fontFamily: F.bold, letterSpacing: -0.3, marginBottom: rp(6) },
+  confirmBody: { color: 'rgba(255,255,255,0.65)', fontSize: rf(13), fontFamily: F.regular, lineHeight: rf(19), textAlign: 'center', marginBottom: rp(18) },
+  confirmActions: { flexDirection: 'row', gap: rp(10), width: '100%' },
+  confirmCancel: {
+    flex: 1, height: rs(44), borderRadius: rs(12),
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  confirmCancelTxt: { color: '#FFFFFF', fontSize: rf(13.5), fontWeight: '800', fontFamily: F.semibold },
+  confirmDelete: {
+    flex: 1, height: rs(44), borderRadius: rs(12),
+    backgroundColor: '#EF4444',
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: rp(6),
+  },
+  confirmDeleteTxt: { color: '#FFFFFF', fontSize: rf(13.5), fontWeight: '900', fontFamily: F.bold },
 
   /* Group headers */
   groupHeader: {
@@ -585,7 +740,7 @@ const S = StyleSheet.create({
   groupCountText: {
     fontSize: rf(10),
     fontWeight: '700',
-    color: '#FF9F43',
+    color: '#FF5C00',
     fontFamily: F.bold,
     backgroundColor: 'rgba(255,159,67,0.1)',
     paddingHorizontal: rp(6),
@@ -606,11 +761,11 @@ const S = StyleSheet.create({
   },
   notifDividerTop: {
     height: 1,
-    backgroundColor: 'rgba(37,41,54,0.7)',
+    backgroundColor: 'rgba(17,17,17,0.9)',
   },
   notifDividerBottom: {
     height: 1,
-    backgroundColor: 'rgba(37,41,54,0.7)',
+    backgroundColor: 'rgba(17,17,17,0.9)',
   },
 
   /* Icon */
@@ -646,8 +801,8 @@ const S = StyleSheet.create({
     width: rs(10),
     height: rs(10),
     borderRadius: rs(5),
-    backgroundColor: '#FF9F43',
-    shadowColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
+    shadowColor: '#FF5C00',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.8,
     shadowRadius: rs(6),
@@ -662,8 +817,8 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(20),
     paddingVertical: rp(18),
     borderRadius: rs(20),
-    backgroundColor: '#FF9F43',
-    shadowColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
+    shadowColor: '#FF5C00',
     shadowOffset: { width: 0, height: rs(3) },
     shadowOpacity: 0.35,
     shadowRadius: rs(6),
@@ -676,7 +831,7 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(20),
     paddingVertical: rp(18),
     borderRadius: rs(20),
-    backgroundColor: 'rgba(37,41,54,0.7)',
+    backgroundColor: 'rgba(17,17,17,0.9)',
     borderWidth: 1,
     borderColor: 'rgba(255,159,67,0.2)',
   },
@@ -687,7 +842,7 @@ const S = StyleSheet.create({
     marginTop: rp(6),
     padding: rp(8),
     borderRadius: rs(20),
-    backgroundColor: 'rgba(37,41,54,0.7)',
+    backgroundColor: 'rgba(17,17,17,0.9)',
   },
 
   /* Loading state */
@@ -733,7 +888,7 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(24),
     paddingVertical: rp(16),
     borderRadius: rs(24),
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: 'rgba(17,17,17,0.8)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.2)',
   },

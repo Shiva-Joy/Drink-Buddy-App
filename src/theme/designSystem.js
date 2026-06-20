@@ -11,16 +11,16 @@ import { rs, rf, rp } from '../utils/responsive';
 export const DS_COLORS = {
   // Primary
   primary: {
-    main: '#FF9F43',
+    main: '#FF5C00',
     light: 'rgba(255,159,67,0.15)',
     dark: '#E88A2E',
   },
   
   // Background
   background: {
-    primary: '#1A1D29',
-    secondary: 'rgba(37,41,54,0.9)',
-    tertiary: 'rgba(37,41,54,0.6)',
+    primary: '#0E0E0E',
+    secondary: '#111111',
+    tertiary: '#1A1A1A',
   },
   
   // Text

@@ -12,7 +12,7 @@ import {
   TrendingUp, Target, Camera, Star,
   Activity, Flame, Gift, Bell,
   Share2, BarChart3, Bookmark, Globe,
-  MessageCircle, Phone, Video,
+  MessageCircle, Phone, Video, ArrowLeft,
 } from '@tamagui/lucide-icons';
 
 import { useToast } from '../components/Toast';
@@ -27,7 +27,7 @@ import HelpSupportScreen from './HelpSupportScreen';
 import AboutScreen from './AboutScreen';
 import { rs, rf, rp, wp, hp, safeTop, safeBottom } from '../utils/responsive';
 
-export default function ProfileScreen({ onLogout }) {
+export default function ProfileScreen({ onLogout, onBack }) {
   const { showToast } = useToast();
   const { user, refreshUser } = useAuth();
   const [editOpen, setEditOpen] = useState(false);
@@ -88,12 +88,12 @@ export default function ProfileScreen({ onLogout }) {
   const tags = (user?.interestTags && user.interestTags.length > 0)
     ? user.interestTags
     : ['Wine', 'Beer', 'Social'];
-  const tagColors = ['#FF9F43', '#3B82F6', '#FFB347', '#10B981', '#8B5CF6', '#EF4444', '#F59E0B', '#FF9F43'];
+  const tagColors = ['#FF5C00', '#3B82F6', '#FF7A2E', '#10B981', '#8B5CF6', '#EF4444', '#F59E0B', '#FF5C00'];
 
   const menuItems = [
-    { Icon: Pen, t: 'Edit Profile', sub: null, c: '#FF9F43', bg: 'rgba(255,159,67,0.15)', a: () => setEditOpen(true) },
-    { Icon: Award, t: 'Achievements', sub: `${Math.min(st.sessions, 10)}/38 unlocked`, c: '#FFB347', bg: 'rgba(255,179,71,0.15)', a: () => showToast('Coming soon!', 'info') },
-    { Icon: BarChart3, t: 'Drinking Stats', sub: null, c: '#FF9F43', bg: 'rgba(34,197,94,0.15)', a: () => showToast('Coming soon!', 'info') },
+    { Icon: Pen, t: 'Edit Profile', sub: null, c: '#FF5C00', bg: 'rgba(255,159,67,0.15)', a: () => setEditOpen(true) },
+    { Icon: Award, t: 'Achievements', sub: `${Math.min(st.sessions, 10)}/38 unlocked`, c: '#FF7A2E', bg: 'rgba(255,179,71,0.15)', a: () => showToast('Coming soon!', 'info') },
+    { Icon: BarChart3, t: 'Drinking Stats', sub: null, c: '#FF5C00', bg: 'rgba(34,197,94,0.15)', a: () => showToast('Coming soon!', 'info') },
     { Icon: Users, t: 'Friends', sub: `${st.friends} friends`, c: '#3B82F6', bg: 'rgba(59,130,246,0.15)', a: () => showToast('Coming soon!', 'info') },
     { Icon: Settings, t: 'Settings', sub: null, c: '#8A8595', bg: 'rgba(255,255,255,0.08)', a: () => setPrivacyOpen(true) },
   ];
@@ -108,13 +108,13 @@ export default function ProfileScreen({ onLogout }) {
   };
 
   const statItems = [
-    { value: formatCount(st.sessions), label: 'Sessions', Icon: Wine, c: '#FF9F43', bg: 'rgba(255,159,67,0.15)' },
-    { value: formatCount(st.drinks), label: 'Drinks', Icon: Activity, c: '#FFB347', bg: 'rgba(255,179,71,0.15)' },
+    { value: formatCount(st.sessions), label: 'Sessions', Icon: Wine, c: '#FF5C00', bg: 'rgba(255,159,67,0.15)' },
+    { value: formatCount(st.drinks), label: 'Drinks', Icon: Activity, c: '#FF7A2E', bg: 'rgba(255,179,71,0.15)' },
     { value: `Level ${u.level}`, label: 'Progress', Icon: Calendar, c: '#3B82F6', bg: 'rgba(59,130,246,0.15)' },
   ];
 
   // Use the user's avatar color as a hero accent, otherwise fall back to orange
-  const heroColor = hasAvatar ? user.avatarColor : '#FF9F43';
+  const heroColor = hasAvatar ? user.avatarColor : '#FF5C00';
   // Darker shade for gradient bottom
   const heroColorDark = hasAvatar ? user.avatarColor : '#E88A2E';
 
@@ -124,9 +124,9 @@ export default function ProfileScreen({ onLogout }) {
 
         {/* ===== HERO SECTION - Modern ===== */}
         <Animated.View style={[S.heroSection, { opacity: fadeIn }]}>
-          {/* Background Gradient */}
+          {/* Background Gradient — subtle dark, no orange */}
           <LinearGradient
-            colors={[heroColor, heroColorDark, '#1A1A1A']}
+            colors={['#111111', '#111111', '#0E0E0E']}
             locations={[0, 0.55, 1]}
             start={{ x: 0, y: 0 }}
             end={{ x: 0, y: 1 }}
@@ -137,12 +137,23 @@ export default function ProfileScreen({ onLogout }) {
             ) : null}
           </LinearGradient>
 
-          {/* Floating Settings Button (back button removed) */}
+          {/* Header — Back + Settings */}
           <View style={S.headerIcons}>
+            {onBack ? (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                style={S.iconButton}
+                onPress={onBack}
+                accessibilityLabel="Go back"
+              >
+                <ArrowLeft size={rs(20)} color="#FFFFFF" strokeWidth={2.5} />
+              </TouchableOpacity>
+            ) : <View style={{ width: rs(42) }} />}
             <TouchableOpacity
               activeOpacity={0.7}
               style={S.iconButton}
               onPress={() => setPrivacyOpen(true)}
+              accessibilityLabel="Settings"
             >
               <Settings size={rs(20)} color="#FFFFFF" />
             </TouchableOpacity>
@@ -182,7 +193,7 @@ export default function ProfileScreen({ onLogout }) {
               )}
               {st.rating > 0 && (
                 <View style={S.ratingBadge}>
-                  <Star size={rs(12)} color="#FFFFFF" fill="#FFB347" />
+                  <Star size={rs(12)} color="#FFFFFF" fill="#FF7A2E" />
                   <Text style={S.ratingText}>{st.rating.toFixed(1)}</Text>
                 </View>
               )}
@@ -212,13 +223,13 @@ export default function ProfileScreen({ onLogout }) {
         <Animated.View style={[S.statsRow, { opacity: fadeIn, transform: [{ translateY: slideUp }] }]}>
           {statItems.map((item, idx) => (
             <View key={idx} style={[S.statCard, { borderTopColor: item.c, borderTopWidth: 2.5 }]}>
-              <View style={[S.statIconBg, { backgroundColor: item.bg }]}>
+              <View style={[S.statIconBg, { backgroundColor: item.bg, borderWidth: 1, borderColor: `${item.c}30` }]}>
                 <item.Icon size={rs(18)} color={item.c} />
               </View>
-              <Text color="#FFFFFF" fontSize={rf(19)} fontWeight="900" style={{ fontFamily: F.bold, marginTop: rp(10) }}>
+              <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="900" style={{ fontFamily: F.bold, marginTop: rp(10), letterSpacing: -0.3 }}>
                 {item.value}
               </Text>
-              <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="600" style={{ fontFamily: F.medium, marginTop: rp(2), letterSpacing: 0.5 }}>
+              <Text color="rgba(255,255,255,0.55)" fontSize={rf(10.5)} fontWeight="700" style={{ fontFamily: F.medium, marginTop: rp(2), letterSpacing: 0.6 }}>
                 {item.label}
               </Text>
             </View>
@@ -235,7 +246,7 @@ export default function ProfileScreen({ onLogout }) {
               </Text>
             </View>
             <TouchableOpacity activeOpacity={0.7} onPress={() => setEditOpen(true)}>
-              <Text color="#FF9F43" fontSize={rf(12)} fontWeight="600" style={{ fontFamily: F.semibold }}>
+              <Text color="#FF5C00" fontSize={rf(12)} fontWeight="600" style={{ fontFamily: F.semibold }}>
                 Edit
               </Text>
             </TouchableOpacity>
@@ -306,8 +317,35 @@ export default function ProfileScreen({ onLogout }) {
           </View>
         </Animated.View>
 
+        {/* ===== TEST PUSH NOTIFICATIONS ===== */}
+        <View style={{ paddingHorizontal: rp(20), marginTop: rp(20) }}>
+          <TouchableOpacity
+            activeOpacity={0.6}
+            onPress={async () => {
+              showToast('Sending test push…', 'info');
+              try {
+                const { sendTestPush } = require('../services/notifications');
+                const ok = await sendTestPush();
+                if (ok) showToast('Test push sent — check your tray', 'success');
+                else showToast('Test push failed — see logs', 'error');
+              } catch (e) {
+                showToast(e?.message || 'Test push failed', 'error');
+              }
+            }}
+          >
+            <View style={[S.signOutBtn, { borderColor: 'rgba(255,159,67,0.35)' }]}>
+              <View style={[S.signOutIconBg, { backgroundColor: 'rgba(255,159,67,0.15)' }]}>
+                <Bell size={rs(16)} color="#FF5C00" />
+              </View>
+              <Text color="#FF5C00" fontSize={rf(15)} fontWeight="700" style={{ fontFamily: F.semibold, marginLeft: rp(10) }}>
+                Test Notifications
+              </Text>
+            </View>
+          </TouchableOpacity>
+        </View>
+
         {/* ===== SIGN OUT ===== */}
-        <View style={{ paddingHorizontal: rp(20), marginTop: rp(28) }}>
+        <View style={{ paddingHorizontal: rp(20), marginTop: rp(12) }}>
           <TouchableOpacity activeOpacity={0.6} onPress={() => { showToast('Signing out...', 'info'); setTimeout(() => onLogout(), 800); }}>
             <View style={S.signOutBtn}>
               <View style={S.signOutIconBg}>
@@ -339,7 +377,7 @@ export default function ProfileScreen({ onLogout }) {
 const S = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#0E0E0E',
   },
 
   /* ====== Hero Section - Modern ====== */
@@ -364,7 +402,8 @@ const S = StyleSheet.create({
   // Only right-side button now (back button removed)
   headerIcons: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: rp(20),
     paddingTop: rp(8),
     zIndex: 10,
@@ -422,7 +461,7 @@ const S = StyleSheet.create({
     borderWidth: rs(4),
     borderColor: '#FFFFFF',
     overflow: 'hidden',
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: 'rgba(14,14,14,0.95)',
     position: 'relative',
     ...Platform.select({
       ios: {
@@ -466,11 +505,11 @@ const S = StyleSheet.create({
     width: rs(34),
     height: rs(34),
     borderRadius: rs(17),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: rs(3),
-    borderColor: '#1A1A1A',
+    borderColor: '#0E0E0E',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
@@ -531,12 +570,12 @@ const S = StyleSheet.create({
   statCard: {
     flex: 1,
     alignItems: 'center',
-    backgroundColor: 'rgba(26,29,41,0.9)',
-    borderRadius: rs(16),
-    paddingVertical: rp(16),
+    backgroundColor: '#111111',
+    borderRadius: rs(18),
+    paddingVertical: rp(18),
     paddingHorizontal: rp(8),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: 'rgba(255,255,255,0.08)',
     overflow: 'hidden',
     ...Platform.select({
       ios: {
@@ -560,14 +599,13 @@ const S = StyleSheet.create({
   aboutCard: {
     marginHorizontal: rp(18),
     marginTop: rp(18),
-    backgroundColor: 'rgba(26,29,41,0.8)',
-    borderRadius: rs(16),
-    padding: rp(16),
+    backgroundColor: '#111111',
+    borderRadius: rs(18),
+    padding: rp(18),
     borderWidth: 1,
     borderLeftWidth: 3,
-    borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.2)',
-    borderLeftColor: '#FF9F43',
+    borderColor: 'rgba(255,255,255,0.08)',
+    borderLeftColor: '#FF5C00',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
@@ -593,7 +631,7 @@ const S = StyleSheet.create({
     width: rs(4),
     height: rs(18),
     borderRadius: rs(2),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
   },
   infoChipsRow: {
     flexDirection: 'row',
@@ -604,7 +642,7 @@ const S = StyleSheet.create({
   infoChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(37,41,54,0.6)',
+    backgroundColor: 'rgba(17,17,17,0.8)',
     borderRadius: rs(12),
     paddingHorizontal: rp(10),
     paddingVertical: rp(5),
@@ -637,13 +675,12 @@ const S = StyleSheet.create({
     marginTop: rp(20),
   },
   menuCard: {
-    backgroundColor: 'rgba(26,29,41,0.8)',
-    borderRadius: rs(16),
+    backgroundColor: '#111111',
+    borderRadius: rs(18),
     marginHorizontal: rp(18),
     overflow: 'hidden',
     borderWidth: 1,
-    borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.2)',
+    borderColor: 'rgba(255,255,255,0.08)',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
@@ -689,11 +726,10 @@ const S = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     height: rs(54),
-    borderRadius: rs(16),
-    backgroundColor: 'rgba(229,57,53,0.12)',
+    borderRadius: rs(18),
+    backgroundColor: 'rgba(239,68,68,0.10)',
     borderWidth: 1,
-    borderBottomWidth: 2,
-    borderColor: 'rgba(229,57,53,0.3)',
+    borderColor: 'rgba(239,68,68,0.28)',
     ...Platform.select({
       ios: {
         shadowColor: '#E53935',

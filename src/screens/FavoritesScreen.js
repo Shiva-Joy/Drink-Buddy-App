@@ -45,7 +45,7 @@ function FavBarCard({ bar, index, onRemove }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(14) }}>
           {/* Icon */}
           <View style={S.iconCircle}>
-            <IconComp size={rs(22)} color="#FF9F43" />
+            <IconComp size={rs(22)} color="#FF5C00" />
           </View>
 
           {/* Info */}
@@ -85,7 +85,7 @@ function FavBarCard({ bar, index, onRemove }) {
           {/* Rating & Remove */}
           <View style={{ alignItems: 'flex-end', gap: rp(8) }}>
             <View style={S.ratingBadge}>
-              <Star size={rs(11)} color="#FF9F43" fill="#FF9F43" />
+              <Star size={rs(11)} color="#FF5C00" fill="#FF5C00" />
               <Text
                 color="#FFFFFF"
                 fontSize={rf(13)}
@@ -101,7 +101,7 @@ function FavBarCard({ bar, index, onRemove }) {
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               style={S.removeBtn}
             >
-              <Heart size={rs(14)} color="#FF9F43" fill="#FF9F43" />
+              <Heart size={rs(14)} color="#FF5C00" fill="#FF5C00" />
             </TouchableOpacity>
           </View>
         </View>
@@ -117,7 +117,7 @@ function FavDrinkCard({ drink, index, onRemove }) {
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: rp(14) }}>
           {/* Icon */}
           <View style={S.iconCircle}>
-            <Wine size={rs(22)} color="#FF9F43" />
+            <Wine size={rs(22)} color="#FF5C00" />
           </View>
 
           {/* Info */}
@@ -159,8 +159,8 @@ function FavDrinkCard({ drink, index, onRemove }) {
                 <Star
                   key={i}
                   size={rs(13)}
-                  color={i < drink.rating ? '#FF9F43' : 'rgba(255,255,255,0.2)'}
-                  fill={i < drink.rating ? '#FF9F43' : 'transparent'}
+                  color={i < drink.rating ? '#FF5C00' : 'rgba(255,255,255,0.2)'}
+                  fill={i < drink.rating ? '#FF5C00' : 'transparent'}
                 />
               ))}
               <Text
@@ -194,7 +194,7 @@ function FavDrinkCard({ drink, index, onRemove }) {
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             style={S.removeBtn}
           >
-            <Heart size={rs(14)} color="#FF9F43" fill="#FF9F43" />
+            <Heart size={rs(14)} color="#FF5C00" fill="#FF5C00" />
           </TouchableOpacity>
         </View>
       </View>
@@ -241,7 +241,7 @@ export default function FavoritesScreen({ onBack }) {
           brand: f.drinkBrand || '',
           rating: f.drinkRating || 4,
           notes: f.drinkNotes || '',
-          color: f.drinkColor || '#FF9F43',
+          color: f.drinkColor || '#FF5C00',
           savedAt: new Date(f.createdAt).toLocaleDateString(),
         })));
       }
@@ -300,9 +300,9 @@ export default function FavoritesScreen({ onBack }) {
           Favorites
         </Text>
         <View style={S.countBadge}>
-          <Heart size={rs(14)} color="#FF9F43" fill="#FF9F43" />
+          <Heart size={rs(14)} color="#FF5C00" fill="#FF5C00" />
           <Text
-            color="#FF9F43"
+            color="#FF5C00"
             fontSize={rf(12)}
             fontWeight="700"
             style={{ fontFamily: F.bold }}
@@ -333,7 +333,7 @@ export default function FavoritesScreen({ onBack }) {
               </Text>
               <View style={[S.tabCount, active && S.tabCountActive]}>
                 <Text
-                  color={active ? '#FF9F43' : 'rgba(255,255,255,0.5)'}
+                  color={active ? '#FF5C00' : 'rgba(255,255,255,0.5)'}
                   fontSize={rf(11)}
                   fontWeight="700"
                   style={{ fontFamily: F.bold }}
@@ -422,7 +422,7 @@ export default function FavoritesScreen({ onBack }) {
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1A1D29', paddingTop: safeTop },
+  root: { flex: 1, backgroundColor: '#0E0E0E', paddingTop: safeTop },
 
   particle1: { position: 'absolute', top: hp(10), left: wp(10), width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: 'rgba(255,159,67,0.2)' },
   particle2: { position: 'absolute', top: hp(30), right: wp(15), width: rs(4), height: rs(4), borderRadius: rs(2), backgroundColor: 'rgba(255,140,26,0.15)' },
@@ -449,7 +449,7 @@ const S = StyleSheet.create({
 
   removeBtn: { width: rs(32), height: rs(32), borderRadius: rs(10), backgroundColor: 'rgba(255,159,67,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)' },
 
-  notesBox: { marginTop: rp(8), backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: rs(8), padding: rp(10), borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', borderLeftWidth: rs(2), borderLeftColor: '#FF9F43' },
+  notesBox: { marginTop: rp(8), backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: rs(8), padding: rp(10), borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', borderLeftWidth: rs(2), borderLeftColor: '#FF5C00' },
 
   emptyState: { alignItems: 'center', paddingVertical: rp(60) },
   emptyIcon: { width: rs(80), height: rs(80), borderRadius: rs(16), backgroundColor: 'rgba(255,255,255,0.03)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },

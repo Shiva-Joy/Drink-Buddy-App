@@ -134,7 +134,7 @@ export default function AvatarsScreen({ currentAvatarId, onSelect, onBack }) {
 
   return (
     <View style={S.root}>
-      <LinearGradient colors={['#1A1D29', '#13151E']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#0E0E0E', '#0E0E0E']} style={StyleSheet.absoluteFill} />
 
       {/* Header */}
       <Animated.View style={[S.header, { opacity: fadeIn, transform: [{ translateY: slideUp }] }]}>
@@ -143,7 +143,7 @@ export default function AvatarsScreen({ currentAvatarId, onSelect, onBack }) {
         </TouchableOpacity>
         <View style={{ flex: 1, alignItems: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6) }}>
-            <Sparkles size={rs(14)} color="#FF9F43" />
+            <Sparkles size={rs(14)} color="#FF5C00" />
             <Text style={S.title}>Pick Your Vibe</Text>
           </View>
           <Text style={S.subtitle}>{AVATARS.length} unique avatars</Text>
@@ -209,7 +209,7 @@ export default function AvatarsScreen({ currentAvatarId, onSelect, onBack }) {
             })()}
           </View>
           <TouchableOpacity activeOpacity={0.8} onPress={handleConfirm} style={S.confirmBtn}>
-            <Check size={rs(16)} color="#1A1D29" />
+            <Check size={rs(16)} color="#FFFFFF" />
             <Text style={S.confirmText}>Use This</Text>
           </TouchableOpacity>
         </Animated.View>
@@ -219,7 +219,7 @@ export default function AvatarsScreen({ currentAvatarId, onSelect, onBack }) {
 }
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1A1D29' },
+  root: { flex: 1, backgroundColor: '#0E0E0E' },
 
   // Header
   header: {
@@ -331,12 +331,12 @@ const S = StyleSheet.create({
   },
   confirmBtn: {
     flexDirection: 'row', alignItems: 'center', gap: rp(6),
-    backgroundColor: '#FF9F43', paddingHorizontal: rp(18), paddingVertical: rp(12),
+    backgroundColor: '#FF5C00', paddingHorizontal: rp(18), paddingVertical: rp(12),
     borderRadius: rs(14),
-    shadowColor: '#FF9F43', shadowOffset: { width: 0, height: 4 },
+    shadowColor: '#FF5C00', shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3, shadowRadius: 8, elevation: 6,
   },
   confirmText: {
-    color: '#1A1D29', fontSize: rf(13), fontWeight: '900', fontFamily: F.bold,
+    color: '#0E0E0E', fontSize: rf(13), fontWeight: '900', fontFamily: F.bold,
   },
 });

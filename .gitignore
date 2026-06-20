@@ -48,3 +48,6 @@ yarn-error.*
 *.ipa
 *.log
 node_modules$pkg/
+
+# Release keystore (do not commit)
+android/app/drinkbuddy-release.keystore

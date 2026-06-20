@@ -66,9 +66,18 @@ export default function DSCard({
     return baseStyle;
   };
 
+  // Sanitize children — drop any undefined / non-renderable elements so a
+  // bad import upstream can't take down the whole card with a "$$typeof of
+  // undefined" crash.
+  const safeChildren = React.Children.toArray(children).filter(c => {
+    if (c == null || c === false || c === true) return false;
+    if (React.isValidElement(c) && c.type === undefined) return false;
+    return true;
+  });
+
   const CardContent = (
     <View style={[getCardStyle(), style]}>
-      {children}
+      {safeChildren}
     </View>
   );
 

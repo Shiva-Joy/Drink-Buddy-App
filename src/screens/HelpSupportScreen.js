@@ -17,7 +17,7 @@ const FAQS = [
   {
     q: 'How do I start a drinking session?',
     a: 'Go to the Home screen, tap the floating "+" button at the bottom, select your drink type and brand, then tap "Start Session". You can track your drinks using the counter.',
-    icon: Wine, color: '#FF9F43',
+    icon: Wine, color: '#FF5C00',
   },
   {
     q: 'How do I add friends?',
@@ -27,17 +27,17 @@ const FAQS = [
   {
     q: 'Are my messages encrypted?',
     a: 'Yes! All messages in Drink Buddy are end-to-end encrypted. Only you and the person you are chatting with can read them.',
-    icon: Shield, color: '#FF9F43',
+    icon: Shield, color: '#FF5C00',
   },
   {
     q: 'How do I share my location in chat?',
     a: 'In a chat, tap the paperclip icon, then select "Location". You can share your current location or live location for 15 minutes.',
-    icon: Globe, color: '#FF9F43',
+    icon: Globe, color: '#FF5C00',
   },
   {
     q: 'How do stories work?',
     a: 'Tap "Add Story" on the Home screen to share photos or short videos (max 15 seconds). Stories disappear after 24 hours. Friends can view and react to your stories.',
-    icon: Zap, color: '#FF9F43',
+    icon: Zap, color: '#FF5C00',
   },
   {
     q: 'Can I delete my account?',
@@ -47,7 +47,7 @@ const FAQS = [
   {
     q: 'How do I change my profile photo?',
     a: 'Go to Profile, tap the Settings icon (top right), then tap your profile photo to change it. You can also update it from chat by tapping the header and editing your info.',
-    icon: Star, color: '#FF9F43',
+    icon: Star, color: '#FF5C00',
   },
   {
     q: 'What are achievements?',
@@ -69,7 +69,7 @@ function FAQItem({ item, isOpen, onToggle }) {
             <item.icon size={rs(17)} color={item.color} />
           </View>
           <Text
-            color="#252936"
+            color="#FFFFFF"
             fontSize={rf(14)}
             fontWeight="600"
             style={{ fontFamily: F.semibold, flex: 1, lineHeight: rf(21) }}
@@ -112,10 +112,10 @@ export default function HelpSupportScreen({ onBack }) {
         {/* ── Header ── */}
         <View style={S.header}>
         <TouchableOpacity onPress={onBack} activeOpacity={0.6} style={S.backBtn}>
-          <ArrowLeft size={rs(20)} color="#252936" />
+          <ArrowLeft size={rs(20)} color="#FFFFFF" />
         </TouchableOpacity>
         <Text
-          color="#252936"
+          color="#FFFFFF"
           fontSize={rf(20)}
           fontWeight="700"
           style={{ fontFamily: F.bold, flex: 1, textAlign: 'center' }}
@@ -190,10 +190,10 @@ export default function HelpSupportScreen({ onBack }) {
           <TouchableOpacity activeOpacity={0.6} onPress={() => { Linking.openURL('mailto:support@winewizard.app').catch(() => {}); showToast('Opening email...', 'info'); }}>
             <View style={S.contactRow}>
               <View style={[S.contactIconCircle, { backgroundColor: 'rgba(255,159,67,0.12)' }]}>
-                <Mail size={rs(19)} color="#FF9F43" />
+                <Mail size={rs(19)} color="#FF5C00" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text color="#252936" fontSize={rf(14)} fontWeight="600" style={{ fontFamily: F.semibold }}>
+                <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="600" style={{ fontFamily: F.semibold }}>
                   Email Support
                 </Text>
                 <Text color="#9CA3AF" fontSize={rf(12)} fontWeight="400" style={{ fontFamily: F.regular, marginTop: rp(2) }}>
@@ -209,10 +209,10 @@ export default function HelpSupportScreen({ onBack }) {
           <TouchableOpacity activeOpacity={0.6} onPress={() => showToast('Live chat coming soon!', 'info')}>
             <View style={S.contactRow}>
               <View style={[S.contactIconCircle, { backgroundColor: 'rgba(34,197,94,0.12)' }]}>
-                <MessageCircle size={rs(19)} color="#FF9F43" />
+                <MessageCircle size={rs(19)} color="#FF5C00" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text color="#252936" fontSize={rf(14)} fontWeight="600" style={{ fontFamily: F.semibold }}>
+                <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="600" style={{ fontFamily: F.semibold }}>
                   Live Chat
                 </Text>
                 <Text color="#9CA3AF" fontSize={rf(12)} fontWeight="400" style={{ fontFamily: F.regular, marginTop: rp(2) }}>
@@ -231,7 +231,7 @@ export default function HelpSupportScreen({ onBack }) {
                 <Phone size={rs(19)} color="#3B82F6" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text color="#252936" fontSize={rf(14)} fontWeight="600" style={{ fontFamily: F.semibold }}>
+                <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="600" style={{ fontFamily: F.semibold }}>
                   Call Us
                 </Text>
                 <Text color="#9CA3AF" fontSize={rf(12)} fontWeight="400" style={{ fontFamily: F.regular, marginTop: rp(2) }}>
@@ -249,10 +249,10 @@ export default function HelpSupportScreen({ onBack }) {
         <TouchableOpacity activeOpacity={0.6} onPress={() => showToast('Thanks for your love!', 'success')}>
           <View style={S.rateCard}>
             <View style={S.rateStarCircle}>
-              <Star size={rs(22)} color="#FF9F43" fill="#FF9F43" />
+              <Star size={rs(22)} color="#FF5C00" fill="#FF5C00" />
             </View>
             <View style={{ flex: 1, marginLeft: rp(14) }}>
-              <Text color="#252936" fontSize={rf(15)} fontWeight="700" style={{ fontFamily: F.bold }}>
+              <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="700" style={{ fontFamily: F.bold }}>
                 Rate Drink Buddy
               </Text>
               <Text color="#92800E" fontSize={rf(12)} fontWeight="400" style={{ fontFamily: F.regular, marginTop: rp(2) }}>
@@ -290,10 +290,10 @@ const S = StyleSheet.create({
     paddingHorizontal: rp(18),
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#111111',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(0,0,0,0.04)',
-    shadowColor: '#FF9F43',
+    shadowColor: '#FF5C00',
     shadowOffset: { width: 0, height: rs(1) ,
     backdropFilter: 'blur(20px)',
   },
@@ -315,14 +315,14 @@ const S = StyleSheet.create({
     borderRadius: rs(20),
     overflow: 'hidden',
     marginBottom: rp(24),
-    shadowColor: '#FF9F43',
+    shadowColor: '#FF5C00',
     shadowOffset: { width: 0, height: rs(6) },
     shadowOpacity: 0.25,
     shadowRadius: rs(16),
     elevation: 8,
   },
   heroBannerInner: {
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
     paddingVertical: rp(32),
     paddingHorizontal: rp(24),
     alignItems: 'center',
@@ -336,7 +336,7 @@ const S = StyleSheet.create({
     width: rs(100),
     height: rs(100),
     borderRadius: rs(50),
-    backgroundColor: 'rgba(37,41,54,0.7)',
+    backgroundColor: 'rgba(17,17,17,0.9)',
   },
   heroCircle2: {
     position: 'absolute',
@@ -345,13 +345,13 @@ const S = StyleSheet.create({
     width: rs(80),
     height: rs(80),
     borderRadius: rs(40),
-    backgroundColor: 'rgba(37,41,54,0.7)',
+    backgroundColor: 'rgba(17,17,17,0.9)',
   },
   heroIconOuter: {
     width: rs(64),
     height: rs(64),
     borderRadius: rs(32),
-    backgroundColor: 'rgba(37,41,54,0.8)',
+    backgroundColor: '#111111',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -376,7 +376,7 @@ const S = StyleSheet.create({
     width: rs(6),
     height: rs(6),
     borderRadius: rs(3),
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
     marginRight: rp(8),
   },
   sectionTitle: {
@@ -390,11 +390,11 @@ const S = StyleSheet.create({
 
   /* ── FAQ Card ── */
   faqCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#111111',
     borderRadius: rs(18),
     marginBottom: rp(24),
     overflow: 'hidden',
-    shadowColor: '#FF9F43',
+    shadowColor: '#FF5C00',
     shadowOffset: { width: 0, height: rs(3) },
     shadowOpacity: 0.35,
     shadowRadius: rs(12),
@@ -451,11 +451,11 @@ const S = StyleSheet.create({
 
   /* ── Contact Card ── */
   contactCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#111111',
     borderRadius: rs(18),
     marginBottom: rp(24),
     overflow: 'hidden',
-    shadowColor: '#FF9F43',
+    shadowColor: '#FF5C00',
     shadowOffset: { width: 0, height: rs(3) },
     shadowOpacity: 0.35,
     shadowRadius: rs(12),
@@ -490,12 +490,12 @@ const S = StyleSheet.create({
   rateCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFBEB',
+    backgroundColor: 'rgba(255,159,67,0.1)',
     borderRadius: rs(18),
     padding: rp(18),
     borderWidth: 1,
     borderColor: 'rgba(255,159,67,0.15)',
-    shadowColor: '#FF9F43',
+    shadowColor: '#FF5C00',
     shadowOffset: { width: 0, height: rs(3) },
     shadowOpacity: 0.1,
     shadowRadius: rs(10),

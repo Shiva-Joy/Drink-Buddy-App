@@ -3,19 +3,21 @@ import {
   Animated, TouchableOpacity, View, StyleSheet, Share,
   TextInput, RefreshControl, Image, FlatList,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import * as Clipboard from 'expo-clipboard';
 import { Text, ScrollView, Spinner } from 'tamagui';
 import {
   Wine, Tag, Users, Crown, Star, Check, UserPlus,
-  Lock, Globe, Rocket, Clock,
+  Lock, Globe, Rocket, Clock, X, Trash2,
   Copy, Share2, Hash, Sparkles, Activity,
   ChevronRight, KeyRound, Search, Zap,
   History, Timer, Shield, ArrowLeft,
   TrendingUp, Award, PartyPopper, Plus,
   ArrowRight, Flame, Coffee, Heart,
   MessageCircle, Calendar, Droplets, Eye,
-  MapPin, Wifi, WifiOff, Info,
+  MapPin, Wifi, WifiOff, Info, Mic, Volume2, Camera,
 } from '@tamagui/lucide-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { useToast } from '../components/Toast';
 import { useAuth } from '../context/AuthContext';
@@ -36,34 +38,36 @@ const SIZES = [
 ];
 
 const CATEGORIES = [
-  { id: 'party', label: 'Party', emoji: '🎉', c: '#FF9F43' },
+  { id: 'party', label: 'Party', emoji: '🎉', c: '#FF5C00' },
   { id: 'chill', label: 'Chill', emoji: '😌', c: '#3B82F6' },
   { id: 'tasting', label: 'Tasting', emoji: '🍷', c: '#C084FC' },
   { id: 'dating', label: 'Dating', emoji: '💖', c: '#F472B6' },
-  { id: 'other', label: 'Other', emoji: '✨', c: '#FF9F43' },
+  { id: 'other', label: 'Other', emoji: '✨', c: '#FF5C00' },
 ];
 
 const AVATAR_COLORS = [
-  { c: '#FF9F43', bg: 'rgba(255,159,67,0.12)' },
-  { c: '#FF9F43', bg: 'rgba(255,159,67,0.12)' },
+  { c: '#FF5C00', bg: 'rgba(255,159,67,0.12)' },
+  { c: '#FF5C00', bg: 'rgba(255,159,67,0.12)' },
   { c: '#3B82F6', bg: 'rgba(59,130,246,0.12)' },
-  { c: '#FF9F43', bg: 'rgba(34,197,94,0.12)' },
-  { c: '#FF9F43', bg: 'rgba(255,159,67,0.12)' },
+  { c: '#FF5C00', bg: 'rgba(34,197,94,0.12)' },
+  { c: '#FF5C00', bg: 'rgba(255,159,67,0.12)' },
   { c: '#F472B6', bg: 'rgba(244,114,182,0.12)' },
 ];
 
 const DRINK_TYPES = [
-  { id: 'beer', label: 'Beer', emoji: '🍺', c: '#FF9F43' },
+  { id: 'beer', label: 'Beer', emoji: '🍺', c: '#FF5C00' },
   { id: 'wine', label: 'Wine', emoji: '🍷', c: '#C084FC' },
-  { id: 'whiskey', label: 'Whiskey', emoji: '🥃', c: '#FF9F43' },
+  { id: 'whiskey', label: 'Whiskey', emoji: '🥃', c: '#FF5C00' },
   { id: 'vodka', label: 'Vodka', emoji: '🍸', c: '#3B82F6' },
-  { id: 'rum', label: 'Rum', emoji: '🥃', c: '#FF9F43' },
-  { id: 'tequila', label: 'Tequila', emoji: '🌵', c: '#FF9F43' },
+  { id: 'rum', label: 'Rum', emoji: '🥃', c: '#FF5C00' },
+  { id: 'tequila', label: 'Tequila', emoji: '🌵', c: '#FF5C00' },
   { id: 'gin', label: 'Gin', emoji: '🍸', c: '#67E8F9' },
   { id: 'cocktail', label: 'Cocktail', emoji: '🍹', c: '#F472B6' },
   { id: 'mocktail', label: 'Mocktail', emoji: '🧃', c: '#A78BFA' },
   { id: 'other', label: 'Other', emoji: '🥂', c: 'rgba(255,255,255,0.75)' },
 ];
+
+const MAX_MEMBER_CHIPS = [2, 5, 8, 10, 15, 20];
 
 /* ═══════════════ HELPERS ═══════════════ */
 const timeAgo = (date) => {
@@ -137,7 +141,7 @@ function RoomDetailsScreen({ room, onBack }) {
   if (loading) return (
     <View style={S.root}>
       <View style={D.loadWrap}>
-        <Spinner size="large" color="#FF9F43" />
+        <Spinner size="large" color="#FF5C00" />
         <Text color="rgba(255,255,255,0.75)" fontSize={rf(13)} fontWeight="600" marginTop={rp(16)}>Loading room details...</Text>
       </View>
     </View>
@@ -156,8 +160,8 @@ function RoomDetailsScreen({ room, onBack }) {
             {isPrivate ? <Lock size={rs(10)} color="rgba(255,255,255,0.5)" /> : <Globe size={rs(10)} color="rgba(255,255,255,0.5)" />}
             <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="500">{isPrivate ? 'Private' : 'Public'}</Text>
             <View style={[D.statusPill, isEnded ? D.statusDone : isLive ? D.statusLive : D.statusPend]}>
-              <View style={[D.statusDotSm, { backgroundColor: isEnded ? '#FF9F43' : isLive ? '#FF9F43' : 'rgba(255,255,255,0.5)' }]} />
-              <Text color={isEnded ? '#FF9F43' : isLive ? '#FF9F43' : 'rgba(255,255,255,0.5)'} fontSize={rf(9)} fontWeight="700" letterSpacing={0.5}>
+              <View style={[D.statusDotSm, { backgroundColor: isEnded ? '#FF5C00' : isLive ? '#FF5C00' : 'rgba(255,255,255,0.5)' }]} />
+              <Text color={isEnded ? '#FF5C00' : isLive ? '#FF5C00' : 'rgba(255,255,255,0.5)'} fontSize={rf(9)} fontWeight="700" letterSpacing={0.5}>
                 {isEnded ? 'DONE' : isLive ? 'LIVE' : 'IDLE'}
               </Text>
             </View>
@@ -166,8 +170,8 @@ function RoomDetailsScreen({ room, onBack }) {
         {fullRoom?.joinCode && (
           <TouchableOpacity activeOpacity={0.7} onPress={() => { try { Clipboard.setStringAsync(fullRoom.joinCode); } catch {} }}>
             <View style={D.codePill}>
-              <Copy size={rs(11)} color="#FF9F43" />
-              <Text color="#FF9F43" fontSize={rf(11)} fontWeight="700" style={{ fontVariant: ['tabular-nums'] }}>{fullRoom.joinCode}</Text>
+              <Copy size={rs(11)} color="#FF5C00" />
+              <Text color="#FF5C00" fontSize={rf(11)} fontWeight="700" style={{ fontVariant: ['tabular-nums'] }}>{fullRoom.joinCode}</Text>
             </View>
           </TouchableOpacity>
         )}
@@ -184,10 +188,10 @@ function RoomDetailsScreen({ room, onBack }) {
           return (
             <TouchableOpacity key={t.k} activeOpacity={0.7} onPress={() => setDetailTab(t.k)} style={{ flex: 1 }}>
               <View style={[D.detailTabItem, on && D.detailTabOn]}>
-                <t.I size={rs(14)} color={on ? '#FF9F43' : 'rgba(255,255,255,0.5)'} />
+                <t.I size={rs(14)} color={on ? '#FF5C00' : 'rgba(255,255,255,0.5)'} />
                 <Text color={on ? '#FFFFFF' : 'rgba(255,255,255,0.5)'} fontSize={rf(11.5)} fontWeight={on ? '700' : '500'}>{t.l}</Text>
                 {t.k === 'chat' && msgs.length > 0 && (
-                  <View style={[D.detailTabBadge, on && { backgroundColor: '#FF9F43' }]}>
+                  <View style={[D.detailTabBadge, on && { backgroundColor: '#FF5C00' }]}>
                     <Text style={{ color: '#FFFFFF', fontSize: rf(9), fontWeight: '700' }}>{msgs.length}</Text>
                   </View>
                 )}
@@ -207,15 +211,15 @@ function RoomDetailsScreen({ room, onBack }) {
             <View style={D.statsGrid}>
               <View style={D.statCard}>
                 <View style={[D.statIcon, { backgroundColor: 'rgba(255,159,67,0.1)' }]}>
-                  <Users size={rs(18)} color="#FF9F43" />
+                  <Users size={rs(18)} color="#FF5C00" />
                 </View>
                 <Text color="#FFFFFF" fontSize={rf(24)} fontWeight="900" marginTop={rp(8)}>{members.length}</Text>
                 <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="600" letterSpacing={0.5} textTransform="uppercase">Members</Text>
               </View>
-              
+
               <View style={D.statCard}>
                 <View style={[D.statIcon, { backgroundColor: 'rgba(255,159,67,0.1)' }]}>
-                  <Timer size={rs(18)} color="#FF9F43" />
+                  <Timer size={rs(18)} color="#FF5C00" />
                 </View>
                 <Text color="#FFFFFF" fontSize={rf(24)} fontWeight="900" marginTop={rp(8)}>{dur || '--'}</Text>
                 <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="600" letterSpacing={0.5} textTransform="uppercase">Duration</Text>
@@ -225,15 +229,15 @@ function RoomDetailsScreen({ room, onBack }) {
             <View style={D.statsGrid}>
               <View style={D.statCard}>
                 <View style={[D.statIcon, { backgroundColor: 'rgba(255,159,67,0.1)' }]}>
-                  <MessageCircle size={rs(18)} color="#FF9F43" />
+                  <MessageCircle size={rs(18)} color="#FF5C00" />
                 </View>
                 <Text color="#FFFFFF" fontSize={rf(24)} fontWeight="900" marginTop={rp(8)}>{msgs.length}</Text>
                 <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="600" letterSpacing={0.5} textTransform="uppercase">Messages</Text>
               </View>
-              
+
               <View style={D.statCard}>
                 <View style={[D.statIcon, { backgroundColor: 'rgba(255,159,67,0.1)' }]}>
-                  <Droplets size={rs(18)} color="#FF9F43" />
+                  <Droplets size={rs(18)} color="#FF5C00" />
                 </View>
                 <Text color="#FFFFFF" fontSize={rf(24)} fontWeight="900" marginTop={rp(8)}>{totalDrinks}</Text>
                 <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="600" letterSpacing={0.5} textTransform="uppercase">Drinks</Text>
@@ -269,7 +273,7 @@ function RoomDetailsScreen({ room, onBack }) {
 
               <View style={D.tlRow}>
                 <View style={D.tlDotWrap}>
-                  <View style={[D.tlDot, { backgroundColor: '#FF9F43' }]} />
+                  <View style={[D.tlDot, { backgroundColor: '#FF5C00' }]} />
                   {(fullRoom?.sessionStartedAt || fullRoom?.sessionEndedAt) && <View style={D.tlLine} />}
                 </View>
                 <View style={D.tlContent}>
@@ -282,7 +286,7 @@ function RoomDetailsScreen({ room, onBack }) {
               {fullRoom?.sessionStartedAt && (
                 <View style={D.tlRow}>
                   <View style={D.tlDotWrap}>
-                    <View style={[D.tlDot, { backgroundColor: '#FF9F43' }]} />
+                    <View style={[D.tlDot, { backgroundColor: '#FF5C00' }]} />
                     {fullRoom.sessionEndedAt && <View style={D.tlLine} />}
                   </View>
                   <View style={D.tlContent}>
@@ -296,7 +300,7 @@ function RoomDetailsScreen({ room, onBack }) {
               {fullRoom?.sessionEndedAt && (
                 <View style={D.tlRow}>
                   <View style={D.tlDotWrap}>
-                    <View style={[D.tlDot, { backgroundColor: '#FF9F43' }]} />
+                    <View style={[D.tlDot, { backgroundColor: '#FF5C00' }]} />
                   </View>
                   <View style={D.tlContent}>
                     <Text color="rgba(255,255,255,0.5)" fontSize={rf(9)} fontWeight="700" letterSpacing={1} textTransform="uppercase">Ended</Text>
@@ -313,7 +317,7 @@ function RoomDetailsScreen({ room, onBack }) {
                 <View style={D.cardHeader}>
                   <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700" letterSpacing={-0.2}>Drinks Summary</Text>
                   <View style={D.cardBadge}>
-                    <Text color="#FF9F43" fontSize={rf(10)} fontWeight="800">{totalDrinks}</Text>
+                    <Text color="#FF5C00" fontSize={rf(10)} fontWeight="800">{totalDrinks}</Text>
                   </View>
                 </View>
                 <View style={D.drinkGrid}>
@@ -324,7 +328,7 @@ function RoomDetailsScreen({ room, onBack }) {
                         <Text fontSize={rs(18)}>{dt.emoji}</Text>
                         <Text color="#FFFFFF" fontSize={rf(12)} fontWeight="600">{dt.label}</Text>
                         <View style={D.drinkQty}>
-                          <Text color="#FF9F43" fontSize={rf(10)} fontWeight="800">×{qty}</Text>
+                          <Text color="#FF5C00" fontSize={rf(10)} fontWeight="800">×{qty}</Text>
                         </View>
                       </View>
                     );
@@ -335,7 +339,7 @@ function RoomDetailsScreen({ room, onBack }) {
 
             {fullRoom?.creator?.firstName && (
               <View style={D.hostCard}>
-                <Crown size={rs(14)} color="#FF9F43" />
+                <Crown size={rs(14)} color="#FF5C00" />
                 <Text color="rgba(255,255,255,0.7)" fontSize={rf(12)} fontWeight="600">
                   Hosted by <Text color="#FFFFFF" fontWeight="700">{fullRoom.creator.firstName} {fullRoom.creator.lastName || ''}</Text>
                 </Text>
@@ -372,7 +376,7 @@ function RoomDetailsScreen({ room, onBack }) {
                     )}
                     {isHost && (
                       <View style={D.memHostBadge}>
-                        <Crown size={rs(8)} color="#1A1D29" />
+                        <Crown size={rs(8)} color="#0E0E0E" />
                       </View>
                     )}
                   </View>
@@ -382,16 +386,16 @@ function RoomDetailsScreen({ room, onBack }) {
                       <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700" numberOfLines={1}>{nm} {u.lastName || ''}</Text>
                       {isHost && (
                         <View style={D.hostBadge}>
-                          <Text color="#FF9F43" fontSize={rf(8)} fontWeight="900" letterSpacing={0.5}>HOST</Text>
+                          <Text color="#FF5C00" fontSize={rf(8)} fontWeight="900" letterSpacing={0.5}>HOST</Text>
                         </View>
                       )}
                       {(u._id || m.user) === user?._id && (
                         <View style={D.youBadge}>
-                          <Text color="#FF9F43" fontSize={rf(8)} fontWeight="900" letterSpacing={0.5}>YOU</Text>
+                          <Text color="#FF5C00" fontSize={rf(8)} fontWeight="900" letterSpacing={0.5}>YOU</Text>
                         </View>
                       )}
                     </View>
-                    
+
                     {d?.isReady ? (
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6), marginTop: rp(4) }}>
                         <Text fontSize={rf(14)}>{di?.emoji || '🥂'}</Text>
@@ -405,7 +409,7 @@ function RoomDetailsScreen({ room, onBack }) {
                   </View>
 
                   <View style={[D.memStatus, d?.isReady && D.memStatusReady]}>
-                    {d?.isReady ? <Check size={rs(12)} color="#FF9F43" /> : <Clock size={rs(12)} color="rgba(255,255,255,0.5)" />}
+                    {d?.isReady ? <Check size={rs(12)} color="#FF5C00" /> : <Clock size={rs(12)} color="rgba(255,255,255,0.5)" />}
                   </View>
                 </View>
               );
@@ -463,7 +467,7 @@ function RoomDetailsScreen({ room, onBack }) {
                         </View>
                       )}
                       <View style={[D.chatBubble, isMe ? D.chatBubbleMe : D.chatBubbleOther]}>
-                        {!isMe && <Text color="#FF9F43" fontSize={rf(10)} fontWeight="700" marginBottom={rp(3)}>{sn}</Text>}
+                        {!isMe && <Text color="#FF5C00" fontSize={rf(10)} fontWeight="700" marginBottom={rp(3)}>{sn}</Text>}
                         <Text color={isMe ? '#FFFFFF' : 'rgba(255,255,255,0.9)'} fontSize={rf(13)} fontWeight="400" lineHeight={rf(19)}>{msg.message}</Text>
                         <Text color={isMe ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.4)'} fontSize={rf(9)} fontWeight="500" alignSelf="flex-end" marginTop={rp(4)}>
                           {time}
@@ -483,14 +487,14 @@ function RoomDetailsScreen({ room, onBack }) {
 
 /* ═══ ROOM DETAILS STYLES - MODERN MINIMALISTIC ═══ */
 const D = StyleSheet.create({
-  root: { flex: 1, overflow: 'hidden' },
-  loadWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1A1D29' },
+  root: { backgroundColor: '#0E0E0E', flex: 1, overflow: 'hidden' },
+  loadWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0E0E0E' },
 
   // Header
   hdr: {
     paddingTop: safeTop + rp(10), paddingBottom: rp(14), paddingHorizontal: rp(20),
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#1A1D29',
+    backgroundColor: '#0E0E0E',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255,255,255,0.05)',
   },
@@ -518,7 +522,7 @@ const D = StyleSheet.create({
   // Tabs
   detailTabs: {
     flexDirection: 'row', paddingHorizontal: rp(20), paddingVertical: rp(12),
-    backgroundColor: '#1A1D29',
+    backgroundColor: '#0E0E0E',
     borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)',
     gap: rp(12),
   },
@@ -537,7 +541,7 @@ const D = StyleSheet.create({
     left: 0,
     right: 0,
     height: 2,
-    backgroundColor: '#FF9F43',
+    backgroundColor: '#FF5C00',
   },
   detailTabBadge: {
     minWidth: rs(18), height: rs(18), borderRadius: rs(9),
@@ -546,7 +550,7 @@ const D = StyleSheet.create({
   },
 
   // Content
-  content: { paddingTop: rp(16), paddingBottom: safeBottom + rp(24), backgroundColor: '#1A1D29' },
+  content: { paddingTop: rp(16), paddingBottom: safeBottom + rp(24), backgroundColor: '#0E0E0E' },
 
   // Stats Grid
   statsGrid: {
@@ -557,7 +561,7 @@ const D = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: '#111111',
     borderRadius: rs(16),
     padding: rp(16),
     alignItems: 'center',
@@ -571,7 +575,7 @@ const D = StyleSheet.create({
 
   // Cards
   card: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: '#111111',
     borderRadius: rs(16),
     marginHorizontal: rp(20),
     marginBottom: rp(12),
@@ -653,7 +657,7 @@ const D = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rp(12),
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: '#111111',
     borderRadius: rs(12),
     marginHorizontal: rp(20),
     marginBottom: rp(8),
@@ -668,7 +672,7 @@ const D = StyleSheet.create({
   memHostBadge: {
     position: 'absolute', top: -rp(2), right: -rp(2),
     width: rs(18), height: rs(18), borderRadius: rs(9),
-    backgroundColor: '#FF9F43', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: '#FF5C00', alignItems: 'center', justifyContent: 'center',
   },
   hostBadge: {
     backgroundColor: 'rgba(255,159,67,0.1)',
@@ -780,8 +784,8 @@ function JoinCodeModal({ room, onDone }) {
         <Text color="#FFFFFF" fontSize={rf(24)} fontWeight="800" textAlign="center" marginTop={rp(20)} letterSpacing={-0.5}>Room Created!</Text>
         <Text color="rgba(255,255,255,0.75)" fontSize={rf(13)} fontWeight="400" textAlign="center" marginTop={rp(8)} marginBottom={rp(24)} lineHeight={rf(19)}>Share this code with friends</Text>
         <View style={S.modalCodeLabel}>
-          <KeyRound size={rs(11)} color="#FF9F43" />
-          <Text color="#FF9F43" fontSize={rf(10)} fontWeight="800" letterSpacing={2}>JOIN CODE</Text>
+          <KeyRound size={rs(11)} color="#FF5C00" />
+          <Text color="#FF5C00" fontSize={rf(10)} fontWeight="800" letterSpacing={2}>JOIN CODE</Text>
         </View>
         <View style={S.modalCodeRow}>
           {code.split('').map((ch, i) => (
@@ -796,8 +800,8 @@ function JoinCodeModal({ room, onDone }) {
         <View style={S.modalBtnRow}>
           <TouchableOpacity activeOpacity={0.7} onPress={() => { try { Clipboard.setStringAsync(code); } catch {} }} style={{ flex: 1 }}>
             <View style={S.modalBtnGhost}>
-              <Copy size={rs(14)} color="#FF9F43" />
-              <Text color="#FF9F43" fontSize={rf(13)} fontWeight="700">Copy</Text>
+              <Copy size={rs(14)} color="#FF5C00" />
+              <Text color="#FF5C00" fontSize={rf(13)} fontWeight="700">Copy</Text>
             </View>
           </TouchableOpacity>
           <TouchableOpacity activeOpacity={0.7} onPress={async () => { try { await Share.share({ message: `Join "${room?.name}" on Drink Buddy! Code: ${code}` }); } catch {} }} style={{ flex: 1 }}>
@@ -809,9 +813,9 @@ function JoinCodeModal({ room, onDone }) {
         </View>
         <TouchableOpacity activeOpacity={0.7} onPress={onDone} style={{ width: '100%', marginTop: rp(16) }}>
           <View style={S.modalEnterBtn}>
-            <Zap size={rs(14)} color="#FF9F43" />
-            <Text color="#FF9F43" fontSize={rf(14)} fontWeight="800">Enter Room</Text>
-            <ArrowRight size={rs(14)} color="#FF9F43" />
+            <Zap size={rs(14)} color="#FF5C00" />
+            <Text color="#FF5C00" fontSize={rf(14)} fontWeight="800">Enter Room</Text>
+            <ArrowRight size={rs(14)} color="#FF5C00" />
           </View>
         </TouchableOpacity>
       </Animated.View>
@@ -820,79 +824,267 @@ function JoinCodeModal({ room, onDone }) {
 }
 
 /* ═══════════════════════════════════════
-   ═══  ROOM CARD
+   ═══  ROOM CARD  (redesigned)
    ═══════════════════════════════════════ */
-function RoomCard({ room, userId, onEnter, index }) {
-  const [joining, setJoining] = useState(false);
+function MemberAvatars({ members, max = 4 }) {
+  const shown = members.slice(0, max);
+  const extra = Math.max(0, members.length - max);
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      {shown.map((m, i) => {
+        const u = m.user || {};
+        const col = AVATAR_COLORS[i % AVATAR_COLORS.length];
+        const nm = (u.firstName || 'U').charAt(0).toUpperCase();
+        return (
+          <View key={u._id || i} style={[S.memAv, { marginLeft: i === 0 ? 0 : -rp(8), zIndex: max - i, borderColor: '#111111', backgroundColor: col.bg }]}>
+            {u.profileImage
+              ? <Image source={{ uri: u.profileImage }} style={{ width: '100%', height: '100%', borderRadius: rs(12) }} />
+              : <Text style={{ color: col.c, fontSize: rf(10), fontWeight: '800' }}>{nm}</Text>}
+          </View>
+        );
+      })}
+      {extra > 0 && (
+        <View style={[S.memAv, { marginLeft: -rp(8), backgroundColor: 'rgba(255,255,255,0.08)', borderColor: '#111111' }]}>
+          <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: rf(9), fontWeight: '800' }}>+{extra}</Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+function RoomCard({ room, userId, onEnter, onDeleted, index }) {
+  const [requesting, setRequesting] = useState(false);
   const [requested, setRequested] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const { showToast } = useToast();
+  const pulseAnim = useRef(new Animated.Value(0)).current;
   const anim = useRef(new Animated.Value(0)).current;
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+
+  const isHost = room.creator?._id === userId || room.creator === userId;
   const isMember = room.members?.some(m => (m.user?._id || m.user) === userId);
   const hasPending = room.joinRequests?.some(r => (r.user?._id || r.user) === userId && r.status === 'pending');
-  const isFull = room.members?.length >= room.maxMembers;
+  const isFull = (room.members?.length || 0) >= (room.maxMembers || 6);
   const isLive = room.sessionStatus === 'active';
   const cnt = room.members?.length || 0;
   const cat = CATEGORIES.find(c => c.id === room.category) || CATEGORIES[4];
   const pct = Math.min(100, (cnt / (room.maxMembers || 6)) * 100);
+  const isPending = hasPending || requested;
+  const barColor = pct >= 90 ? '#EF4444' : pct >= 60 ? '#FF5C00' : '#10B981';
 
-  useEffect(() => { Animated.spring(anim, { toValue: 1, tension: 50, friction: 9, delay: index * 60, useNativeDriver: true }).start(); }, []);
+  useEffect(() => {
+    Animated.spring(anim, { toValue: 1, tension: 50, friction: 9, delay: index * 60, useNativeDriver: true }).start();
+    if (isLive) {
+      Animated.loop(Animated.sequence([
+        Animated.timing(pulseAnim, { toValue: 1, duration: 900, useNativeDriver: true }),
+        Animated.timing(pulseAnim, { toValue: 0, duration: 900, useNativeDriver: true }),
+      ])).start();
+    }
+  }, [isLive]);
 
-  const onPress = async () => {
-    if (isMember) { onEnter?.(room); return; }
-    if (hasPending || requested) { showToast('Request pending', 'info'); return; }
+  const handleEnter = () => { if (isMember) onEnter?.(room); };
+
+  const handleRequestJoin = async () => {
+    if (isPending) { showToast('Request already sent — waiting for host', 'info'); return; }
     if (isFull) { showToast('Room is full', 'warning'); return; }
-    setJoining(true);
-    try { await api.requestJoinRoom(room._id); setRequested(true); showToast('Join request sent!', 'success'); }
-    catch (e) { showToast(e.message || 'Failed', 'error'); }
-    setJoining(false);
+    setRequesting(true);
+    try {
+      await api.requestJoinRoom(room._id);
+      setRequested(true);
+      showToast('Request sent! Waiting for host 🎉', 'success');
+    } catch (e) { showToast(e.message || 'Failed', 'error'); }
+    setRequesting(false);
   };
 
-  const btn = isMember ? { bg: '#FF9F43', bc: '#FF9F43', c: '#FFFFFF', l: 'Enter' }
-    : (hasPending || requested) ? { bg: 'rgba(255,159,67,0.08)', bc: 'rgba(255,159,67,0.18)', c: '#FF9F43', l: 'Pending' }
-    : isFull ? { bg: 'rgba(138,133,149,0.08)', bc: 'rgba(138,133,149,0.12)', c: 'rgba(255,255,255,0.75)', l: 'Full' }
-    : { bg: '#FF9F43', bc: '#FF9F43', c: '#FFFFFF', l: 'Join' };
+  const handleJoin = async () => {
+    if (isFull) { showToast('Room is full', 'warning'); return; }
+    setRequesting(true);
+    try {
+      await api.joinRoom(room._id);
+      onEnter?.(room);
+    } catch (e) { showToast(e.message || 'Failed to join', 'error'); }
+    setRequesting(false);
+  };
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    try {
+      await api.deleteRoom(room._id);
+      // animate out then notify parent
+      Animated.timing(scaleAnim, { toValue: 0, duration: 250, useNativeDriver: true }).start(() => {
+        onDeleted?.(room._id);
+      });
+    } catch (e) {
+      showToast(e.message || 'Could not delete room', 'error');
+      setDeleting(false);
+    }
+  };
+
+  const drinkTypes = [];
+  (room.members || []).forEach(m => {
+    if (m.drinkSelection?.isReady && m.drinkSelection?.drinkType) {
+      const dt = DRINK_TYPES.find(d => d.id === m.drinkSelection.drinkType);
+      if (dt && !drinkTypes.find(x => x.id === dt.id)) drinkTypes.push(dt);
+    }
+  });
 
   return (
-    <Animated.View style={{ opacity: anim, transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [rs(20), 0] }) }] }}>
-      <View style={[S.roomCard, isLive && S.roomCardLive]}>
-        {isLive && <View style={S.roomLiveStrip} />}
-        <View style={S.roomCardInner}>
-          <View style={[S.roomAvatar, { borderColor: cat.c + '25' }]}>
-            <Text fontSize={rs(20)}>{cat.emoji}</Text>
-            {isLive && <View style={S.roomLiveDot} />}
-          </View>
-          <View style={{ flex: 1, marginLeft: rp(12) }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(5) }}>
-              <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700" numberOfLines={1} style={{ flexShrink: 1 }}>{room.name}</Text>
-              {room.isPrivate && <View style={S.roomPrivIcon}><Lock size={rs(8)} color="#FF9F43" /></View>}
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(5), marginTop: rp(6) }}>
-              {isLive && (
-                <View style={S.roomLivePill}>
-                  <View style={S.roomLiveDotSm} />
-                  <Text color="#FF9F43" fontSize={rf(8)} fontWeight="800" letterSpacing={0.5}>LIVE</Text>
-                </View>
-              )}
-              <View style={S.roomMetaPill}>
-                <Users size={rs(9)} color="rgba(255,255,255,0.75)" />
-                <Text color="rgba(255,255,255,0.75)" fontSize={rf(9)} fontWeight="600">{cnt}/{room.maxMembers || 6}</Text>
+    <Animated.View style={{
+      opacity: anim,
+      transform: [
+        { translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [rs(20), 0] }) },
+        { scale: scaleAnim },
+      ],
+      marginBottom: rp(12),
+    }}>
+      <View style={[S.rcCard, isLive && S.rcCardLive]}>
+
+        {/* ── Banner ── */}
+        <View style={S.rcBanner}>
+          {room.coverImage
+            ? <Image source={{ uri: room.coverImage }} style={S.rcBannerImg} />
+            : <View style={[S.rcBannerPlaceholder, { backgroundColor: cat.c + '18' }]}>
+                <Text style={{ fontSize: rs(40) }}>{cat.emoji}</Text>
               </View>
-              {room.creator?.firstName && (
-                <View style={[S.roomMetaPill, { backgroundColor: 'rgba(255,159,67,0.06)', borderColor: 'rgba(255,159,67,0.1)' }]}>
-                  <Crown size={rs(8)} color="#FF9F43" />
-                  <Text color="#FF9F43" fontSize={rf(9)} fontWeight="600" numberOfLines={1}>{room.creator.firstName}</Text>
+          }
+          <View style={S.rcBannerOverlay} />
+
+          {/* Status badge — top left */}
+          {isLive ? (
+            <View style={S.rcLiveBadge}>
+              <Animated.View style={[S.rcLiveDot, { opacity: pulseAnim.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }]} />
+              <Text style={S.rcLiveTxt}>LIVE NOW</Text>
+            </View>
+          ) : (
+            <View style={S.rcWaitBadge}>
+              <Clock size={rs(9)} color="rgba(255,255,255,0.75)" />
+              <Text style={S.rcWaitTxt}>Waiting</Text>
+            </View>
+          )}
+
+          {/* Top-right: private lock + host delete */}
+          <View style={{ position: 'absolute', top: rp(10), right: rp(10), flexDirection: 'row', gap: rp(6) }}>
+            {isHost && (
+              <TouchableOpacity activeOpacity={0.75} onPress={handleDelete} disabled={deleting} style={S.rcDeleteBtn}>
+                {deleting
+                  ? <Spinner size="small" color="#EF4444" />
+                  : <Trash2 size={rs(12)} color="#EF4444" />
+                }
+              </TouchableOpacity>
+            )}
+            {room.isPrivate && (
+              <View style={S.rcPrivBadge}>
+                <Lock size={rs(10)} color="#FFFFFF" />
+              </View>
+            )}
+          </View>
+
+          {/* Category chip — bottom left */}
+          <View style={[S.rcCatChip, { backgroundColor: cat.c + '30', borderColor: cat.c + '55' }]}>
+            <Text style={{ fontSize: rs(11) }}>{cat.emoji}</Text>
+            <Text style={[S.rcCatTxt, { color: cat.c }]}>{cat.label}</Text>
+          </View>
+
+          {/* Capacity chip — bottom right */}
+          <View style={S.rcCapChip}>
+            <Users size={rs(9)} color="rgba(255,255,255,0.7)" />
+            <Text style={S.rcCapTxt}>{cnt}/{room.maxMembers || 6}</Text>
+          </View>
+        </View>
+
+        {/* ── Body ── */}
+        <View style={S.rcBody}>
+          {/* Name */}
+          <Text style={S.rcName} numberOfLines={1}>{room.name}</Text>
+
+          {/* Host row */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(5), marginTop: rp(5) }}>
+            <View style={S.rcHostBadge}>
+              <Crown size={rs(9)} color="#FF5C00" />
+              <Text style={S.rcHost} numberOfLines={1}>
+                {room.creator?.firstName
+                  ? `${room.creator.firstName}${room.creator.lastName ? ' ' + room.creator.lastName : ''}`
+                  : 'Host'}
+              </Text>
+            </View>
+            {room.description ? (
+              <Text style={S.rcDesc} numberOfLines={1}>· {room.description}</Text>
+            ) : null}
+          </View>
+
+          {/* Drink pills */}
+          {drinkTypes.length > 0 && (
+            <View style={{ flexDirection: 'row', gap: rp(4), marginTop: rp(8), flexWrap: 'wrap' }}>
+              {drinkTypes.map(dt => (
+                <View key={dt.id} style={S.rcDrinkPill}>
+                  <Text style={{ fontSize: rs(10) }}>{dt.emoji}</Text>
+                  <Text style={[S.rcDrinkTxt, { color: dt.c }]}>{dt.label}</Text>
                 </View>
-              )}
+              ))}
+            </View>
+          )}
+
+          {/* Members + progress */}
+          <View style={{ marginTop: rp(10) }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: rp(6) }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(8) }}>
+                <MemberAvatars members={room.members || []} max={4} />
+                <Text style={S.rcMemberTxt}>{cnt} / {room.maxMembers || 6} members</Text>
+              </View>
+              <Text style={{ color: barColor, fontSize: rf(10), fontWeight: '800' }}>
+                {pct >= 100 ? 'Full' : `${Math.round(pct)}%`}
+              </Text>
+            </View>
+            <View style={S.rcBar}>
+              <View style={[S.rcBarFill, { width: `${pct}%`, backgroundColor: barColor }]} />
             </View>
           </View>
-          <TouchableOpacity activeOpacity={0.7} onPress={onPress}>
-            <View style={[S.roomBtn, { backgroundColor: btn.bg, borderColor: btn.bc }]}>
-              {joining ? <Spinner size="small" color="#FF9F43" /> : <Text color={btn.c} fontSize={rf(10)} fontWeight="800">{btn.l}</Text>}
-            </View>
-          </TouchableOpacity>
-        </View>
-        <View style={S.roomBar}>
-          <View style={[S.roomBarFill, { width: `${pct}%`, backgroundColor: isLive ? '#FF9F43' : '#FF9F43' }]} />
+
+          {/* ── Action row (icon buttons) ── */}
+          <View style={S.rcActions}>
+            {/* Main CTA */}
+            {isMember ? (
+              <TouchableOpacity activeOpacity={0.85} onPress={handleEnter} style={{ flex: 1 }}>
+                <View style={S.rcEnterBtn}>
+                  <Zap size={rs(15)} color="#FFFFFF" />
+                  <Text style={S.rcEnterTxt}>Enter Room</Text>
+                  <ChevronRight size={rs(14)} color="rgba(255,255,255,0.7)" />
+                </View>
+              </TouchableOpacity>
+            ) : (
+              /* Non-member CTA: icon-only button */
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={isLive ? handleRequestJoin : handleJoin}
+                disabled={requesting || isFull}
+                style={[S.rcIconActionBtn,
+                  isLive
+                    ? (isPending ? S.rcIconActionBtnPending : S.rcIconActionBtnRequest)
+                    : S.rcIconActionBtnJoin,
+                  isFull && { opacity: 0.4 },
+                ]}
+              >
+                {requesting ? (
+                  <Spinner size="small" color={isLive ? '#FF5C00' : '#FFFFFF'} />
+                ) : isPending ? (
+                  <Check size={rs(18)} color="#FF5C00" strokeWidth={2.5} />
+                ) : isFull ? (
+                  <Lock size={rs(18)} color="rgba(255,255,255,0.5)" />
+                ) : (
+                  <UserPlus size={rs(18)} color={isLive ? '#FF5C00' : '#FFFFFF'} strokeWidth={2} />
+                )}
+              </TouchableOpacity>
+            )}
+
+            {/* Share */}
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => { try { Share.share({ message: `Join "${room.name}" on Drink Buddy!${room.joinCode ? ` Code: ${room.joinCode}` : ''}` }); } catch {} }}
+              style={S.rcShareBtn}
+            >
+              <Share2 size={rs(16)} color="rgba(255,255,255,0.55)" />
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
     </Animated.View>
@@ -900,7 +1092,7 @@ function RoomCard({ room, userId, onEnter, index }) {
 }
 
 /* ═══════════════════════════════════════
-   ═══  HISTORY CARD - Modern Minimalistic
+   ═══  HISTORY CARD - Modern Dark Theme
    ═══════════════════════════════════════ */
 function HistoryCard({ room, isPrivate, onPress, index }) {
   const anim = useRef(new Animated.Value(0)).current;
@@ -923,17 +1115,17 @@ function HistoryCard({ room, isPrivate, onPress, index }) {
             <View style={{ flex: 1, marginLeft: rp(12) }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(4) }}>
                 <Text color="#FFFFFF" fontSize={rf(13)} fontWeight="700" numberOfLines={1} style={{ flexShrink: 1 }}>{room.name}</Text>
-                {isPrivate && <View style={S.histPriv}><Lock size={rs(7)} color="#FF9F43" /></View>}
+                {isPrivate && <View style={S.histPriv}><Lock size={rs(7)} color="#FF5C00" /></View>}
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(5), marginTop: rp(5) }}>
-                <View style={S.histMeta}><Users size={rs(8)} color="rgba(255,255,255,0.75)" /><Text color="rgba(255,255,255,0.75)" fontSize={rf(9)} fontWeight="600">{cnt}</Text></View>
+                <View style={S.histMeta}><Users size={rs(8)} color="rgba(255,255,255,0.5)" /><Text color="rgba(255,255,255,0.5)" fontSize={rf(9)} fontWeight="600">{cnt}</Text></View>
                 {dur && <View style={S.histMeta}><Timer size={rs(8)} color="#3B82F6" /><Text color="#3B82F6" fontSize={rf(9)} fontWeight="600">{dur}</Text></View>}
-                {room.creator?.firstName && <View style={S.histMeta}><Crown size={rs(8)} color="#FF9F43" /><Text color="#FF9F43" fontSize={rf(9)} fontWeight="600" numberOfLines={1}>{room.creator.firstName}</Text></View>}
+                {room.creator?.firstName && <View style={S.histMeta}><Crown size={rs(8)} color="#FF5C00" /><Text color="#FF5C00" fontSize={rf(9)} fontWeight="600" numberOfLines={1}>{room.creator.firstName}</Text></View>}
               </View>
             </View>
             <View style={{ alignItems: 'flex-end', gap: rp(5) }}>
-              <Text color="rgba(255,255,255,0.7)" fontSize={rf(9)} fontWeight="500">{timeAgo(room.sessionEndedAt || room.updatedAt)}</Text>
-              <View style={S.histArrow}><ChevronRight size={rs(11)} color="rgba(255,255,255,0.7)" /></View>
+              <Text color="rgba(255,255,255,0.4)" fontSize={rf(9)} fontWeight="500">{timeAgo(room.sessionEndedAt || room.updatedAt)}</Text>
+              <View style={S.histArrow}><ChevronRight size={rs(11)} color="rgba(255,255,255,0.5)" /></View>
             </View>
           </View>
         </View>
@@ -951,16 +1143,24 @@ export default function RoomCreateScreen({ onRoomCreated }) {
   const [tab, setTab] = useState('browse');
   const [histTab, setHistTab] = useState('public');
   const [name, setName] = useState('');
+  const [desc, setDesc] = useState('');
   const [size, setSize] = useState(null);
   const [cat, setCat] = useState('party');
   const [priv, setPriv] = useState(false);
+  const [isVoiceRoom, setIsVoiceRoom] = useState(false);
+  const [coverImageUri, setCoverImageUri] = useState(null);
+  const [coverImageUrl, setCoverImageUrl] = useState('');
+  const [uploadingCover, setUploadingCover] = useState(false);
   const [creating, setCreating] = useState(false);
   const [created, setCreated] = useState(null);
   const [allRooms, setAllRooms] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [roomSearch, setRoomSearch] = useState('');
+  const [browseFilter, setBrowseFilter] = useState('all'); // 'all' | 'live' | 'waiting'
   const [code, setCode] = useState('');
   const [joiningCode, setJoiningCode] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState(null);
+  const [maxMemberChip, setMaxMemberChip] = useState(10);
 
   const fadeIn = useRef(new Animated.Value(0)).current;
   const btnAnim = useRef(new Animated.Value(1)).current;
@@ -995,6 +1195,20 @@ export default function RoomCreateScreen({ onRoomCreated }) {
   const myRooms = allRooms.filter(r => r.members?.some(m => (m.user?._id || m.user) === user?._id));
   const privateHistory = myRooms.filter(r => r.isPrivate && r.sessionStatus === 'ended');
   const totalHistory = publicHistory.length + privateHistory.length;
+  const liveCount = publicActive.filter(r => r.sessionStatus === 'active').length;
+
+  const filteredRooms = publicActive.filter(r => {
+    const q = roomSearch.toLowerCase();
+    const matchSearch = !q ||
+      r.name?.toLowerCase().includes(q) ||
+      r.description?.toLowerCase().includes(q) ||
+      r.creator?.firstName?.toLowerCase().includes(q);
+    const matchFilter =
+      browseFilter === 'all' ? true :
+      browseFilter === 'live' ? r.sessionStatus === 'active' :
+      browseFilter === 'waiting' ? r.sessionStatus !== 'active' : true;
+    return matchSearch && matchFilter;
+  });
 
   const joinByCode = async () => {
     if (code.trim().length !== 6) { showToast('Enter 6-digit code', 'warning'); return; }
@@ -1012,17 +1226,63 @@ export default function RoomCreateScreen({ onRoomCreated }) {
     onRoomCreated({ id: rm._id, name: rm.name, size: rm.size, isPrivate: rm.isPrivate, joinCode: rm.joinCode, backendId: rm._id });
   };
 
+  const handleRoomDeleted = (roomId) => {
+    setAllRooms(prev => prev.filter(r => r._id !== roomId));
+  };
+
+  const pickCoverImage = async () => {
+    try {
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) { showToast('Gallery permission needed', 'warning'); return; }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [3, 2],
+        quality: 0.8,
+      });
+      if (!result.canceled && result.assets?.[0]) {
+        const uri = result.assets[0].uri;
+        setCoverImageUri(uri);
+        setCoverImageUrl('');
+        setUploadingCover(true);
+        try {
+          const url = await api.uploadRoomCover(uri);
+          setCoverImageUrl(url);
+          showToast('Cover uploaded!', 'success');
+        } catch (e) {
+          showToast(e.message || 'Upload failed', 'error');
+          setCoverImageUri(null);
+        }
+        setUploadingCover(false);
+      }
+    } catch (e) {
+      showToast('Could not open gallery', 'error');
+    }
+  };
+
   const create = async () => {
     if (!name.trim()) { showToast('Enter a room name', 'warning'); return; }
     if (!size) { showToast('Select room size', 'warning'); return; }
     const dup = allRooms.find(r => r.name.toLowerCase() === name.trim().toLowerCase() && r.sessionStatus !== 'ended');
     if (dup) { showToast(`"${dup.name}" already exists`, 'error'); return; }
+    if (uploadingCover) { showToast('Cover still uploading, please wait', 'warning'); return; }
     Animated.sequence([
       Animated.timing(btnAnim, { toValue: 0.93, duration: 80, useNativeDriver: true }),
       Animated.spring(btnAnim, { toValue: 1, tension: 200, friction: 8, useNativeDriver: true }),
     ]).start();
     setCreating(true);
-    try { const r = await api.createRoom({ name: name.trim(), size, isPrivate: priv, category: cat }); setCreated(r?.room || r); }
+    try {
+      const r = await api.createRoom({
+        name: name.trim(),
+        size,
+        isPrivate: priv,
+        category: cat,
+        description: desc.trim(),
+        coverImage: coverImageUrl,
+        isVoiceRoom,
+      });
+      setCreated(r?.room || r);
+    }
     catch (e) { showToast(e.message || 'Failed', 'error'); }
     setCreating(false);
   };
@@ -1047,34 +1307,42 @@ export default function RoomCreateScreen({ onRoomCreated }) {
       <Animated.View style={[S.header, { opacity: fadeIn }]}>
         <View style={S.headerLeft}>
           <View style={S.headerLogo}>
-            <Wine size={rs(22)} color="#FF9F43" />
+            <Wine size={rs(22)} color="#FF5C00" />
           </View>
           <View>
             <Text color="#FFFFFF" fontSize={rf(24)} fontWeight="800" letterSpacing={-0.5}>Rooms</Text>
-            <Text color="rgba(255,255,255,0.7)" fontSize={rf(11)} fontWeight="400" marginTop={rp(1)}>Drink together, anywhere</Text>
+            <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="400" marginTop={rp(1)}>Drink together, anywhere</Text>
           </View>
-        </View>
-        <View style={S.headerBadge}>
-          <Activity size={rs(13)} color="#FF9F43" />
-          <Text color="#FF9F43" fontSize={rf(14)} fontWeight="800">{publicActive.length}</Text>
         </View>
       </Animated.View>
 
-      {/* MAIN TABS - Modern Pill Design */}
+      {/* MAIN TABS - Pill Design */}
       <View style={S.tabBar}>
         <View style={S.tabTrack}>
           {[
-            { k: 'browse', l: 'Browse', I: Search },
+            { k: 'browse', l: 'All Rooms', I: Search },
             { k: 'history', l: 'History', I: History },
-            { k: 'create', l: 'Create', I: Plus },
+            { k: 'create', l: 'New Room', I: Plus },
           ].map(t => {
             const on = tab === t.k;
             return (
               <TouchableOpacity key={t.k} activeOpacity={0.7} onPress={() => switchTab(t.k)} style={{ flex: 1 }}>
-                <View style={[S.tabItem, on && S.tabItemOn]}>
-                  <t.I size={rs(14)} color={on ? '#FFFFFF' : 'rgba(255,255,255,0.5)'} />
-                  <Text color={on ? '#FFFFFF' : 'rgba(255,255,255,0.5)'} fontSize={rf(11)} fontWeight={on ? '800' : '600'}>{t.l}</Text>
-                </View>
+                {on ? (
+                  <LinearGradient
+                    colors={['#FF5C00', '#FF3D00']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={[S.tabItem, S.tabItemOn]}
+                  >
+                    <t.I size={rs(13)} color="#FFFFFF" />
+                    <Text color="#FFFFFF" fontSize={rf(11)} fontWeight="800">{t.l}</Text>
+                  </LinearGradient>
+                ) : (
+                  <View style={S.tabItem}>
+                    <t.I size={rs(13)} color="rgba(255,255,255,0.5)" />
+                    <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="600">{t.l}</Text>
+                  </View>
+                )}
               </TouchableOpacity>
             );
           })}
@@ -1083,18 +1351,18 @@ export default function RoomCreateScreen({ onRoomCreated }) {
 
       {/* CONTENT */}
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={S.content}
-        refreshControl={tab !== 'create' ? <RefreshControl refreshing={loading} onRefresh={load} tintColor="#FF9F43" /> : undefined}>
+        refreshControl={tab !== 'create' ? <RefreshControl refreshing={loading} onRefresh={load} tintColor="#FF5C00" /> : undefined}>
 
-        {/* BROWSE TAB - Modern Card Design */}
+        {/* BROWSE TAB */}
         {tab === 'browse' && (
           <>
             {/* Quick Stats Bar */}
             <View style={S.statsBar}>
               <View style={S.statItem}>
-                <View style={S.statIconWrap}><Activity size={rs(14)} color="#FF9F43" /></View>
+                <View style={S.statIconWrap}><Activity size={rs(14)} color="#FF5C00" /></View>
                 <View>
-                  <Text color="#FF9F43" fontSize={rf(16)} fontWeight="800">{publicActive.length}</Text>
-                  <Text color="rgba(255,255,255,0.6)" fontSize={rf(9)} fontWeight="600" letterSpacing={0.3}>ACTIVE</Text>
+                  <Text color="#FF5C00" fontSize={rf(16)} fontWeight="800">{publicActive.length}</Text>
+                  <Text color="rgba(255,255,255,0.5)" fontSize={rf(9)} fontWeight="600" letterSpacing={0.3}>ACTIVE</Text>
                 </View>
               </View>
               <View style={S.statDivider} />
@@ -1102,7 +1370,7 @@ export default function RoomCreateScreen({ onRoomCreated }) {
                 <View style={[S.statIconWrap, { backgroundColor: 'rgba(59,130,246,0.1)' }]}><Users size={rs(14)} color="#3B82F6" /></View>
                 <View>
                   <Text color="#3B82F6" fontSize={rf(16)} fontWeight="800">{allRooms.reduce((sum, r) => sum + (r.members?.length || 0), 0)}</Text>
-                  <Text color="rgba(255,255,255,0.6)" fontSize={rf(9)} fontWeight="600" letterSpacing={0.3}>MEMBERS</Text>
+                  <Text color="rgba(255,255,255,0.5)" fontSize={rf(9)} fontWeight="600" letterSpacing={0.3}>MEMBERS</Text>
                 </View>
               </View>
               <View style={S.statDivider} />
@@ -1110,25 +1378,25 @@ export default function RoomCreateScreen({ onRoomCreated }) {
                 <View style={[S.statIconWrap, { backgroundColor: 'rgba(168,85,247,0.1)' }]}><Sparkles size={rs(14)} color="#A855F7" /></View>
                 <View>
                   <Text color="#A855F7" fontSize={rf(16)} fontWeight="800">{totalHistory}</Text>
-                  <Text color="rgba(255,255,255,0.6)" fontSize={rf(9)} fontWeight="600" letterSpacing={0.3}>TOTAL</Text>
+                  <Text color="rgba(255,255,255,0.5)" fontSize={rf(9)} fontWeight="600" letterSpacing={0.3}>TOTAL</Text>
                 </View>
               </View>
             </View>
 
-            {/* Join by Code Card - Redesigned */}
+            {/* Join by Code Card */}
             <View style={S.joinCard}>
               <View style={S.joinCardHeader}>
                 <View style={S.joinCardIcon}><KeyRound size={rs(16)} color="#3B82F6" /></View>
                 <View style={{ flex: 1 }}>
                   <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700">Join with Code</Text>
-                  <Text color="rgba(255,255,255,0.6)" fontSize={rf(10)} fontWeight="400" marginTop={rp(1)}>Enter 6-digit room code</Text>
+                  <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="400" marginTop={rp(1)}>Enter 6-digit room code</Text>
                 </View>
               </View>
               <View style={S.joinRow}>
                 <View style={S.joinInputWrap}>
-                  <Hash size={rs(13)} color="rgba(255,255,255,0.6)" />
+                  <Hash size={rs(13)} color="rgba(255,255,255,0.4)" />
                   <TextInput
-                    placeholder="ABC123" placeholderTextColor="rgba(255,255,255,0.5)"
+                    placeholder="ABC123" placeholderTextColor="rgba(255,255,255,0.3)"
                     value={code} onChangeText={t => setCode(t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
                     maxLength={6} autoCapitalize="characters" style={S.joinInputText}
                   />
@@ -1147,70 +1415,129 @@ export default function RoomCreateScreen({ onRoomCreated }) {
               </View>
             </View>
 
-            {/* Section Header - Redesigned */}
+            {/* Search bar */}
+            <View style={S.searchBar}>
+              <Search size={rs(14)} color="rgba(255,255,255,0.4)" />
+              <TextInput
+                placeholder="Search rooms..."
+                placeholderTextColor="rgba(255,255,255,0.3)"
+                value={roomSearch}
+                onChangeText={setRoomSearch}
+                style={S.searchInput}
+              />
+              {roomSearch.length > 0 && (
+                <TouchableOpacity onPress={() => setRoomSearch('')} activeOpacity={0.7}>
+                  <X size={rs(14)} color="rgba(255,255,255,0.4)" />
+                </TouchableOpacity>
+              )}
+            </View>
+
+            {/* Filter chips */}
+            <View style={S.filterRow}>
+              {[
+                { k: 'all', l: 'All', count: publicActive.length },
+                { k: 'live', l: '🔴 Live', count: liveCount },
+                { k: 'waiting', l: '⏳ Waiting', count: publicActive.length - liveCount },
+              ].map(f => {
+                const on = browseFilter === f.k;
+                return (
+                  <TouchableOpacity key={f.k} activeOpacity={0.7} onPress={() => setBrowseFilter(f.k)}>
+                    <View style={[S.filterChip, on && S.filterChipOn]}>
+                      <Text style={[S.filterChipTxt, on && S.filterChipTxtOn]}>{f.l}</Text>
+                      {f.count > 0 && (
+                        <View style={[S.filterChipBadge, on && S.filterChipBadgeOn]}>
+                          <Text style={{ color: on ? '#FF5C00' : 'rgba(255,255,255,0.5)', fontSize: rf(9), fontWeight: '800' }}>{f.count}</Text>
+                        </View>
+                      )}
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {/* Section Header */}
             <View style={S.secHdr}>
               <View style={S.secLeft}>
-                <Globe size={rs(16)} color="#FF9F43" />
-                <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="800" letterSpacing={-0.2}>Public Rooms</Text>
+                <Globe size={rs(14)} color="#FF5C00" />
+                <Text color="#FFFFFF" fontSize={rf(13)} fontWeight="800" letterSpacing={-0.2}>
+                  {browseFilter === 'live' ? 'Live Rooms' : browseFilter === 'waiting' ? 'Waiting Rooms' : 'Public Rooms'}
+                </Text>
               </View>
-              {publicActive.length > 0 && (
+              {filteredRooms.length > 0 && (
                 <View style={S.secBadge}>
-                  <Text color="#FF9F43" fontSize={rf(10)} fontWeight="800">{publicActive.length}</Text>
+                  <Text color="#FF5C00" fontSize={rf(10)} fontWeight="800">{filteredRooms.length}</Text>
                 </View>
               )}
             </View>
 
             {loading ? (
               <View style={S.emptyState}>
-                <Spinner size="large" color="#FF9F43" />
-                <Text color="rgba(255,255,255,0.7)" fontSize={rf(11)} fontWeight="600" marginTop={rp(12)}>Finding rooms...</Text>
+                <Spinner size="large" color="#FF5C00" />
+                <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="600" marginTop={rp(12)}>Finding rooms...</Text>
               </View>
-            ) : publicActive.length === 0 ? (
+            ) : filteredRooms.length === 0 ? (
               <View style={S.emptyState}>
-                <View style={S.emptyCircle}><Wine size={rs(28)} color="rgba(255,255,255,0.6)" /></View>
-                <Text color="rgba(255,255,255,0.8)" fontSize={rf(15)} fontWeight="700" marginTop={rp(14)}>No Active Rooms</Text>
-                <Text color="rgba(255,255,255,0.6)" fontSize={rf(11)} fontWeight="400" marginTop={rp(5)} textAlign="center" lineHeight={rf(17)}>
-                  Be the first to create a room{'\n'}and start the party!
+                <View style={S.emptyCircle}><Wine size={rs(28)} color="rgba(255,255,255,0.4)" /></View>
+                <Text color="rgba(255,255,255,0.8)" fontSize={rf(15)} fontWeight="700" marginTop={rp(14)}>
+                  {roomSearch ? 'No rooms found' : 'No Active Rooms'}
                 </Text>
-                <TouchableOpacity activeOpacity={0.7} onPress={() => switchTab('create')} style={{ marginTop: rp(16) }}>
-                  <View style={S.emptyCreateBtn}>
-                    <Plus size={rs(13)} color="#FFFFFF" />
-                    <Text color="#FFFFFF" fontSize={rf(12)} fontWeight="700">Create Room</Text>
-                  </View>
-                </TouchableOpacity>
+                <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="400" marginTop={rp(5)} textAlign="center" lineHeight={rf(17)}>
+                  {roomSearch ? `No rooms match "${roomSearch}"` : 'Be the first to create a room\nand start the party!'}
+                </Text>
+                {!roomSearch && (
+                  <TouchableOpacity activeOpacity={0.7} onPress={() => switchTab('create')} style={{ marginTop: rp(16) }}>
+                    <View style={S.emptyCreateBtn}>
+                      <Plus size={rs(13)} color="#FFFFFF" />
+                      <Text color="#FFFFFF" fontSize={rf(12)} fontWeight="700">Create Room</Text>
+                    </View>
+                  </TouchableOpacity>
+                )}
               </View>
-            ) : publicActive.map((r, i) => <RoomCard key={r._id} room={r} userId={user?._id} onEnter={enterRoom} index={i} />)}
+            ) : filteredRooms.map((r, i) => <RoomCard key={r._id} room={r} userId={user?._id} onEnter={enterRoom} onDeleted={handleRoomDeleted} index={i} />)}
+
+            {/* Create Room CTA button */}
+            <TouchableOpacity activeOpacity={0.85} onPress={() => switchTab('create')} style={{ marginTop: rp(8) }}>
+              <LinearGradient
+                colors={['#FF5C00', '#FF3D00']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={S.browseCreateBtn}
+              >
+                <Plus size={rs(18)} color="#FFFFFF" />
+                <Text color="#FFFFFF" fontSize={rf(15)} fontWeight="800">+ Create Room</Text>
+              </LinearGradient>
+            </TouchableOpacity>
 
             <View style={S.infoCard}>
-              <Shield size={rs(12)} color="#FF9F43" />
-              <Text color="rgba(255,255,255,0.6)" fontSize={rf(10)} fontWeight="400" flex={1}>Rooms are safe spaces. Drink responsibly.</Text>
+              <Shield size={rs(12)} color="#FF5C00" />
+              <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="400" flex={1}>Rooms are safe spaces. Drink responsibly.</Text>
             </View>
           </>
         )}
 
-        {/* HISTORY TAB - Modern Card Design */}
+        {/* HISTORY TAB */}
         {tab === 'history' && (
           <>
-            {/* History Stats - Redesigned as Cards */}
+            {/* History Stats */}
             <View style={S.histStatsGrid}>
               <View style={[S.histStatCard, { flex: 1 }]}>
-                <View style={S.histStatIconWrap}><Globe size={rs(16)} color="#FF9F43" /></View>
+                <View style={S.histStatIconWrap}><Globe size={rs(16)} color="#FF5C00" /></View>
                 <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="800" marginTop={rp(8)}>{publicHistory.length}</Text>
-                <Text color="rgba(255,255,255,0.6)" fontSize={rf(9)} fontWeight="600" letterSpacing={0.5} marginTop={rp(2)}>PUBLIC</Text>
+                <Text color="rgba(255,255,255,0.5)" fontSize={rf(9)} fontWeight="600" letterSpacing={0.5} marginTop={rp(2)}>PUBLIC</Text>
               </View>
               <View style={[S.histStatCard, { flex: 1 }]}>
                 <View style={[S.histStatIconWrap, { backgroundColor: 'rgba(168,85,247,0.1)' }]}><Lock size={rs(16)} color="#A855F7" /></View>
                 <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="800" marginTop={rp(8)}>{privateHistory.length}</Text>
-                <Text color="rgba(255,255,255,0.6)" fontSize={rf(9)} fontWeight="600" letterSpacing={0.5} marginTop={rp(2)}>PRIVATE</Text>
+                <Text color="rgba(255,255,255,0.5)" fontSize={rf(9)} fontWeight="600" letterSpacing={0.5} marginTop={rp(2)}>PRIVATE</Text>
               </View>
               <View style={[S.histStatCard, { flex: 1 }]}>
                 <View style={[S.histStatIconWrap, { backgroundColor: 'rgba(34,197,94,0.1)' }]}><PartyPopper size={rs(16)} color="#22C55E" /></View>
                 <Text color="#FFFFFF" fontSize={rf(20)} fontWeight="800" marginTop={rp(8)}>{totalHistory}</Text>
-                <Text color="rgba(255,255,255,0.6)" fontSize={rf(9)} fontWeight="600" letterSpacing={0.5} marginTop={rp(2)}>TOTAL</Text>
+                <Text color="rgba(255,255,255,0.5)" fontSize={rf(9)} fontWeight="600" letterSpacing={0.5} marginTop={rp(2)}>TOTAL</Text>
               </View>
             </View>
 
-            {/* Filter Tabs - Redesigned */}
+            {/* Filter Tabs */}
             <View style={S.histTabBar}>
               <TouchableOpacity activeOpacity={0.7} onPress={() => switchHistTab('public')} style={{ flex: 1 }}>
                 <View style={[S.histTabItem, histTab === 'public' && S.histTabItemOn]}>
@@ -1218,7 +1545,7 @@ export default function RoomCreateScreen({ onRoomCreated }) {
                   <Text color={histTab === 'public' ? '#FFFFFF' : 'rgba(255,255,255,0.5)'} fontSize={rf(11)} fontWeight={histTab === 'public' ? '800' : '600'}>Public</Text>
                   {publicHistory.length > 0 && (
                     <View style={S.histTabBadge}>
-                      <Text style={{ color: histTab === 'public' ? '#FF9F43' : 'rgba(255,255,255,0.5)', fontSize: rf(9), fontWeight: '700' }}>{publicHistory.length}</Text>
+                      <Text style={{ color: histTab === 'public' ? '#FF5C00' : 'rgba(255,255,255,0.5)', fontSize: rf(9), fontWeight: '700' }}>{publicHistory.length}</Text>
                     </View>
                   )}
                 </View>
@@ -1229,7 +1556,7 @@ export default function RoomCreateScreen({ onRoomCreated }) {
                   <Text color={histTab === 'private' ? '#FFFFFF' : 'rgba(255,255,255,0.5)'} fontSize={rf(11)} fontWeight={histTab === 'private' ? '800' : '600'}>Private</Text>
                   {privateHistory.length > 0 && (
                     <View style={S.histTabBadge}>
-                      <Text style={{ color: histTab === 'private' ? '#FF9F43' : 'rgba(255,255,255,0.5)', fontSize: rf(9), fontWeight: '700' }}>{privateHistory.length}</Text>
+                      <Text style={{ color: histTab === 'private' ? '#FF5C00' : 'rgba(255,255,255,0.5)', fontSize: rf(9), fontWeight: '700' }}>{privateHistory.length}</Text>
                     </View>
                   )}
                 </View>
@@ -1240,12 +1567,12 @@ export default function RoomCreateScreen({ onRoomCreated }) {
             {histTab === 'public' && (
               <>
                 {loading ? (
-                  <View style={S.emptyMini}><Spinner size="small" color="#FF9F43" /><Text color="rgba(255,255,255,0.7)" fontSize={rf(11)} fontWeight="500">Loading...</Text></View>
+                  <View style={S.emptyMini}><Spinner size="small" color="#FF5C00" /><Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="500">Loading...</Text></View>
                 ) : publicHistory.length === 0 ? (
                   <View style={S.emptyMini}>
-                    <View style={S.emptyMiniIcon}><Globe size={rs(24)} color="rgba(255,255,255,0.7)" /></View>
-                    <Text color="rgba(255,255,255,0.75)" fontSize={rf(14)} fontWeight="700" marginTop={rp(12)}>No public sessions yet</Text>
-                    <Text color="rgba(255,255,255,0.7)" fontSize={rf(11)} fontWeight="400" marginTop={rp(4)}>Join a room and complete a session</Text>
+                    <View style={S.emptyMiniIcon}><Globe size={rs(24)} color="rgba(255,255,255,0.4)" /></View>
+                    <Text color="rgba(255,255,255,0.7)" fontSize={rf(14)} fontWeight="700" marginTop={rp(12)}>No public sessions yet</Text>
+                    <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)} fontWeight="400" marginTop={rp(4)}>Join a room and complete a session</Text>
                   </View>
                 ) : publicHistory.map((r, i) => <HistoryCard key={r._id} room={r} isPrivate={false} onPress={setSelectedRoom} index={i} />)}
               </>
@@ -1255,141 +1582,179 @@ export default function RoomCreateScreen({ onRoomCreated }) {
             {histTab === 'private' && (
               <>
                 {loading ? (
-                  <View style={S.emptyMini}><Spinner size="small" color="#FF9F43" /></View>
+                  <View style={S.emptyMini}><Spinner size="small" color="#FF5C00" /></View>
                 ) : privateHistory.length === 0 ? (
                   <View style={S.emptyMini}>
-                    <View style={[S.emptyMiniIcon, { backgroundColor: 'rgba(255,159,67,0.06)' }]}><Lock size={rs(24)} color="rgba(255,255,255,0.7)" /></View>
-                    <Text color="rgba(255,255,255,0.75)" fontSize={rf(14)} fontWeight="700" marginTop={rp(12)}>No private sessions yet</Text>
-                    <Text color="rgba(255,255,255,0.7)" fontSize={rf(11)} fontWeight="400" marginTop={rp(4)}>Create a private room with a join code</Text>
+                    <View style={[S.emptyMiniIcon, { backgroundColor: 'rgba(255,159,67,0.06)' }]}><Lock size={rs(24)} color="rgba(255,255,255,0.4)" /></View>
+                    <Text color="rgba(255,255,255,0.7)" fontSize={rf(14)} fontWeight="700" marginTop={rp(12)}>No private sessions yet</Text>
+                    <Text color="rgba(255,255,255,0.4)" fontSize={rf(11)} fontWeight="400" marginTop={rp(4)}>Create a private room with a join code</Text>
                   </View>
                 ) : privateHistory.map((r, i) => <HistoryCard key={r._id} room={r} isPrivate={true} onPress={setSelectedRoom} index={i} />)}
               </>
             )}
 
             <View style={S.infoCard}>
-              <Shield size={rs(13)} color="#FF9F43" />
-              <Text color="rgba(255,255,255,0.7)" fontSize={rf(11)} fontWeight="400" flex={1}>Your room history is private and only visible to you.</Text>
+              <Shield size={rs(13)} color="#FF5C00" />
+              <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="400" flex={1}>Your room history is private and only visible to you.</Text>
             </View>
           </>
         )}
 
-        {/* CREATE TAB - Modern Card Design */}
+        {/* CREATE TAB */}
         {tab === 'create' && (
           <>
-            {/* Progress Indicator */}
-            <View style={S.createProgress}>
-              <View style={[S.progressStep, name.trim() && S.progressStepDone]}>
-                <View style={S.progressDot}>{name.trim() ? <Check size={rs(10)} color="#FFFFFF" /> : <Text color="rgba(255,255,255,0.6)" fontSize={rf(10)} fontWeight="800">1</Text>}</View>
-                <Text color={name.trim() ? '#FF9F43' : 'rgba(255,255,255,0.6)'} fontSize={rf(9)} fontWeight="700" marginTop={rp(4)}>NAME</Text>
-              </View>
-              <View style={S.progressLine} />
-              <View style={[S.progressStep, size && S.progressStepDone]}>
-                <View style={S.progressDot}>{size ? <Check size={rs(10)} color="#FFFFFF" /> : <Text color="rgba(255,255,255,0.6)" fontSize={rf(10)} fontWeight="800">2</Text>}</View>
-                <Text color={size ? '#FF9F43' : 'rgba(255,255,255,0.6)'} fontSize={rf(9)} fontWeight="700" marginTop={rp(4)}>SIZE</Text>
-              </View>
-              <View style={S.progressLine} />
-              <View style={[S.progressStep, ready && S.progressStepDone]}>
-                <View style={S.progressDot}>{ready ? <Check size={rs(10)} color="#FFFFFF" /> : <Text color="rgba(255,255,255,0.6)" fontSize={rf(10)} fontWeight="800">3</Text>}</View>
-                <Text color={ready ? '#FF9F43' : 'rgba(255,255,255,0.6)'} fontSize={rf(9)} fontWeight="700" marginTop={rp(4)}>READY</Text>
-              </View>
-            </View>
-            <View style={S.createHero}>
-              <View style={S.createHeroGlow} />
-              <View style={S.createHeroIcon}><Rocket size={rs(20)} color="#FF9F43" /></View>
-              <Text color="#FFFFFF" fontSize={rf(17)} fontWeight="800" marginTop={rp(10)} letterSpacing={-0.3}>Create a Room</Text>
-              <Text color="rgba(255,255,255,0.7)" fontSize={rf(11)} fontWeight="400" marginTop={rp(3)}>Set up your perfect session</Text>
-            </View>
+            {/* Upload Cover */}
+            <TouchableOpacity activeOpacity={0.75} onPress={pickCoverImage} style={S.uploadCoverWrap}>
+              {coverImageUri ? (
+                <View style={S.uploadCoverCircle}>
+                  <Image source={{ uri: coverImageUri }} style={{ width: '100%', height: '100%', borderRadius: rs(50) }} resizeMode="cover" />
+                  {uploadingCover && (
+                    <View style={[StyleSheet.absoluteFill, { borderRadius: rs(50), backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' }]}>
+                      <Spinner size="small" color="#FF5C00" />
+                    </View>
+                  )}
+                  {!uploadingCover && coverImageUrl && (
+                    <View style={{ position: 'absolute', bottom: rs(2), right: rs(2), width: rs(22), height: rs(22), borderRadius: rs(11), backgroundColor: '#FF5C00', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#0E0E0E' }}>
+                      <Check size={rs(10)} color="#FFFFFF" />
+                    </View>
+                  )}
+                </View>
+              ) : (
+                <View style={S.uploadCoverCircle}>
+                  <Camera size={rs(28)} color="rgba(255,255,255,0.5)" />
+                </View>
+              )}
+              <Text color={coverImageUri ? '#FF5C00' : 'rgba(255,255,255,0.5)'} fontSize={rf(12)} fontWeight="600" marginTop={rp(8)}>
+                {uploadingCover ? 'Uploading...' : coverImageUrl ? 'Cover Added ✓' : 'Upload Cover'}
+              </Text>
+              {!coverImageUri && (
+                <Text color="rgba(255,255,255,0.3)" fontSize={rf(10)} fontWeight="400" marginTop={rp(3)}>Tap to add a cover photo</Text>
+              )}
+            </TouchableOpacity>
 
             {/* Room Name */}
-            <View style={S.formCard}>
-              <View style={S.formLabel}>
-                <View style={[S.formLabelIcon, { backgroundColor: 'rgba(255,159,67,0.08)' }]}><Tag size={rs(12)} color="#FF9F43" /></View>
-                <Text color="#FFFFFF" fontSize={rf(13)} fontWeight="700" flex={1}>Room Name</Text>
-                <View style={S.formCounter}>
-                  <Text color={name.length > 40 ? '#EF4444' : 'rgba(255,255,255,0.7)'} fontSize={rf(9)} fontWeight="600">{name.length}/50</Text>
-                </View>
-              </View>
+            <View style={S.createFieldGroup}>
+              <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="700" letterSpacing={1.2} style={{ textTransform: 'uppercase' }} marginBottom={rp(8)}>Room Name</Text>
               <View style={S.formInput}>
                 <TextInput
-                  placeholder="Friday Night Vibes..." placeholderTextColor="rgba(255,255,255,0.6)"
+                  placeholder="Enter room name" placeholderTextColor="rgba(255,255,255,0.3)"
                   value={name} onChangeText={t => t.length <= 50 && setName(t)}
                   maxLength={50} style={S.formInputText}
                 />
-                {name.length > 0 && <View style={S.formInputCheck}><Check size={rs(9)} color="#FF9F43" /></View>}
+                {name.length > 0 && <View style={S.formInputCheck}><Check size={rs(9)} color="#FF5C00" /></View>}
               </View>
             </View>
 
-            {/* Vibe / Category */}
-            <View style={S.formCard}>
-              <View style={S.formLabel}>
-                <View style={[S.formLabelIcon, { backgroundColor: 'rgba(255,159,67,0.08)' }]}><Sparkles size={rs(12)} color="#FF9F43" /></View>
-                <Text color="#FFFFFF" fontSize={rf(13)} fontWeight="700">Vibe</Text>
-              </View>
-              <View style={S.catGrid}>
-                {CATEGORIES.map(c => {
-                  const on = cat === c.id;
-                  return (
-                    <TouchableOpacity key={c.id} activeOpacity={0.7} onPress={() => setCat(c.id)}>
-                      <View style={[S.catPill, on && { backgroundColor: `${c.c}12`, borderColor: `${c.c}30` }]}>
-                        <Text fontSize={rf(15)}>{c.emoji}</Text>
-                        <Text color={on ? c.c : 'rgba(255,255,255,0.75)'} fontSize={rf(11)} fontWeight={on ? '700' : '500'}>{c.label}</Text>
-                      </View>
-                    </TouchableOpacity>
-                  );
-                })}
+            {/* Description */}
+            <View style={S.createFieldGroup}>
+              <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="700" letterSpacing={1.2} style={{ textTransform: 'uppercase' }} marginBottom={rp(8)}>Description</Text>
+              <View style={[S.formInput, S.formInputMultiline]}>
+                <TextInput
+                  placeholder="Tell people about your room" placeholderTextColor="rgba(255,255,255,0.3)"
+                  value={desc} onChangeText={setDesc}
+                  multiline numberOfLines={3}
+                  style={[S.formInputText, { height: rs(72), textAlignVertical: 'top', paddingTop: rp(4) }]}
+                />
               </View>
             </View>
 
-            {/* Room Size */}
-            <View style={S.formCard}>
-              <View style={S.formLabel}>
-                <View style={[S.formLabelIcon, { backgroundColor: 'rgba(59,130,246,0.08)' }]}><Users size={rs(12)} color="#3B82F6" /></View>
-                <Text color="#FFFFFF" fontSize={rf(13)} fontWeight="700">Room Size</Text>
-              </View>
-              <View style={{ flexDirection: 'row', gap: rp(8) }}>
-                {SIZES.map(s => {
-                  const on = size === s.id;
-                  return (
-                    <TouchableOpacity key={s.id} activeOpacity={0.7} onPress={() => setSize(s.id)} style={{ flex: 1 }}>
-                      <View style={[S.sizeCard, on && S.sizeCardOn]}>
-                        {s.hot && <View style={S.sizeHot}><Star size={rs(9)} color="#FF9F43" /></View>}
-                        {on && <View style={S.sizeCheck}><Check size={rs(10)} color="#FFFFFF" /></View>}
-                        <Text fontSize={rs(24)}>{s.emoji}</Text>
-                        <Text color={on ? '#FFFFFF' : 'rgba(255,255,255,0.75)'} fontSize={rf(12)} fontWeight="800" marginTop={rp(5)}>{s.label}</Text>
-                        <Text color={on ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.7)'} fontSize={rf(9)} fontWeight="500">{s.sub}</Text>
-                      </View>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-
-            {/* Privacy toggle */}
-            <View style={S.formCard}>
-              <TouchableOpacity activeOpacity={0.7} onPress={() => setPriv(!priv)}>
-                <View style={S.privRow}>
-                  <View style={[S.privIconWrap, priv ? { backgroundColor: 'rgba(255,159,67,0.08)' } : { backgroundColor: 'rgba(255,159,67,0.08)' }]}>
-                    {priv ? <Lock size={rs(18)} color="#FF9F43" /> : <Globe size={rs(18)} color="#FF9F43" />}
+            {/* Privacy */}
+            <View style={S.createFieldGroup}>
+              <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="700" letterSpacing={1.2} style={{ textTransform: 'uppercase' }} marginBottom={rp(8)}>Privacy</Text>
+              <View style={S.privCard}>
+                {/* Public row */}
+                <TouchableOpacity activeOpacity={0.7} onPress={() => setPriv(false)}>
+                  <View style={S.privOptionRow}>
+                    <View style={[S.privRadio, !priv && S.privRadioOn]}>
+                      {!priv && <View style={S.privRadioDot} />}
+                    </View>
+                    <View style={{ flex: 1, marginLeft: rp(12) }}>
+                      <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700">Public</Text>
+                      <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="400" marginTop={rp(2)}>Anyone can join</Text>
+                    </View>
+                    <ChevronRight size={rs(16)} color="rgba(255,255,255,0.3)" />
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700">{priv ? 'Private Room' : 'Public Room'}</Text>
-                    <Text color="rgba(255,255,255,0.7)" fontSize={rf(9)} fontWeight="400" marginTop={rp(2)}>{priv ? 'Only join code holders can enter' : 'Anyone can request to join'}</Text>
+                </TouchableOpacity>
+                <View style={S.privDivider} />
+                {/* Private row */}
+                <TouchableOpacity activeOpacity={0.7} onPress={() => setPriv(true)}>
+                  <View style={S.privOptionRow}>
+                    <View style={[S.privRadio, priv && S.privRadioOn]}>
+                      {priv && <View style={S.privRadioDot} />}
+                    </View>
+                    <View style={{ flex: 1, marginLeft: rp(12) }}>
+                      <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700">Private</Text>
+                      <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="400" marginTop={rp(2)}>Only with invite code</Text>
+                    </View>
+                    <ChevronRight size={rs(16)} color="rgba(255,255,255,0.3)" />
                   </View>
-                  <View style={[S.toggle, priv && S.toggleOn]}><View style={[S.toggleKnob, priv && S.toggleKnobOn]} /></View>
-                </View>
+                </TouchableOpacity>
+                {priv && (
+                  <View style={S.privHint}>
+                    <KeyRound size={rs(9)} color="#FF5C00" />
+                    <Text color="rgba(255,255,255,0.6)" fontSize={rf(9)} fontWeight="400" flex={1}>A unique 6-digit join code will be generated</Text>
+                  </View>
+                )}
+              </View>
+            </View>
+
+            {/* Voice Room Toggle */}
+            <View style={S.createFieldGroup}>
+              <TouchableOpacity activeOpacity={0.75} onPress={() => setIsVoiceRoom(v => !v)}>
+                <LinearGradient
+                  colors={isVoiceRoom ? ['rgba(255,92,0,0.12)', 'rgba(255,61,0,0.06)'] : ['rgba(255,255,255,0.03)', 'rgba(255,255,255,0.01)']}
+                  style={S.voiceRoomRow}
+                >
+                  <View style={[S.voiceRoomIconWrap, isVoiceRoom && { backgroundColor: 'rgba(255,92,0,0.18)' }]}>
+                    <Mic size={rs(18)} color={isVoiceRoom ? '#FF5C00' : 'rgba(255,255,255,0.4)'} strokeWidth={2.5} />
+                  </View>
+                  <View style={{ flex: 1, marginLeft: rp(14) }}>
+                    <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="700">Voice Meeting Room</Text>
+                    <Text color="rgba(255,255,255,0.45)" fontSize={rf(11)} fontWeight="400" marginTop={rp(2)}>All members connect with voice when they join</Text>
+                  </View>
+                  <View style={[S.voiceRoomToggle, isVoiceRoom && S.voiceRoomToggleOn]}>
+                    <View style={[S.voiceRoomThumb, isVoiceRoom && S.voiceRoomThumbOn]} />
+                  </View>
+                </LinearGradient>
               </TouchableOpacity>
-              {priv && (
-                <View style={S.privHint}>
-                  <KeyRound size={rs(9)} color="#FF9F43" />
-                  <Text color="rgba(255,255,255,0.75)" fontSize={rf(9)} fontWeight="400" flex={1}>A unique 6-digit join code will be generated</Text>
+              {isVoiceRoom && (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(6), marginTop: rp(8), paddingHorizontal: rp(4) }}>
+                  <Volume2 size={rs(10)} color="#FF5C00" />
+                  <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="400">Members will need to grant mic permission when they join</Text>
                 </View>
               )}
             </View>
 
+            {/* Max Members */}
+            <View style={S.createFieldGroup}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: rp(12) }}>
+                <Text color="rgba(255,255,255,0.5)" fontSize={rf(10)} fontWeight="700" letterSpacing={1.2} style={{ textTransform: 'uppercase' }}>Max Members</Text>
+                <Text color="#FF5C00" fontSize={rf(16)} fontWeight="800">{maxMemberChip}</Text>
+              </View>
+              <View style={S.memberChipsRow}>
+                {MAX_MEMBER_CHIPS.map(num => {
+                  const on = maxMemberChip === num;
+                  const closest = SIZES.reduce((prev, curr) => Math.abs(curr.max - num) < Math.abs(prev.max - num) ? curr : prev);
+                  return (
+                    <TouchableOpacity key={num} activeOpacity={0.7} onPress={() => { setMaxMemberChip(num); setSize(closest.id); }}>
+                      <View style={[S.memberChip, on && S.memberChipOn]}>
+                        <Text color={on ? '#FFFFFF' : 'rgba(255,255,255,0.6)'} fontSize={rf(13)} fontWeight={on ? '800' : '600'}>{num}</Text>
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+
             {/* Create Button */}
-            <Animated.View style={{ transform: [{ scale: btnAnim }], marginTop: rp(10) }}>
+            <Animated.View style={{ transform: [{ scale: btnAnim }], marginTop: rp(16), marginBottom: rp(8) }}>
               <TouchableOpacity activeOpacity={0.8} onPress={create} disabled={!ready || creating}>
-                <View style={[S.createBtn, (!ready || creating) && { opacity: 0.3 }]}>
+                <LinearGradient
+                  colors={['#FF5C00', '#FF3D00']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={[S.createBtn, (!ready || creating) && { opacity: 0.4 }]}
+                >
                   {creating ? <Spinner size="small" color="#FFFFFF" /> : (
                     <>
                       <Rocket size={rs(16)} color="#FFFFFF" />
@@ -1397,12 +1762,12 @@ export default function RoomCreateScreen({ onRoomCreated }) {
                       <ArrowRight size={rs(15)} color="#FFFFFF" />
                     </>
                   )}
-                </View>
+                </LinearGradient>
               </TouchableOpacity>
             </Animated.View>
             <View style={S.createTip}>
-              <Activity size={rs(10)} color="rgba(255,255,255,0.7)" />
-              <Text color="rgba(255,255,255,0.7)" fontSize={rf(9)} fontWeight="400" flex={1}>All members must pick their drink before the host can start</Text>
+              <Activity size={rs(10)} color="rgba(255,255,255,0.4)" />
+              <Text color="rgba(255,255,255,0.4)" fontSize={rf(9)} fontWeight="400" flex={1}>All members must pick their drink before the host can start</Text>
             </View>
           </>
         )}
@@ -1415,15 +1780,15 @@ export default function RoomCreateScreen({ onRoomCreated }) {
    ═══  MAIN STYLES
    ═══════════════════════════════════════ */
 const S = StyleSheet.create({
-  root: { flex: 1, overflow: 'hidden' },
+  root: { backgroundColor: '#0E0E0E', flex: 1, overflow: 'hidden' },
 
-  /* Header - Modern Minimalistic */
+  /* Header */
   header: {
     paddingTop: safeTop + rp(10), paddingBottom: rp(12), paddingHorizontal: rp(18),
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     backgroundColor: 'transparent',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.1)',
+    borderBottomColor: 'rgba(255,255,255,0.07)',
   },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: rp(12) },
   headerLogo: {
@@ -1431,56 +1796,52 @@ const S = StyleSheet.create({
     backgroundColor: 'rgba(255,159,67,0.08)', alignItems: 'center', justifyContent: 'center',
     borderWidth: 1, borderColor: 'rgba(255,159,67,0.1)',
   },
-  headerBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: rp(5),
-    backgroundColor: 'rgba(255,159,67,0.08)', borderRadius: rs(12),
-    paddingHorizontal: rp(12), paddingVertical: rp(10),
-    borderWidth: 1, borderColor: 'rgba(255,159,67,0.12)',
+  headerSearchBtn: {
+    width: rs(44), height: rs(44), borderRadius: rs(22),
+    backgroundColor: '#1A1A1A', alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
   },
 
-  /* Tab Bar - Modern Pill/Segmented Control Design */
-  tabBar: { 
-    paddingHorizontal: rp(18), 
-    paddingTop: rp(12), 
-    paddingBottom: rp(12), 
+  /* Tab Bar - Pill Design */
+  tabBar: {
+    paddingHorizontal: rp(18),
+    paddingTop: rp(12),
+    paddingBottom: rp(12),
     backgroundColor: 'transparent',
   },
   tabTrack: {
-    flexDirection: 'row', 
-    backgroundColor: 'rgba(26,29,41,0.6)', 
-    borderRadius: rs(14),
+    flexDirection: 'row',
+    backgroundColor: '#1A1A1A',
+    borderRadius: rs(999),
     padding: rp(4),
     gap: rp(4),
-    borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
   },
   tabSlider: { display: 'none' },
   tabItem: {
-    height: rs(42), 
-    borderRadius: rs(12), 
+    height: rs(40),
+    borderRadius: rs(999),
     flexDirection: 'row',
-    alignItems: 'center', 
-    justifyContent: 'center', 
-    gap: rp(6),
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: rp(5),
     backgroundColor: 'transparent',
   },
-  tabItemOn: { 
-    backgroundColor: 'rgba(255,159,67,0.2)',
+  tabItemOn: {
+    borderRadius: rs(999),
   },
   tabItemUnderline: { display: 'none' },
 
-  content: { paddingHorizontal: rp(18), paddingTop: rp(12), paddingBottom: safeBottom + rp(24) },
+  content: { paddingHorizontal: rp(18), paddingTop: rp(12), paddingBottom: safeBottom + rp(80) },
 
-  /* Stats Bar - Browse Tab */
+  /* Stats Bar */
   statsBar: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: '#111111',
     borderRadius: rs(14),
     padding: rp(14),
     marginBottom: rp(12),
     borderWidth: 1,
-    borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(255,255,255,0.05)',
   },
   statItem: {
     flex: 1,
@@ -1496,7 +1857,7 @@ const S = StyleSheet.create({
   statDivider: {
     width: 1,
     height: '100%',
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: 'rgba(255,255,255,0.07)',
     marginHorizontal: rp(8),
   },
 
@@ -1507,13 +1868,12 @@ const S = StyleSheet.create({
     marginBottom: rp(12),
   },
   histStatCard: {
-    backgroundColor: 'rgba(26,29,41,0.6)',
+    backgroundColor: '#111111',
     borderRadius: rs(14),
     padding: rp(14),
     alignItems: 'center',
     borderWidth: 1,
-    borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(255,255,255,0.05)',
   },
   histStatIconWrap: {
     width: rs(40), height: rs(40), borderRadius: rs(12),
@@ -1521,45 +1881,13 @@ const S = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
 
-  /* Create Progress Indicator */
-  createProgress: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(26,29,41,0.6)',
-    borderRadius: rs(14),
-    padding: rp(16),
-    marginBottom: rp(12),
-    borderWidth: 1,
-    borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.15)',
-  },
-  progressStep: {
-    alignItems: 'center',
-  },
-  progressStepDone: {},
-  progressDot: {
-    width: rs(32), height: rs(32), borderRadius: rs(16),
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    alignItems: 'center', justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.2)',
-  },
-  progressLine: {
-    flex: 1,
-    height: 2,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    marginHorizontal: rp(8),
-  },
-
-  /* Join Card - Modern Minimalistic */
+  /* Join Card */
   joinCard: {
-    backgroundColor: 'rgba(26,29,41,0.6)', paddingHorizontal: rp(16), paddingVertical: rp(14),
+    backgroundColor: '#111111', paddingHorizontal: rp(16), paddingVertical: rp(14),
     borderRadius: rs(14),
     marginBottom: rp(12),
     borderWidth: 1,
-    borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(255,255,255,0.05)',
     overflow: 'hidden',
   },
   joinGlow: { display: 'none' },
@@ -1571,8 +1899,8 @@ const S = StyleSheet.create({
   joinRow: { flexDirection: 'row', gap: rp(8) },
   joinInputWrap: {
     flex: 1, flexDirection: 'row', alignItems: 'center', gap: rp(8),
-    backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: rs(12), paddingHorizontal: rp(14), height: rs(44),
-    borderWidth: 1, borderColor: 'rgba(255,159,67,0.15)',
+    backgroundColor: '#1A1A1A', borderRadius: rs(12), paddingHorizontal: rp(14), height: rs(44),
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
   },
   joinInputText: { flex: 1, color: '#FFFFFF', fontSize: rf(13), fontWeight: '700', letterSpacing: rs(2) },
   joinCheck: {
@@ -1581,10 +1909,39 @@ const S = StyleSheet.create({
   },
   joinGoBtn: {
     height: rs(44), paddingHorizontal: rp(18), borderRadius: rs(12),
-    backgroundColor: '#FF9F43', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: rp(6),
+    backgroundColor: '#FF5C00', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: rp(6),
   },
 
-  secHdr: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 0, paddingVertical: rp(12), marginBottom: rp(10) },
+  /* Search + Filter */
+  searchBar: {
+    flexDirection: 'row', alignItems: 'center', gap: rp(8),
+    backgroundColor: '#1A1A1A', borderRadius: rs(12),
+    paddingHorizontal: rp(14), height: rs(44),
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+    marginBottom: rp(10),
+  },
+  searchInput: { flex: 1, color: '#FFFFFF', fontSize: rf(13), fontWeight: '500' },
+  filterRow: { flexDirection: 'row', gap: rp(8), marginBottom: rp(12) },
+  filterChip: {
+    flexDirection: 'row', alignItems: 'center', gap: rp(5),
+    backgroundColor: '#1A1A1A', borderRadius: rs(999),
+    paddingHorizontal: rp(12), paddingVertical: rp(7),
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)',
+  },
+  filterChipOn: {
+    backgroundColor: 'rgba(255,92,0,0.12)',
+    borderColor: 'rgba(255,92,0,0.35)',
+  },
+  filterChipTxt: { color: 'rgba(255,255,255,0.55)', fontSize: rf(11), fontWeight: '700' },
+  filterChipTxtOn: { color: '#FF5C00' },
+  filterChipBadge: {
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderRadius: rs(6), minWidth: rs(18), height: rs(18),
+    alignItems: 'center', justifyContent: 'center', paddingHorizontal: rp(3),
+  },
+  filterChipBadgeOn: { backgroundColor: 'rgba(255,92,0,0.1)' },
+
+  secHdr: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 0, paddingVertical: rp(10), marginBottom: rp(8) },
   secLeft: { flexDirection: 'row', alignItems: 'center', gap: rp(8) },
   secIcon: { width: rs(28), height: rs(28), borderRadius: rs(10), alignItems: 'center', justifyContent: 'center' },
   secBadge: {
@@ -1597,94 +1954,201 @@ const S = StyleSheet.create({
   emptyState: { alignItems: 'center', paddingVertical: rp(40), paddingHorizontal: rp(18) },
   emptyCircle: {
     width: rs(72), height: rs(72), borderRadius: rs(18),
-    backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.04)', alignItems: 'center', justifyContent: 'center',
   },
   emptyCreateBtn: {
     flexDirection: 'row', alignItems: 'center', gap: rp(8),
-    backgroundColor: '#FF9F43', borderRadius: rs(12),
+    backgroundColor: '#FF5C00', borderRadius: rs(12),
     paddingHorizontal: rp(20), paddingVertical: rp(12),
   },
   emptyMini: { alignItems: 'center', paddingVertical: rp(32), gap: rp(6), paddingHorizontal: rp(18) },
   emptyMiniIcon: {
     width: rs(52), height: rs(52), borderRadius: rs(16),
-    backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center', marginBottom: rp(4),
+    backgroundColor: 'rgba(255,255,255,0.04)', alignItems: 'center', justifyContent: 'center', marginBottom: rp(4),
   },
 
   infoCard: {
     flexDirection: 'row', alignItems: 'center', gap: rp(8),
-    backgroundColor: 'rgba(255,159,67,0.06)', borderRadius: rs(12),
+    backgroundColor: 'rgba(255,159,67,0.05)', borderRadius: rs(12),
     paddingHorizontal: rp(14), paddingVertical: rp(12), marginTop: rp(12),
-    borderWidth: 1, borderColor: 'rgba(255,159,67,0.1)',
+    borderWidth: 1, borderColor: 'rgba(255,159,67,0.08)',
   },
 
-  /* Room Card - Modern Minimalistic */
-  roomCard: {
-    backgroundColor: 'rgba(26,29,41,0.6)', borderRadius: rs(14),
+  /* Browse Create CTA */
+  browseCreateBtn: {
+    height: rs(52), borderRadius: rs(14),
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: rp(8),
+    marginBottom: rp(4),
+  },
+
+  /* ── Room Card (redesigned) ── */
+  rcCard: {
+    backgroundColor: '#111111', borderRadius: rs(20),
+    overflow: 'hidden', borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3, shadowRadius: 8, elevation: 4,
+  },
+  rcCardLive: { borderColor: 'rgba(16,185,129,0.3)' },
+
+  /* Banner */
+  rcBanner: { height: rs(120), overflow: 'hidden', position: 'relative' },
+  rcBannerImg: { width: '100%', height: '100%', resizeMode: 'cover' },
+  rcBannerPlaceholder: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
+  rcBannerOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(14,14,14,0.45)',
+  },
+  rcLiveBadge: {
+    position: 'absolute', top: rp(10), left: rp(10),
+    flexDirection: 'row', alignItems: 'center', gap: rp(4),
+    backgroundColor: 'rgba(16,185,129,0.9)', borderRadius: rs(8),
+    paddingHorizontal: rp(8), paddingVertical: rp(4),
+  },
+  rcLiveDot: { width: rs(6), height: rs(6), borderRadius: rs(3), backgroundColor: '#FFFFFF' },
+  rcLiveTxt: { color: '#FFFFFF', fontSize: rf(10), fontWeight: '900', letterSpacing: 1 },
+  rcWaitBadge: {
+    position: 'absolute', top: rp(10), left: rp(10),
+    flexDirection: 'row', alignItems: 'center', gap: rp(4),
+    backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: rs(8),
+    paddingHorizontal: rp(8), paddingVertical: rp(4),
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)',
+  },
+  rcWaitTxt: { color: 'rgba(255,255,255,0.75)', fontSize: rf(10), fontWeight: '700' },
+  rcPrivBadge: {
+    position: 'absolute', top: rp(10), right: rp(10),
+    width: rs(26), height: rs(26), borderRadius: rs(8),
+    backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)',
+  },
+  rcCatChip: {
+    position: 'absolute', bottom: rp(10), left: rp(10),
+    flexDirection: 'row', alignItems: 'center', gap: rp(4),
+    borderRadius: rs(8), paddingHorizontal: rp(8), paddingVertical: rp(4),
+    borderWidth: 1,
+  },
+  rcCatTxt: { fontSize: rf(10), fontWeight: '700' },
+
+  /* Body */
+  rcBody: { paddingHorizontal: rp(14), paddingVertical: rp(12) },
+  rcName: { color: '#FFFFFF', fontSize: rf(16), fontWeight: '800', flex: 1, letterSpacing: -0.3 },
+  rcHost: { color: '#FF5C00', fontSize: rf(11), fontWeight: '700', flexShrink: 1 },
+  rcDot: { color: 'rgba(255,255,255,0.25)', fontSize: rf(10) },
+  rcDesc: { color: 'rgba(255,255,255,0.45)', fontSize: rf(11), flex: 1 },
+
+  /* Drink pills */
+  rcDrinkPill: {
+    flexDirection: 'row', alignItems: 'center', gap: rp(3),
+    backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: rs(6),
+    paddingHorizontal: rp(7), paddingVertical: rp(3),
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)',
+  },
+  rcDrinkTxt: { fontSize: rf(10), fontWeight: '700' },
+
+  /* Member avatars */
+  memAv: {
+    width: rs(24), height: rs(24), borderRadius: rs(12),
+    borderWidth: 2, alignItems: 'center', justifyContent: 'center',
     overflow: 'hidden',
-    marginBottom: rp(10),
-    borderWidth: 1,
-    borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.15)',
   },
-  roomCardLive: {
-    borderColor: 'rgba(255,159,67,0.25)',
-  },
-  roomLiveStrip: { display: 'none' },
-  roomCardInner: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: rp(14), paddingVertical: rp(14) },
-  roomAvatar: {
-    width: rs(44), height: rs(44), borderRadius: rs(14),
-    backgroundColor: 'rgba(37,41,54,0.7)', borderWidth: 1, alignItems: 'center', justifyContent: 'center',
-    borderColor: 'rgba(255,159,67,0.15)',
-  },
-  roomLiveDot: {
-    position: 'absolute', top: -rp(2), right: -rp(2),
-    width: rs(12), height: rs(12), borderRadius: rs(6),
-    backgroundColor: '#FF9F43', borderWidth: 2, borderColor: 'rgba(26,29,41,1)',
-  },
-  roomPrivIcon: {
-    width: rs(18), height: rs(18), borderRadius: rs(6),
-    backgroundColor: 'rgba(255,159,67,0.08)', alignItems: 'center', justifyContent: 'center',
-  },
-  roomLivePill: {
-    flexDirection: 'row', alignItems: 'center', gap: rp(3),
-    backgroundColor: 'rgba(255,159,67,0.12)', borderRadius: rs(8),
-    paddingHorizontal: rp(6), paddingVertical: rp(2),
-  },
-  roomLiveDotSm: { width: rs(5), height: rs(5), borderRadius: rs(3), backgroundColor: '#FF9F43' },
-  roomMetaPill: {
-    flexDirection: 'row', alignItems: 'center', gap: rp(3),
-    backgroundColor: 'rgba(37,41,54,0.7)', borderRadius: rs(6),
-    paddingHorizontal: rp(6), paddingVertical: rp(2),
-    borderWidth: 1, borderColor: 'rgba(255,159,67,0.15)',
-  },
-  roomBtn: {
-    height: rs(32), paddingHorizontal: rp(16), borderRadius: rs(10),
-    borderWidth: 1, alignItems: 'center', justifyContent: 'center',
-  },
-  roomBar: { 
-    height: rs(3), backgroundColor: 'rgba(255,255,255,0.08)', 
-    borderBottomLeftRadius: rs(14), borderBottomRightRadius: rs(14), overflow: 'hidden' 
-  },
-  roomBarFill: { height: '100%', backgroundColor: '#FF9F43' },
+  rcMemberTxt: { color: 'rgba(255,255,255,0.5)', fontSize: rf(11), fontWeight: '600' },
 
-  /* History Card - Modern Minimalistic */
+  /* Capacity bar */
+  rcBar: { height: rs(3), backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: rs(2), marginTop: rp(6), overflow: 'hidden' },
+  rcBarFill: { height: '100%', borderRadius: rs(2) },
+
+  /* Body extras */
+  rcHostBadge: {
+    flexDirection: 'row', alignItems: 'center', gap: rp(4),
+    backgroundColor: 'rgba(255,92,0,0.08)', borderRadius: rs(6),
+    paddingHorizontal: rp(7), paddingVertical: rp(3),
+    borderWidth: 1, borderColor: 'rgba(255,92,0,0.18)',
+  },
+
+  /* Capacity chip on banner */
+  rcCapChip: {
+    position: 'absolute', bottom: rp(10), right: rp(10),
+    flexDirection: 'row', alignItems: 'center', gap: rp(3),
+    backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: rs(6),
+    paddingHorizontal: rp(7), paddingVertical: rp(4),
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)',
+  },
+  rcCapTxt: { color: 'rgba(255,255,255,0.85)', fontSize: rf(10), fontWeight: '700' },
+
+  /* Delete btn */
+  rcDeleteBtn: {
+    width: rs(28), height: rs(28), borderRadius: rs(8),
+    backgroundColor: 'rgba(239,68,68,0.15)', alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1, borderColor: 'rgba(239,68,68,0.3)',
+  },
+
+  /* Actions */
+  rcActions: { flexDirection: 'row', alignItems: 'center', gap: rp(8), marginTop: rp(12) },
+
+  /* Enter Room — full width for members */
+  rcEnterBtn: {
+    flex: 1, height: rs(44), borderRadius: rs(14),
+    backgroundColor: '#FF5C00', flexDirection: 'row',
+    alignItems: 'center', justifyContent: 'center', gap: rp(8),
+    shadowColor: '#FF5C00', shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.35, shadowRadius: 6, elevation: 4,
+  },
+  rcEnterTxt: { color: '#FFFFFF', fontSize: rf(13), fontWeight: '800', letterSpacing: 0.2 },
+
+  /* Icon-only action buttons for non-members */
+  rcIconActionBtn: {
+    width: rs(44), height: rs(44), borderRadius: rs(14),
+    alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1.5,
+  },
+  rcIconActionBtnJoin: {
+    backgroundColor: '#FF5C00', borderColor: '#FF5C00',
+    shadowColor: '#FF5C00', shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.35, shadowRadius: 6, elevation: 4,
+    flex: 1,  /* stretch to fill remaining space */
+  },
+  rcIconActionBtnRequest: {
+    backgroundColor: 'rgba(255,92,0,0.08)', borderColor: '#FF5C00',
+    flex: 1,
+  },
+  rcIconActionBtnPending: {
+    backgroundColor: 'rgba(255,92,0,0.05)', borderColor: 'rgba(255,92,0,0.3)',
+    flex: 1,
+  },
+
+  /* Share */
+  rcShareBtn: {
+    width: rs(44), height: rs(44), borderRadius: rs(14),
+    backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center',
+  },
+
+  /* legacy keeps */
+  roomLiveDot: {
+    position: 'absolute', top: rp(2), right: rp(2),
+    width: rs(12), height: rs(12), borderRadius: rs(6),
+    backgroundColor: '#10B981', borderWidth: 2, borderColor: '#111111',
+  },
+  roomBar: { height: rs(4), backgroundColor: 'rgba(255,255,255,0.06)', overflow: 'hidden' },
+  roomBarFill: { height: '100%', backgroundColor: '#FF5C00' },
+
+  /* History Card */
   histCard: {
-    backgroundColor: 'rgba(26,29,41,0.6)', borderRadius: rs(14),
+    backgroundColor: '#111111', borderRadius: rs(14),
     marginBottom: rp(10),
     borderWidth: 1,
-    borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.15)',
+    borderColor: 'rgba(255,255,255,0.05)',
   },
   histCardInner: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: rp(14), paddingVertical: rp(14) },
   histAvatar: {
     width: rs(40), height: rs(40), borderRadius: rs(12),
-    backgroundColor: 'rgba(37,41,54,0.7)', borderWidth: 1, alignItems: 'center', justifyContent: 'center',
-    borderColor: 'rgba(255,159,67,0.15)',
+    backgroundColor: '#1A1A1A', borderWidth: 1, alignItems: 'center', justifyContent: 'center',
+    borderColor: 'rgba(255,255,255,0.06)',
   },
   histDoneBadge: {
     position: 'absolute', bottom: -rp(2), right: -rp(2),
     width: rs(16), height: rs(16), borderRadius: rs(8),
-    backgroundColor: '#FF9F43', borderWidth: 2, borderColor: 'rgba(26,29,41,1)',
+    backgroundColor: '#FF5C00', borderWidth: 2, borderColor: '#111111',
     alignItems: 'center', justifyContent: 'center',
   },
   histPriv: {
@@ -1698,20 +2162,17 @@ const S = StyleSheet.create({
   },
   histArrow: {
     width: rs(22), height: rs(22), borderRadius: rs(8),
-    backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.04)', alignItems: 'center', justifyContent: 'center',
   },
 
-  /* History Tab */
-  /* History Tab Bar - Redesigned */
-  histTabBar: { 
+  /* History Tab Bar */
+  histTabBar: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(26,29,41,0.6)',
-    borderRadius: rs(14),
+    backgroundColor: '#1A1A1A',
+    borderRadius: rs(999),
     padding: rp(4),
     marginBottom: rp(12),
     gap: rp(4),
-    borderWidth: 1,
-    borderColor: 'rgba(255,159,67,0.15)',
   },
   histTabTrack: {
     flexDirection: 'row', backgroundColor: 'transparent', borderRadius: 0,
@@ -1719,13 +2180,13 @@ const S = StyleSheet.create({
   },
   histTabSlider: { display: 'none' },
   histTabItem: {
-    height: rs(40), borderRadius: rs(12), flexDirection: 'row',
+    flex: 1, height: rs(40), borderRadius: rs(999), flexDirection: 'row',
     alignItems: 'center', justifyContent: 'center', gap: rp(6),
     paddingHorizontal: rp(16),
     backgroundColor: 'transparent',
   },
-  histTabItemOn: { 
-    backgroundColor: 'rgba(255,159,67,0.15)',
+  histTabItemOn: {
+    backgroundColor: 'rgba(255,159,67,0.2)',
   },
   histTabItemUnderline: { display: 'none' },
   histTabBadge: {
@@ -1734,35 +2195,33 @@ const S = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
 
-  /* Create - Modern Minimalistic */
-  createHero: {
-    alignItems: 'center', paddingHorizontal: 0, paddingVertical: rp(14),
-    backgroundColor: 'transparent', borderRadius: 0, marginBottom: rp(12),
-    overflow: 'hidden',
+  /* Create Tab */
+  uploadCoverWrap: {
+    alignItems: 'center',
+    marginBottom: rp(24),
+    marginTop: rp(8),
   },
-  createHeroGlow: { display: 'none' },
-  createHeroIcon: {
-    width: rs(40), height: rs(40), borderRadius: rs(12),
-    backgroundColor: 'rgba(255,159,67,0.12)', alignItems: 'center', justifyContent: 'center',
+  uploadCoverCircle: {
+    width: rs(100), height: rs(100), borderRadius: rs(50),
+    backgroundColor: '#1A1A1A',
+    alignItems: 'center', justifyContent: 'center',
+    borderWidth: 2, borderColor: 'rgba(255,255,255,0.08)',
+    borderStyle: 'dashed',
   },
 
-  formCard: {
-    backgroundColor: 'rgba(26,29,41,0.6)', borderRadius: rs(14), paddingHorizontal: rp(16), paddingVertical: rp(16),
-    marginBottom: rp(12),
-    borderWidth: 1,
-    borderBottomWidth: 2,
-    borderColor: 'rgba(255,159,67,0.15)',
+  createFieldGroup: {
+    marginBottom: rp(20),
   },
-  formLabel: { flexDirection: 'row', alignItems: 'center', gap: rp(8), marginBottom: rp(12) },
-  formLabelIcon: { width: rs(26), height: rs(26), borderRadius: rs(8), alignItems: 'center', justifyContent: 'center' },
-  formCounter: {
-    borderRadius: rs(6), paddingHorizontal: rp(6), paddingVertical: rp(2),
-    backgroundColor: 'rgba(255,255,255,0.08)',
-  },
+
   formInput: {
     flexDirection: 'row', alignItems: 'center', gap: rp(8),
-    backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: rs(12), paddingHorizontal: rp(14), height: rs(44),
-    borderWidth: 1, borderColor: 'rgba(255,159,67,0.15)',
+    backgroundColor: '#1A1A1A', borderRadius: rs(14), paddingHorizontal: rp(14), height: rs(48),
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+  },
+  formInputMultiline: {
+    height: 'auto',
+    alignItems: 'flex-start',
+    paddingVertical: rp(12),
   },
   formInputText: { flex: 1, color: '#FFFFFF', fontSize: rf(13), fontWeight: '600' },
   formInputCheck: {
@@ -1770,17 +2229,118 @@ const S = StyleSheet.create({
     backgroundColor: 'rgba(255,159,67,0.2)', alignItems: 'center', justifyContent: 'center',
   },
 
+  /* Privacy Card */
+  privCard: {
+    backgroundColor: '#111111',
+    borderRadius: rs(14),
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.05)',
+    overflow: 'hidden',
+  },
+  privOptionRow: {
+    flexDirection: 'row', alignItems: 'center',
+    paddingHorizontal: rp(16), paddingVertical: rp(16),
+  },
+  privDivider: {
+    height: 1,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    marginHorizontal: rp(16),
+  },
+  privRadio: {
+    width: rs(22), height: rs(22), borderRadius: rs(11),
+    borderWidth: 2, borderColor: 'rgba(255,255,255,0.25)',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  privRadioOn: {
+    borderColor: '#FF5C00',
+    backgroundColor: 'rgba(255,159,67,0.1)',
+  },
+  privRadioDot: {
+    width: rs(10), height: rs(10), borderRadius: rs(5),
+    backgroundColor: '#FF5C00',
+  },
+  privHint: {
+    flexDirection: 'row', alignItems: 'center', gap: rp(8),
+    backgroundColor: 'rgba(255,159,67,0.06)', borderRadius: rs(0),
+    paddingHorizontal: rp(16), paddingVertical: rp(10), marginTop: 0,
+    borderTopWidth: 1, borderTopColor: 'rgba(255,159,67,0.1)',
+  },
+
+  /* Voice Room Toggle */
+  voiceRoomRow: {
+    flexDirection: 'row', alignItems: 'center',
+    borderRadius: rs(14), padding: rp(14),
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+    overflow: 'hidden',
+  },
+  voiceRoomIconWrap: {
+    width: rs(42), height: rs(42), borderRadius: rs(12),
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    alignItems: 'center', justifyContent: 'center',
+    flexShrink: 0,
+  },
+  voiceRoomToggle: {
+    width: rs(44), height: rs(26), borderRadius: rs(13),
+    backgroundColor: '#1A1A1A', justifyContent: 'center',
+    paddingHorizontal: rp(3), flexShrink: 0,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+  },
+  voiceRoomToggleOn: {
+    backgroundColor: '#FF5C00', borderColor: '#FF5C00',
+  },
+  voiceRoomThumb: {
+    width: rs(20), height: rs(20), borderRadius: rs(10),
+    backgroundColor: 'rgba(255,255,255,0.5)',
+    alignSelf: 'flex-start',
+  },
+  voiceRoomThumbOn: {
+    backgroundColor: '#FFFFFF',
+    alignSelf: 'flex-end',
+  },
+
+  /* Max Members Chips */
+  memberChipsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: rp(8),
+  },
+  memberChip: {
+    width: rs(46), height: rs(46), borderRadius: rs(12),
+    backgroundColor: '#1A1A1A',
+    alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+  },
+  memberChipOn: {
+    backgroundColor: 'rgba(255,159,67,0.15)',
+    borderColor: '#FF5C00',
+    borderWidth: 2,
+  },
+
+  /* Legacy styles kept for formCard usage in RoomDetails */
+  formCard: {
+    backgroundColor: '#111111', borderRadius: rs(14), paddingHorizontal: rp(16), paddingVertical: rp(16),
+    marginBottom: rp(12),
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.05)',
+  },
+  formLabel: { flexDirection: 'row', alignItems: 'center', gap: rp(8), marginBottom: rp(12) },
+  formLabelIcon: { width: rs(26), height: rs(26), borderRadius: rs(8), alignItems: 'center', justifyContent: 'center' },
+  formCounter: {
+    borderRadius: rs(6), paddingHorizontal: rp(6), paddingVertical: rp(2),
+    backgroundColor: 'rgba(255,255,255,0.06)',
+  },
+
   catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: rp(6) },
   catPill: {
     flexDirection: 'row', alignItems: 'center', gap: rp(6),
     paddingHorizontal: rp(14), paddingVertical: rp(10), borderRadius: rs(12),
-    backgroundColor: 'rgba(37,41,54,0.7)', borderWidth: 1, borderColor: 'rgba(255,159,67,0.15)',
+    backgroundColor: '#1A1A1A', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
   },
 
   sizeCard: {
     height: rs(100), alignItems: 'center', justifyContent: 'center', gap: rp(2),
-    backgroundColor: 'rgba(37,41,54,0.7)', borderRadius: rs(14),
-    borderWidth: 1, borderColor: 'rgba(255,159,67,0.15)',
+    backgroundColor: '#1A1A1A', borderRadius: rs(14),
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
   },
   sizeCardOn: {
     backgroundColor: 'rgba(255,159,67,0.15)', borderColor: 'rgba(255,159,67,0.3)', borderWidth: 2,
@@ -1788,7 +2348,7 @@ const S = StyleSheet.create({
   sizeCheck: {
     position: 'absolute', top: rp(6), left: rp(6),
     width: rs(18), height: rs(18), borderRadius: rs(9),
-    backgroundColor: '#FF9F43', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: '#FF5C00', alignItems: 'center', justifyContent: 'center',
   },
   sizeHot: { position: 'absolute', top: rp(6), right: rp(6) },
 
@@ -1796,20 +2356,14 @@ const S = StyleSheet.create({
   privIconWrap: { width: rs(44), height: rs(44), borderRadius: rs(14), alignItems: 'center', justifyContent: 'center' },
   toggle: {
     width: rs(44), height: rs(26), borderRadius: rs(14),
-    backgroundColor: 'rgba(37,41,54,0.8)', justifyContent: 'center', paddingHorizontal: rp(2),
+    backgroundColor: '#1A1A1A', justifyContent: 'center', paddingHorizontal: rp(2),
   },
-  toggleOn: { backgroundColor: '#FF9F43' },
+  toggleOn: { backgroundColor: '#FF5C00' },
   toggleKnob: { width: rs(20), height: rs(20), borderRadius: rs(10), backgroundColor: 'rgba(255,255,255,0.8)', alignSelf: 'flex-start' },
   toggleKnobOn: { backgroundColor: '#FFFFFF', alignSelf: 'flex-end' },
-  privHint: {
-    flexDirection: 'row', alignItems: 'center', gap: rp(8),
-    backgroundColor: 'rgba(255,159,67,0.08)', borderRadius: rs(10),
-    paddingHorizontal: rp(12), paddingVertical: rp(10), marginTop: rp(10),
-    borderWidth: 1, borderColor: 'rgba(255,159,67,0.12)',
-  },
 
   createBtn: {
-    height: rs(48), borderRadius: rs(14), backgroundColor: '#FF9F43',
+    height: rs(52), borderRadius: rs(14),
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: rp(8),
     marginHorizontal: 0,
   },
@@ -1817,16 +2371,16 @@ const S = StyleSheet.create({
 
   /* Modal */
   modalBg: {
-    ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.6)',
+    ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.7)',
     alignItems: 'center', justifyContent: 'center', padding: rp(24),
   },
   modalCard: {
     width: '100%', maxWidth: rs(380),
-    backgroundColor: 'rgba(45,27,61,0.95)', borderRadius: rs(32), padding: rp(32), alignItems: 'center',
+    backgroundColor: '#111111', borderRadius: rs(32), padding: rp(32), alignItems: 'center',
     borderWidth: 1,
     borderColor: 'rgba(255,159,67,0.2)',
     overflow: 'hidden',
-    shadowColor: '#FF9F43',
+    shadowColor: '#FF5C00',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 10,
@@ -1835,22 +2389,22 @@ const S = StyleSheet.create({
   modalGlow: {
     position: 'absolute', top: -rs(40), left: '50%', marginLeft: -rs(60),
     width: rs(120), height: rs(120), borderRadius: rs(60),
-    backgroundColor: 'rgba(34,197,94,0.06)',
+    backgroundColor: 'rgba(255,159,67,0.04)',
   },
   modalSuccessRing: {
     width: rs(78), height: rs(78), borderRadius: rs(39),
-    backgroundColor: 'rgba(34,197,94,0.1)', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(255,159,67,0.08)', alignItems: 'center', justifyContent: 'center',
   },
   modalSuccessCircle: {
     width: rs(60), height: rs(60), borderRadius: rs(30),
-    backgroundColor: '#FF9F43', alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#FF9F43', shadowOffset: { width: 0, height: rs(4) }, shadowOpacity: 0.3, shadowRadius: rs(8), elevation: 8,
+    backgroundColor: '#FF5C00', alignItems: 'center', justifyContent: 'center',
+    shadowColor: '#FF5C00', shadowOffset: { width: 0, height: rs(4) }, shadowOpacity: 0.3, shadowRadius: rs(8), elevation: 8,
   },
   modalCodeLabel: { flexDirection: 'row', alignItems: 'center', gap: rp(6), marginBottom: rp(16) },
   modalCodeRow: { flexDirection: 'row', gap: rp(8), justifyContent: 'center' },
   modalCodeCell: {
     width: rs(48), height: rs(60), borderRadius: rs(20),
-    backgroundColor: 'rgba(255,159,67,0.2)', borderWidth: 2, borderColor: 'rgba(255,159,67,0.3)',
+    backgroundColor: 'rgba(255,159,67,0.15)', borderWidth: 2, borderColor: 'rgba(255,159,67,0.3)',
     alignItems: 'center', justifyContent: 'center',
   },
   modalBtnRow: { flexDirection: 'row', gap: rp(12), marginTop: rp(26), width: '100%' },
@@ -1861,12 +2415,12 @@ const S = StyleSheet.create({
   },
   modalBtnSolid: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: rp(8),
-    height: rs(54), borderRadius: rs(20), backgroundColor: '#FF9F43',
-    shadowColor: '#FF9F43', shadowOffset: { width: 0, height: rs(4) }, shadowOpacity: 0.3, shadowRadius: rs(8), elevation: 8,
+    height: rs(54), borderRadius: rs(20), backgroundColor: '#FF5C00',
+    shadowColor: '#FF5C00', shadowOffset: { width: 0, height: rs(4) }, shadowOpacity: 0.3, shadowRadius: rs(8), elevation: 8,
   },
   modalEnterBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: rp(10),
-    height: rs(54), borderRadius: rs(20), backgroundColor: 'rgba(255,255,255,0.1)',
+    height: rs(54), borderRadius: rs(20), backgroundColor: 'rgba(255,255,255,0.06)',
     borderWidth: 1, borderColor: 'rgba(255,159,67,0.2)',
   },
 });

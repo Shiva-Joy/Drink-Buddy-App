@@ -119,7 +119,7 @@ export default function DSButton({
           <ActivityIndicator color={getTextColor()} size="small" />
         ) : (
           <>
-            {Icon && iconPosition === 'left' && (
+            {Icon && typeof Icon === 'function' && iconPosition === 'left' && (
               <Icon size={getIconSize()} color={getTextColor()} style={title ? { marginRight: spacing * 0.5 } : undefined} />
             )}
             {title ? (
@@ -131,7 +131,7 @@ export default function DSButton({
                 {title}
               </Text>
             ) : null}
-            {Icon && iconPosition === 'right' && (
+            {Icon && typeof Icon === 'function' && iconPosition === 'right' && (
               <Icon size={getIconSize()} color={getTextColor()} style={title ? { marginLeft: spacing * 0.5 } : undefined} />
             )}
           </>

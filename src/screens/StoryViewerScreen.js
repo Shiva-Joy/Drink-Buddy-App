@@ -1,28 +1,34 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Animated, Dimensions, Pressable, Image, Platform, View, TouchableOpacity } from 'react-native';
-import { YStack, XStack, Text, Button } from 'tamagui';
-import { X, ChevronLeft, ChevronRight, Trash2, Eye, Play, Pause } from '@tamagui/lucide-icons';
-// expo-av removed - use Image fallback for video stories
+import {
+  Animated, Dimensions, Pressable, Image, Platform,
+  View, TouchableOpacity, TextInput, KeyboardAvoidingView,
+} from 'react-native';
+import { Text } from 'tamagui';
+import {
+  X, ChevronLeft, ChevronRight, Trash2, Eye,
+  Play, Pause, Heart, Camera, Send,
+} from '@tamagui/lucide-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+
 let AVVideo = null;
 let ResizeMode = { CONTAIN: 'contain' };
 try { const av = require('expo-av'); AVVideo = av.Video; ResizeMode = av.ResizeMode; } catch {}
 
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { safeTop, safeBottom } from '../utils/responsive';
-import { colors } from '../theme/responsive';
+import { safeTop, safeBottom, rs, rf, rp } from '../utils/responsive';
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
 const STORY_DURATION = 5000;
 const VIDEO_DURATION = 15000;
 
-const AVATAR_COLORS = ['#FF9F43', '#FF9F43', '#3B82F6', '#FF9F43', '#FF9F43'];
+const AVATAR_COLORS = ['#FF5C00', '#FF5C00', '#3B82F6', '#FF5C00', '#FF5C00'];
 
 const DEMO_MEDIA = [
-  { color: '#FF9F43', label: 'Wine Night' },
-  { color: '#FF9F43', label: 'Cheers' },
+  { color: '#FF5C00', label: 'Wine Night' },
+  { color: '#FF5C00', label: 'Cheers' },
   { color: '#3B82F6', label: 'New Discovery' },
-  { color: '#FF9F43', label: 'Tasting Notes' },
+  { color: '#FF5C00', label: 'Tasting Notes' },
 ];
 
 export default function StoryViewerScreen({ storyGroups, initialIndex = 0, onClose }) {
@@ -31,6 +37,9 @@ export default function StoryViewerScreen({ storyGroups, initialIndex = 0, onClo
   const [storyIndex, setStoryIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [mediaLoaded, setMediaLoaded] = useState(false);
+  const [msgText, setMsgText] = useState('');
+  const [liked, setLiked] = useState(false);
+  const likeAnim = useRef(new Animated.Value(1)).current;
   const progressAnim = useRef(new Animated.Value(0)).current;
   const timerRef = useRef(null);
   const videoRef = useRef(null);
@@ -42,7 +51,7 @@ export default function StoryViewerScreen({ storyGroups, initialIndex = 0, onClo
   const hasMedia = !!currentStory?.mediaUrl;
   const duration = isVideo ? VIDEO_DURATION : STORY_DURATION;
   const userName = `${currentGroup?.user?.firstName || ''} ${currentGroup?.user?.lastName || ''}`.trim();
-  const isMyStory = currentGroup?.user?.id === (user?._id || user?.id);
+  const isMyStory = String(currentGroup?.user?.id || currentGroup?.user?._id || '') === String(user?._id || user?.id || '');
 
   const startProgress = useCallback(() => {
     progressAnim.setValue(0);
@@ -57,21 +66,19 @@ export default function StoryViewerScreen({ storyGroups, initialIndex = 0, onClo
   useEffect(() => {
     setMediaLoaded(false);
     if (!paused) {
-      // Delay start until media loads (or start immediately for demo)
       if (!hasMedia) startProgress();
     }
     return () => { if (timerRef.current) timerRef.current.stop(); };
   }, [groupIndex, storyIndex, paused]);
 
-  // Start progress when media loads
   useEffect(() => {
     if (mediaLoaded && !paused) startProgress();
   }, [mediaLoaded]);
 
-  // Mark as viewed
   useEffect(() => {
-    if (currentStory?._id && currentGroup?.user?.id && !isMyStory) {
-      api.viewStory(currentGroup.user.id, currentStory._id).catch(() => {});
+    const ownerId = currentGroup?.user?.id || currentGroup?.user?._id;
+    if (currentStory?._id && ownerId && !isMyStory) {
+      api.viewStory(ownerId, currentStory._id).catch(() => {});
     }
   }, [groupIndex, storyIndex]);
 
@@ -116,386 +123,346 @@ export default function StoryViewerScreen({ storyGroups, initialIndex = 0, onClo
     }
   };
 
+  const handleLike = () => {
+    setLiked(l => !l);
+    Animated.sequence([
+      Animated.spring(likeAnim, { toValue: 1.35, tension: 280, friction: 5, useNativeDriver: true }),
+      Animated.spring(likeAnim, { toValue: 1, tension: 200, friction: 8, useNativeDriver: true }),
+    ]).start();
+  };
+
   const demoIdx = (groupIndex * 3 + storyIndex) % DEMO_MEDIA.length;
   const demoMedia = DEMO_MEDIA[demoIdx];
   const avatarColor = AVATAR_COLORS[groupIndex % AVATAR_COLORS.length];
   const time = currentStory?.createdAt
     ? new Date(currentStory.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    : 'Just now';
+    : '2h ago';
 
   return (
-    <View style={S.root}>
-      <View style={{ flex: 1, backgroundColor: '#050507' }}>
-        {/* Story Content - Tap zones */}
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: '#0E0E0E' }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={0}
+    >
+      <View style={{ flex: 1 }}>
+
+        {/* ── Story Content (tap zones) ── */}
         <Pressable
-        style={{ flex: 1 }}
-        onPress={(e) => {
-          const x = e.nativeEvent?.locationX || SCREEN_W / 2;
-          if (x < SCREEN_W * 0.3) goPrev();
-          else if (x > SCREEN_W * 0.7) goNext();
-          else togglePause();
-        }}
-        onLongPress={() => {
-          setPaused(true);
-          if (timerRef.current) timerRef.current.stop();
-          if (isVideo && videoRef.current) videoRef.current.pauseAsync().catch(() => {});
-        }}
-        onPressOut={() => { if (paused) setPaused(false); }}
-        delayLongPress={300}
-      >
-        <View style={{ flex: 1 }}>
-          {/* MEDIA CONTENT */}
-          {hasMedia ? (
-            isVideo ? (
-              /* Video Story */
-              <AVVideo
-                ref={videoRef}
-                source={{ uri: currentStory.mediaUrl }}
-                style={{ width: '100%', height: '100%', position: 'absolute' }}
-                resizeMode={ResizeMode.COVER}
-                shouldPlay={!paused}
-                isLooping={false}
-                isMuted={false}
-                volume={1.0}
-                onLoad={() => setMediaLoaded(true)}
-                onError={() => setMediaLoaded(true)}
-                onPlaybackStatusUpdate={(status) => {
-                  if (status.didJustFinish) goNext();
-                }}
-              />
+          style={{ flex: 1 }}
+          onPress={(e) => {
+            const x = e.nativeEvent?.locationX || SCREEN_W / 2;
+            if (x < SCREEN_W * 0.3) goPrev();
+            else if (x > SCREEN_W * 0.7) goNext();
+            else togglePause();
+          }}
+          onLongPress={() => {
+            setPaused(true);
+            if (timerRef.current) timerRef.current.stop();
+            if (isVideo && videoRef.current) videoRef.current.pauseAsync().catch(() => {});
+          }}
+          onPressOut={() => { if (paused) setPaused(false); }}
+          delayLongPress={300}
+        >
+          <View style={{ flex: 1 }}>
+
+            {/* MEDIA CONTENT */}
+            {hasMedia ? (
+              isVideo ? (
+                <AVVideo
+                  ref={videoRef}
+                  source={{ uri: currentStory.mediaUrl }}
+                  style={{ width: '100%', height: '100%', position: 'absolute' }}
+                  resizeMode={ResizeMode.COVER}
+                  shouldPlay={!paused}
+                  isLooping={false}
+                  isMuted={false}
+                  volume={1.0}
+                  onLoad={() => setMediaLoaded(true)}
+                  onError={() => setMediaLoaded(true)}
+                  onPlaybackStatusUpdate={(status) => { if (status.didJustFinish) goNext(); }}
+                />
+              ) : (
+                <Image
+                  source={{ uri: currentStory.mediaUrl }}
+                  style={{ width: '100%', height: '100%', position: 'absolute' }}
+                  resizeMode="cover"
+                  onLoad={() => setMediaLoaded(true)}
+                  onError={() => setMediaLoaded(true)}
+                />
+              )
             ) : (
-              /* Image Story */
-              <Image
-                source={{ uri: currentStory.mediaUrl }}
-                style={{ width: '100%', height: '100%', position: 'absolute' }}
-                resizeMode="cover"
-                onLoad={() => setMediaLoaded(true)}
-                onError={() => setMediaLoaded(true)}
-              />
-            )
-          ) : (
-            /* Demo / Placeholder */
-            <View style={{
-              flex: 1,
-              backgroundColor: '#0A0A0F',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-              {/* Decorative radial glow */}
+              /* Placeholder */
+              <View style={{ flex: 1, backgroundColor: '#0E0E0E', alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{
+                  position: 'absolute',
+                  width: SCREEN_W * 0.8, height: SCREEN_W * 0.8,
+                  borderRadius: SCREEN_W * 0.4,
+                  backgroundColor: demoMedia.color + '06',
+                }} />
+                <View style={{
+                  width: rs(120), height: rs(120), borderRadius: rs(60),
+                  backgroundColor: demoMedia.color + '12',
+                  borderWidth: 1.5, borderColor: demoMedia.color + '20',
+                  alignItems: 'center', justifyContent: 'center',
+                  shadowColor: demoMedia.color, shadowOffset: { width: 0, height: 0 },
+                  shadowOpacity: 0.3, shadowRadius: 30, elevation: 12,
+                }}>
+                  {isVideo ? (
+                    <Play size={rs(48)} color={demoMedia.color} />
+                  ) : (
+                    <Text color={demoMedia.color} fontSize={rf(46)} fontWeight="900" letterSpacing={-1}>
+                      {userName.charAt(0)}
+                    </Text>
+                  )}
+                </View>
+                <Text
+                  color="rgba(255,255,255,0.4)"
+                  fontSize={rf(13)} fontWeight="700"
+                  letterSpacing={2} textTransform="uppercase" marginTop={rp(28)}
+                >
+                  {demoMedia.label}
+                </Text>
+              </View>
+            )}
+
+            {/* Video badge */}
+            {isVideo && hasMedia && (
               <View style={{
                 position: 'absolute',
-                width: SCREEN_W * 0.8,
-                height: SCREEN_W * 0.8,
-                borderRadius: SCREEN_W * 0.4,
-                backgroundColor: demoMedia.color + '08',
-              }} />
-              <View style={{
-                width: 120,
-                height: 120,
-                borderRadius: 60,
-                backgroundColor: demoMedia.color + '12',
-                borderWidth: 1.5,
-                borderColor: demoMedia.color + '20',
-                alignItems: 'center',
-                justifyContent: 'center',
-                shadowColor: demoMedia.color,
-                shadowOffset: { width: 0, height: 0 },
-                shadowOpacity: 0.3,
-                shadowRadius: 30,
-                elevation: 12,
+                top: Platform.OS === 'web' ? 100 : safeTop + rs(72),
+                right: rp(16), zIndex: 15,
+                backgroundColor: 'rgba(0,0,0,0.55)',
+                borderRadius: rs(20), paddingHorizontal: rp(12), paddingVertical: rp(6),
+                flexDirection: 'row', alignItems: 'center', gap: rp(6),
+                borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.1)',
               }}>
-                {isVideo ? (
-                  <Play size={48} color={demoMedia.color} />
-                ) : (
-                  <Text color={demoMedia.color} fontSize={46} fontWeight="900" letterSpacing={-1}>
-                    {userName.charAt(0)}
-                  </Text>
-                )}
+                {paused ? <Pause size={rs(11)} color="#fff" /> : <Play size={rs(11)} color="#fff" />}
+                <Text color="#fff" fontSize={rf(9)} fontWeight="800" letterSpacing={1.5}>VIDEO</Text>
               </View>
-              <Text
-                color="rgba(255,255,255,0.45)"
-                fontSize={15}
-                fontWeight="700"
-                letterSpacing={2}
-                textTransform="uppercase"
-                marginTop={28}
+            )}
+
+            {/* ── TOP OVERLAY ── */}
+            <View style={{
+              position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10,
+              paddingBottom: rp(16),
+            }}>
+              {/* Progress bars */}
+              <LinearGradient
+                colors={['rgba(0,0,0,0.6)', 'transparent']}
+                style={{ paddingTop: safeTop + rp(8), paddingBottom: rp(10), paddingHorizontal: rp(12) }}
               >
-                {demoMedia.label}
-              </Text>
-            </View>
-          )}
-
-          {/* Video indicator badge */}
-          {isVideo && hasMedia && (
-            <View style={{
-              position: 'absolute',
-              top: Platform.OS === 'web' ? 100 : safeTop + 72,
-              right: 16,
-              zIndex: 15,
-              backgroundColor: 'rgba(0,0,0,0.55)',
-              backdropFilter: 'blur(12px)',
-              borderRadius: 20,
-              paddingHorizontal: 12,
-              paddingVertical: 6,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 6,
-              borderWidth: 0.5,
-              borderColor: 'rgba(255,255,255,0.1)',
-            }}>
-              {paused ? <Pause size={11} color="#fff" /> : <Play size={11} color="#fff" />}
-              <Text color="#fff" fontSize={9} fontWeight="800" letterSpacing={1.5}>VIDEO</Text>
-            </View>
-          )}
-
-          {/* TOP OVERLAY - Frosted glass header */}
-          <View style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            zIndex: 10,
-            paddingBottom: 18,
-            backgroundColor: 'rgba(0,0,0,0.35)',
-            backdropFilter: 'blur(20px)',
-          }}>
-            {/* Progress bars */}
-            <View style={{
-              flexDirection: 'row',
-              paddingHorizontal: 12,
-              gap: 5,
-              paddingTop: safeTop + 6,
-            }}>
-              {stories.map((_, i) => (
-                <View
-                  key={i}
-                  style={{
-                    flex: 1,
-                    height: 3,
-                    borderRadius: 3,
-                    backgroundColor: 'rgba(37,41,54,0.8)',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {i < storyIndex ? (
-                    <View style={{
-                      width: '100%',
-                      height: '100%',
-                      borderRadius: 3,
-                      backgroundColor: '#fff',
-                    }} />
-                  ) : i === storyIndex ? (
-                    <Animated.View style={{
-                      height: '100%',
-                      borderRadius: 3,
-                      backgroundColor: '#fff',
-                      shadowColor: '#fff',
-                      shadowOffset: { width: 0, height: 0 },
-                      shadowOpacity: 0.6,
-                      shadowRadius: 14,
-                      width: progressAnim.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
-                    }} />
-                  ) : null}
+                <View style={{ flexDirection: 'row', gap: rp(5) }}>
+                  {stories.map((_, i) => (
+                    <View
+                      key={i}
+                      style={{
+                        flex: 1, height: rs(3), borderRadius: rs(3),
+                        backgroundColor: 'rgba(255,255,255,0.25)', overflow: 'hidden',
+                      }}
+                    >
+                      {i < storyIndex ? (
+                        <View style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', borderRadius: rs(3) }} />
+                      ) : i === storyIndex ? (
+                        <Animated.View style={{
+                          height: '100%', borderRadius: rs(3),
+                          backgroundColor: '#FFFFFF',
+                          shadowColor: '#fff', shadowOffset: { width: 0, height: 0 },
+                          shadowOpacity: 0.6, shadowRadius: rs(8),
+                          width: progressAnim.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
+                        }} />
+                      ) : null}
+                    </View>
+                  ))}
                 </View>
-              ))}
-            </View>
 
-            {/* User info + controls */}
-            <View style={{
-              flexDirection: 'row',
-              paddingHorizontal: 14,
-              paddingTop: 14,
-              alignItems: 'center',
-              gap: 10,
-            }}>
-              {/* Avatar with gradient ring */}
-              <View style={{
-                width: 44,
-                height: 44,
-                borderRadius: 22,
-                backgroundColor: avatarColor + '20',
-                borderWidth: 2,
-                borderColor: avatarColor + '50',
-                alignItems: 'center',
-                justifyContent: 'center',
-                overflow: 'hidden',
-                shadowColor: avatarColor,
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.35,
-                shadowRadius: 14,
-                elevation: 6,
-              }}>
-                {currentGroup?.user?.profileImage ? (
-                  <Image source={{ uri: currentGroup.user.profileImage }}
-                    style={{ width: 40, height: 40, borderRadius: 20 }} />
-                ) : (
-                  <Text color={avatarColor} fontSize={17} fontWeight="900">
-                    {userName.charAt(0)?.toUpperCase()}
-                  </Text>
-                )}
-              </View>
-
-              <View style={{ flex: 1 }}>
-                <Text color="#fff" fontSize={15} fontWeight="800" letterSpacing={0.2}>
-                  {userName}
-                </Text>
-                <Text color="rgba(255,255,255,0.4)" fontSize={11} fontWeight="600" marginTop={1}>
-                  {time}
-                </Text>
-              </View>
-
-              {paused && (
-                <View style={{
-                  backgroundColor: 'rgba(37,41,54,0.7)',
-                  borderRadius: 18,
-                  paddingHorizontal: 10,
-                  paddingVertical: 5,
-                  borderWidth: 0.5,
-                  borderColor: 'rgba(255,159,67,0.15)',
-                }}>
-                  <Pause size={13} color="rgba(255,255,255,0.5)" />
-                </View>
-              )}
-
-              {isMyStory && (
-                <>
+                {/* User info row */}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: rp(10), marginTop: rp(12) }}>
+                  {/* Avatar */}
                   <View style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 5,
-                    backgroundColor: 'rgba(37,41,54,0.7)',
-                    borderRadius: 16,
-                    paddingHorizontal: 11,
-                    paddingVertical: 6,
-                    borderWidth: 0.5,
-                    borderColor: 'rgba(255,159,67,0.15)',
+                    width: rs(44), height: rs(44), borderRadius: rs(22),
+                    backgroundColor: avatarColor + '20',
+                    borderWidth: 2, borderColor: avatarColor,
+                    alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
+                    shadowColor: avatarColor, shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.4, shadowRadius: rs(10), elevation: 6,
                   }}>
-                    <Eye size={13} color="rgba(255,255,255,0.45)" />
-                    <Text color="rgba(255,255,255,0.55)" fontSize={11} fontWeight="700">
-                      {currentStory?.viewers?.length || 0}
+                    {currentGroup?.user?.profileImage ? (
+                      <Image
+                        source={{ uri: currentGroup.user.profileImage }}
+                        style={{ width: rs(40), height: rs(40), borderRadius: rs(20) }}
+                      />
+                    ) : (
+                      <Text color={avatarColor} fontSize={rf(17)} fontWeight="900">
+                        {userName.charAt(0)?.toUpperCase()}
+                      </Text>
+                    )}
+                  </View>
+
+                  <View style={{ flex: 1 }}>
+                    <Text color="#FFFFFF" fontSize={rf(14)} fontWeight="800" letterSpacing={0.1}>
+                      {userName}
+                    </Text>
+                    <Text color="rgba(255,255,255,0.5)" fontSize={rf(11)} fontWeight="500" marginTop={rp(1)}>
+                      {time}
                     </Text>
                   </View>
-                  <TouchableOpacity onPress={handleDelete} activeOpacity={0.7}
-                    style={{
-                      width: 38,
-                      height: 38,
-                      borderRadius: 19,
-                      backgroundColor: 'rgba(255,60,80,0.12)',
-                      borderWidth: 0.5,
-                      borderColor: 'rgba(255,60,80,0.2)',
-                      alignItems: 'center',
-                      justifyContent: 'center',
+
+                  {/* Paused pill */}
+                  {paused && (
+                    <View style={{
+                      backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: rs(16),
+                      paddingHorizontal: rp(10), paddingVertical: rp(5),
+                      borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.1)',
                     }}>
-                    <Trash2 size={16} color="#EF4444" />
+                      <Pause size={rs(13)} color="rgba(255,255,255,0.55)" />
+                    </View>
+                  )}
+
+                  {/* My story controls */}
+                  {isMyStory && (
+                    <>
+                      <View style={{
+                        flexDirection: 'row', alignItems: 'center', gap: rp(5),
+                        backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: rs(16),
+                        paddingHorizontal: rp(10), paddingVertical: rp(6),
+                        borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.1)',
+                      }}>
+                        <Eye size={rs(13)} color="rgba(255,255,255,0.5)" />
+                        <Text color="rgba(255,255,255,0.6)" fontSize={rf(11)} fontWeight="700">
+                          {currentStory?.viewers?.length || 0}
+                        </Text>
+                      </View>
+                      <TouchableOpacity onPress={handleDelete} activeOpacity={0.7}
+                        style={{
+                          width: rs(38), height: rs(38), borderRadius: rs(19),
+                          backgroundColor: 'rgba(239,68,68,0.12)',
+                          borderWidth: 0.5, borderColor: 'rgba(239,68,68,0.2)',
+                          alignItems: 'center', justifyContent: 'center',
+                        }}>
+                        <Trash2 size={rs(16)} color="#EF4444" />
+                      </TouchableOpacity>
+                    </>
+                  )}
+
+                  {/* Close button */}
+                  <TouchableOpacity onPress={onClose} activeOpacity={0.7}
+                    style={{
+                      width: rs(38), height: rs(38), borderRadius: rs(19),
+                      backgroundColor: 'rgba(0,0,0,0.5)',
+                      borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.12)',
+                      alignItems: 'center', justifyContent: 'center',
+                    }}>
+                    <X size={rs(18)} color="rgba(255,255,255,0.9)" />
                   </TouchableOpacity>
-                </>
-              )}
-
-              <TouchableOpacity onPress={onClose} activeOpacity={0.7}
-                style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: 19,
-                  backgroundColor: 'rgba(37,41,54,0.7)',
-                  borderWidth: 0.5,
-                  borderColor: 'rgba(255,255,255,0.1)',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
-                <X size={18} color="rgba(255,255,255,0.85)" />
-              </TouchableOpacity>
+                </View>
+              </LinearGradient>
             </View>
-          </View>
 
-          {/* Caption overlay - frosted glass pill */}
-          {(currentStory?.caption || (!hasMedia && demoMedia?.label)) && (
-            <View style={{
-              position: 'absolute',
-              bottom: 80,
-              left: 0,
-              right: 0,
-              paddingHorizontal: 24,
-              zIndex: 10,
-              alignItems: 'center',
-            }}>
+            {/* ── CAPTION ── */}
+            {(currentStory?.caption || (!hasMedia && demoMedia?.label)) && (
               <View style={{
-                backgroundColor: 'rgba(10,10,15,0.6)',
-                backdropFilter: 'blur(16px)',
-                borderRadius: 24,
-                paddingHorizontal: 22,
-                paddingVertical: 14,
-                borderWidth: 0.5,
-                borderColor: 'rgba(255,159,67,0.15)',
-                maxWidth: SCREEN_W * 0.85,
-                shadowColor: '#FF9F43',
-                shadowOffset: { width: 0, height: 8 },
-                shadowOpacity: 0.3,
-                shadowRadius: 16,
-                elevation: 10,
+                position: 'absolute', bottom: rp(88), left: 0, right: 0,
+                paddingHorizontal: rp(24), zIndex: 10, alignItems: 'center',
               }}>
-                <Text
-                  color="rgba(255,255,255,0.92)"
-                  fontSize={15}
-                  fontWeight="600"
-                  textAlign="center"
-                  lineHeight={22}
-                  letterSpacing={0.15}
-                >
-                  {currentStory?.caption || demoMedia?.label}
-                </Text>
+                <View style={{
+                  backgroundColor: 'rgba(0,0,0,0.55)',
+                  borderRadius: rs(24), paddingHorizontal: rp(22), paddingVertical: rp(14),
+                  borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.1)',
+                  maxWidth: SCREEN_W * 0.85,
+                }}>
+                  <Text
+                    color="rgba(255,255,255,0.92)" fontSize={rf(14)} fontWeight="600"
+                    textAlign="center" lineHeight={rf(21)} letterSpacing={0.1}
+                  >
+                    {currentStory?.caption || demoMedia?.label}
+                  </Text>
+                </View>
               </View>
-            </View>
-          )}
+            )}
 
-          {/* Bottom gradient fade for nav hints */}
+            {/* Bottom gradient fade */}
+            <LinearGradient
+              colors={['transparent', 'rgba(0,0,0,0.7)']}
+              style={{
+                position: 'absolute', bottom: 0, left: 0, right: 0, height: rs(120), zIndex: 4,
+              }}
+            />
+
+          </View>
+        </Pressable>
+
+        {/* ── BOTTOM MESSAGE BAR ── */}
+        <View style={{
+          flexDirection: 'row', alignItems: 'center',
+          paddingHorizontal: rp(16), paddingTop: rp(12),
+          paddingBottom: safeBottom + rp(14),
+          backgroundColor: 'rgba(14,14,14,0.92)',
+          borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)',
+          gap: rp(10),
+        }}>
+          {/* Input */}
           <View style={{
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            right: 0,
-            height: 80,
-            zIndex: 4,
+            flex: 1, height: rs(48), borderRadius: rs(24),
+            backgroundColor: '#1A1A1A',
+            borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+            paddingHorizontal: rp(18), justifyContent: 'center',
           }}>
+            <TextInput
+              placeholder="Send Message..."
+              placeholderTextColor="rgba(255,255,255,0.35)"
+              value={msgText}
+              onChangeText={setMsgText}
+              style={{ color: '#FFFFFF', fontSize: rf(14), fontWeight: '400' }}
+              returnKeyType="send"
+              onFocus={() => {
+                if (timerRef.current) timerRef.current.stop();
+                setPaused(true);
+              }}
+              onBlur={() => {
+                if (paused) {
+                  setPaused(false);
+                  startProgress();
+                }
+              }}
+            />
+          </View>
+
+          {/* Heart / Like button */}
+          <TouchableOpacity activeOpacity={0.8} onPress={handleLike}>
             <View style={{
-              flex: 1,
-              backgroundColor: 'rgba(0,0,0,0.25)',
-            }} />
-          </View>
+              width: rs(48), height: rs(48), borderRadius: rs(24),
+              backgroundColor: liked ? 'rgba(239,68,68,0.15)' : '#1A1A1A',
+              borderWidth: 1, borderColor: liked ? 'rgba(239,68,68,0.3)' : 'rgba(255,255,255,0.1)',
+              alignItems: 'center', justifyContent: 'center',
+            }}>
+              <Animated.View style={{ transform: [{ scale: likeAnim }] }}>
+                <Heart
+                  size={rs(20)}
+                  color={liked ? '#EF4444' : 'rgba(255,255,255,0.6)'}
+                  fill={liked ? '#EF4444' : 'transparent'}
+                />
+              </Animated.View>
+            </View>
+          </TouchableOpacity>
 
-          {/* Nav hints */}
-          <View style={{
-            position: 'absolute',
-            bottom: Platform.OS === 'ios' ? safeBottom + 8 : 22,
-            left: 0,
-            right: 0,
-            flexDirection: 'row',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: 10,
-            zIndex: 5,
-          }}>
-            <ChevronLeft size={12} color="rgba(255,255,255,0.18)" />
-            <Text
-              color="rgba(255,255,255,0.18)"
-              fontSize={10}
-              fontWeight="600"
-              letterSpacing={1}
-              textTransform="uppercase"
-            >
-              Tap sides to navigate
-            </Text>
-            <ChevronRight size={12} color="rgba(255,255,255,0.18)" />
-          </View>
+          {/* Camera / send reaction button */}
+          <TouchableOpacity activeOpacity={0.8} onPress={() => {}}>
+            <View style={{
+              width: rs(48), height: rs(48), borderRadius: rs(24),
+              backgroundColor: '#1A1A1A',
+              borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+              alignItems: 'center', justifyContent: 'center',
+            }}>
+              {msgText.trim() ? (
+                <Send size={rs(20)} color="#FF5C00" />
+              ) : (
+                <Camera size={rs(20)} color="rgba(255,255,255,0.6)" />
+              )}
+            </View>
+          </TouchableOpacity>
         </View>
-      </Pressable>
+
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
-
-const S = {
-  root: {
-    flex: 1,
-    backgroundColor: '#050507',
-  },
-};

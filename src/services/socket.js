@@ -59,11 +59,17 @@ class SocketService {
       this.socket.on('chat:receive', (message) => this._emit('chatReceive', message));
       this.socket.on('chat:typing', (data) => this._emit('chatTyping', data));
       this.socket.on('chat:read', (data) => this._emit('chatRead', data));
+      this.socket.on('group:typing', (data) => this._emit('groupTyping', data));
+      this.socket.on('group:message', (data) => this._emit('group:message', data));
+      this.socket.on('group:created', (data) => this._emit('group:created', data));
       this.socket.on('chat:edited', (data) => this._emit('chatEdited', data));
       this.socket.on('chat:deleted', (data) => this._emit('chatDeleted', data));
+      this.socket.on('chat:pinned', (data) => this._emit('chatPinned', data));
+      this.socket.on('chat:reaction', (data) => this._emit('chatReaction', data));
 
       // ── Call events ──
       this.socket.on('call:incoming', (data) => this._emit('callIncoming', data));
+      this.socket.on('call:delivered', (data) => this._emit('callDelivered', data));
       this.socket.on('call:accepted', (data) => this._emit('callAccepted', data));
       this.socket.on('call:declined', (data) => this._emit('callDeclined', data));
       this.socket.on('call:ended', (data) => this._emit('callEnded', data));
@@ -106,10 +112,6 @@ class SocketService {
     this.socket?.emit('chat:send', data, callback);
   }
 
-  sendTyping(recipientId, isTyping) {
-    this.socket?.emit('chat:typing', { recipientId, isTyping });
-  }
-
   markRead(friendId) {
     this.socket?.emit('chat:read', { friendId });
   }
@@ -120,6 +122,18 @@ class SocketService {
 
   deleteMessage(messageId, callback) {
     this.socket?.emit('chat:delete', { messageId }, callback);
+  }
+
+  // ── Chat typing indicator ──
+  sendTyping(recipientId, isTyping) {
+    if (!this.socket?.connected || !recipientId) return;
+    this.socket.emit('chat:typing', { recipientId, isTyping: !!isTyping });
+  }
+
+  // ── Group typing indicator ──
+  sendGroupTyping(groupId, isTyping, name) {
+    if (!this.socket?.connected || !groupId) return;
+    this.socket.emit('group:typing', { groupId, isTyping: !!isTyping, name });
   }
 
   // ── Call methods ──

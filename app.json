@@ -2,18 +2,27 @@
   "expo": {
     "name": "Drink Buddy",
     "slug": "DB",
-    "version": "1.0.9",
+    "version": "1.1.0",
     "orientation": "portrait",
+    "scheme": "drinkbuddy",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#1A1D29"
+      "backgroundColor": "#0E0E0E"
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.DB"
+      "bundleIdentifier": "com.anonymous.DB",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Drink Buddy needs your microphone to make voice and video calls.",
+        "NSCameraUsageDescription": "Drink Buddy needs your camera for video calls and to take photos.",
+        "UIBackgroundModes": [
+          "voip",
+          "audio"
+        ]
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -23,7 +32,20 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "package": "com.anonymous.DB",
-      "softwareKeyboardLayoutMode": "resize"
+      "softwareKeyboardLayoutMode": "resize",
+      "permissions": [
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.ACCESS_MEDIA_LOCATION",
+        "android.permission.READ_MEDIA_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -35,17 +57,44 @@
         {
           "locationAlwaysAndWhenInUsePermission": "Allow $(PRODUCT_NAME) to use your location to find nearby bars, restaurants, and cafes."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#FF9F43",
+          "defaultChannel": "messages"
+        }
+      ],
+      [
+        "expo-av",
+        {
+          "microphonePermission": "Drink Buddy needs your microphone to make voice and video calls."
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-asset",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow Drink Buddy to save received photos and videos to your gallery.",
+          "savePhotosPermission": "Allow Drink Buddy to save received photos and videos to your gallery.",
+          "isAccessMediaLocationEnabled": true
+        }
       ]
     ],
+    "notification": {
+      "icon": "./assets/icon.png",
+      "color": "#FF9F43",
+      "androidMode": "default",
+      "androidCollapsedTitle": "#{unread_notifications} new"
+    },
+    "owner": "jonney",
+    "runtimeVersion": "1.1.0",
     "extra": {
       "eas": {
-        "projectId": "b557561f-7d81-4989-b1c3-78478cd534d0"
+        "projectId": "aaf46048-7f36-40e1-9087-1393f17e3dd6"
       }
-    },
-    "owner": "jiwans",
-    "runtimeVersion": "1.0.8",
-    "updates": {
-      "url": "https://u.expo.dev/b557561f-7d81-4989-b1c3-78478cd534d0"
     }
   }
 }
