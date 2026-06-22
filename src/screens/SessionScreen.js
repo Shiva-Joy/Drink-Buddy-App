@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   Animated, Easing, Platform, StyleSheet, View, Modal,
   TouchableOpacity, ScrollView, PanResponder, Vibration, TextInput,
@@ -139,51 +140,59 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
   // ── Admin config (cooldown gap, default limit) ──
   const [drinkGap, setDrinkGap] = useState(DEFAULT_DRINK_GAP);
 
-  useEffect(() => {
-    const applyConfig = (cfg) => {
-      if (!cfg || typeof cfg !== 'object') return;
-      if (cfg.drinkCooldownSeconds > 0) setDrinkGap(cfg.drinkCooldownSeconds);
-      if (cfg.sessionMaxDrinks   > 0) setCustomLim(String(cfg.sessionMaxDrinks));
-    };
-
-    // Step 1: Apply cached config instantly (no network wait, no flicker)
-    AsyncStorage.getItem(APP_CONFIG_KEY).then(raw => {
-      try { applyConfig(JSON.parse(raw || '{}')); } catch {}
-    }).catch(() => {});
-
-    // Step 2: Fetch live config from backend — try dedicated endpoint first,
-    // fall back to searching active funny messages (works on current live backend).
-    api.getAppConfig()
-      .then(cfg => {
-        if (cfg && cfg.drinkCooldownSeconds > 0) {
-          applyConfig(cfg);
-          AsyncStorage.setItem(APP_CONFIG_KEY, JSON.stringify(cfg)).catch(() => {});
-          return; // dedicated endpoint worked — done
-        }
-        // Fallback: parse __APP_CONFIG__ from active funny messages
-        return api.getActiveFunnyMessages().then(msgs => {
-          const list = Array.isArray(msgs) ? msgs : [];
-          const hit = list.find(m => m?.message?.startsWith('__APP_CONFIG__'));
-          if (hit) {
-            const parsed = JSON.parse(hit.message.replace('__APP_CONFIG__', ''));
-            applyConfig(parsed);
-            AsyncStorage.setItem(APP_CONFIG_KEY, JSON.stringify(parsed)).catch(() => {});
-          }
-        }).catch(() => {});
-      })
-      .catch(() => {
-        // dedicated endpoint not available yet — try funny messages directly
-        api.getActiveFunnyMessages().then(msgs => {
-          const list = Array.isArray(msgs) ? msgs : [];
-          const hit = list.find(m => m?.message?.startsWith('__APP_CONFIG__'));
-          if (hit) {
-            const parsed = JSON.parse(hit.message.replace('__APP_CONFIG__', ''));
-            applyConfig(parsed);
-            AsyncStorage.setItem(APP_CONFIG_KEY, JSON.stringify(parsed)).catch(() => {});
-          }
-        }).catch(() => {});
-      });
+  // ── Apply a config object — only updates state if value is valid ──
+  const applyConfig = useCallback((cfg) => {
+    if (!cfg || typeof cfg !== 'object') return;
+    if (typeof cfg.drinkCooldownSeconds === 'number' && cfg.drinkCooldownSeconds >= 10) {
+      setDrinkGap(cfg.drinkCooldownSeconds);
+    }
+    if (typeof cfg.sessionMaxDrinks === 'number' && cfg.sessionMaxDrinks > 0) {
+      setCustomLim(String(cfg.sessionMaxDrinks));
+    }
   }, []);
+
+  // ── Fetch live config from backend (runs on every screen focus) ──
+  const fetchConfig = useCallback(async () => {
+    // Step 1: Apply cached config instantly so UI doesn't flash
+    try {
+      const raw = await AsyncStorage.getItem(APP_CONFIG_KEY);
+      if (raw) applyConfig(JSON.parse(raw));
+    } catch {}
+
+    // Step 2a: Try the dedicated /api/app-config endpoint (available once Render deploys)
+    try {
+      const cfg = await api.getAppConfig();
+      if (cfg && typeof cfg.drinkCooldownSeconds === 'number' && cfg.drinkCooldownSeconds >= 10) {
+        applyConfig(cfg);
+        AsyncStorage.setItem(APP_CONFIG_KEY, JSON.stringify(cfg)).catch(() => {});
+        return; // primary endpoint worked — done
+      }
+    } catch {}
+
+    // Step 2b: Fallback — search active funny-messages for __APP_CONFIG__ entry
+    // (works on the current live backend, no auth required on this endpoint)
+    try {
+      const msgs = await fetch(
+        `${api.baseUrl}/funny-messages/active`,
+        { headers: { 'Content-Type': 'application/json' } }
+      ).then(r => r.json());
+      const list = Array.isArray(msgs?.data) ? msgs.data :
+                   Array.isArray(msgs)        ? msgs      : [];
+      const hit  = list.find(m => m?.message?.startsWith('__APP_CONFIG__'));
+      if (hit) {
+        const parsed = JSON.parse(hit.message.replace('__APP_CONFIG__', ''));
+        applyConfig(parsed);
+        AsyncStorage.setItem(APP_CONFIG_KEY, JSON.stringify(parsed)).catch(() => {});
+      }
+    } catch {}
+  }, [applyConfig]);
+
+  // Re-fetch every time the screen comes into focus (catches admin changes instantly)
+  useFocusEffect(
+    useCallback(() => {
+      fetchConfig();
+    }, [fetchConfig])
+  );
 
   // ── Core state ──
   const [sid, setSid] = useState(null);
