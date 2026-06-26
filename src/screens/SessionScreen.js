@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
 import {
   Animated, Easing, Platform, StyleSheet, View, Modal,
   TouchableOpacity, ScrollView, PanResponder, Vibration, TextInput,
-  ActivityIndicator,
+  ActivityIndicator, AppState,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import WineGlassLoader from '../components/WineGlassLoader';
@@ -23,28 +22,9 @@ import { rs, rf, rp, wp, hp, safeTop, safeBottom } from '../utils/responsive';
 
 const isWeb = Platform.OS === 'web';
 const useND = !isWeb;
-const DEFAULT_DRINK_GAP = 120; // fallback — overridden by admin config
+const DEFAULT_DRINK_GAP = 0; // 0 = no cooldown by default; admin sets the real value
 const APP_CONFIG_KEY = 'drink_app_config';
 const SWIPE_T = 80;
-
-// ── Cooldown warnings (kept from before) ──
-const COOLDOWN_WARNINGS = [
-  'Be patient — your body needs time to process.',
-  'Drink slowly. Slow sips save lives.',
-  'Hold on! Give yourself 2 minutes between drinks.',
-  'Warning: rushing can lead to health issues.',
-  'Take it easy — hydrate with water between drinks.',
-  'Slow down, champ. Enjoy each sip.',
-  'Safety first: wait for the cooldown.',
-  'Your liver will thank you. Just wait.',
-];
-let _lastWarnIdx = -1;
-function pickWarning() {
-  let idx = Math.floor(Math.random() * COOLDOWN_WARNINGS.length);
-  if (idx === _lastWarnIdx) idx = (idx + 1) % COOLDOWN_WARNINGS.length;
-  _lastWarnIdx = idx;
-  return COOLDOWN_WARNINGS[idx];
-}
 
 // ── Auto-name generator ──
 const ADJECTIVES = ['Chill', 'Epic', 'Golden', 'Midnight', 'Sunset', 'Cozy', 'Wild', 'Smooth', 'Lit', 'Vibe', 'Late Night', 'Hype', 'Mellow', 'Fire', 'Classic'];
@@ -187,12 +167,14 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
     } catch {}
   }, [applyConfig]);
 
-  // Re-fetch every time the screen comes into focus (catches admin changes instantly)
-  useFocusEffect(
-    useCallback(() => {
-      fetchConfig();
-    }, [fetchConfig])
-  );
+  // Re-fetch config when app comes to foreground (catches admin changes instantly)
+  useEffect(() => {
+    fetchConfig(); // fetch on mount
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') fetchConfig();
+    });
+    return () => sub.remove();
+  }, [fetchConfig]);
 
   // ── Core state ──
   const [sid, setSid] = useState(null);
@@ -570,10 +552,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
 
   const doAddDrink = async () => {
     if (!sid) return;
-    if (cooldown > 0) {
-      showToast(pickWarning(), 'warning');
-      return;
-    }
+    if (cooldown > 0) return; // silently block — cooldown timer visible on screen
     if (adding) return;
     setAdding(true);
     try {
@@ -597,7 +576,7 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
     } catch (err) {
       if (err?.status === 429) {
         setCooldown(err?.data?.remainingSeconds || drinkGap);
-        showToast(pickWarning(), 'warning');
+        // no warning toast — cooldown timer on screen is enough
       } else {
         showToast(err?.message || 'Failed', 'error');
       }
@@ -629,11 +608,9 @@ export default function SessionScreen({ drinkType, brand, onBack }) {
     }
   };
 
-  const showCooldownWarning = () => { if (cooldown > 0) showToast(pickWarning(), 'warning'); };
-
   addRef.current = doAddDrink;
   removeRef.current = doRemoveDrink;
-  warnRef.current = showCooldownWarning;
+  warnRef.current = () => {}; // no-op — warnings removed
   canAddRef.current = canAdd;
   countRef.current = count;
   cooldownRef.current = cooldown;
